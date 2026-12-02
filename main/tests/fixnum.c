@@ -40,7 +40,7 @@ static void check_fix_value(int64_t i) {
 }
 
 static void check_f64_value(double d) {
-    FklVMvalue *v = fklCreateVMvalueF64(NULL, d);
+    FklVMvalue *v = fklMakeVMf64(NULL, d);
 
     CHECK(FKL_IS_F64(v), "FKL_IS_F64(%g)", d);
     CHECK(FKL_GET_TAG(v) == FKL_TAG_F64, "FKL_GET_TAG(%g) == FKL_TAG_F64", d);

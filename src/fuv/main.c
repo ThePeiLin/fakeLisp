@@ -6157,7 +6157,7 @@ static int fuv_uptime(FKL_CPROC_ARGL) {
     double uptime;
     int r = uv_uptime(&uptime);
     CHECK_UV_RESULT(r, exe, ctx->dll);
-    FKL_CPROC_RETURN(exe, ctx, fklCreateVMvalueF64(exe, uptime));
+    FKL_CPROC_RETURN(exe, ctx, fklMakeVMf64(exe, uptime));
     return 0;
 }
 
@@ -6436,9 +6436,9 @@ static int fuv_loadavg(FKL_CPROC_ARGL) {
             ctx,
             fklCreateVMvalueVecExt(exe,
                     3,
-                    fklCreateVMvalueF64(exe, r[0]),
-                    fklCreateVMvalueF64(exe, r[1]),
-                    fklCreateVMvalueF64(exe, r[2])));
+                    fklMakeVMf64(exe, r[0]),
+                    fklMakeVMf64(exe, r[1]),
+                    fklMakeVMf64(exe, r[2])));
     return 0;
 }
 

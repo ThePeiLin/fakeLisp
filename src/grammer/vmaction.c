@@ -230,7 +230,7 @@ static inline void *prod_action_float(FklProdActionArgs *args,
     const FklVMparseCtx *c = (const FklVMparseCtx *)ctx;
     FklVM *exe = c->exe;
     const FklString *str = FKL_VM_STR((FklVMvalue *)nodes[0].ast);
-    return fklCreateVMvalueF64(exe, strtod(str->str, NULL));
+    return fklMakeVMf64(exe, strtod(str->str, NULL));
 }
 
 static inline void *prod_action_char(FklProdActionArgs *args,

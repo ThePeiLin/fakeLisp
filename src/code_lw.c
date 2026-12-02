@@ -456,7 +456,7 @@ static inline FklVMvalue *load_and_make_values(FILE *fp,
     case MAKE_F64: {
         double f = 0.0;
         fread(&f, sizeof(f), 1, fp);
-        return fklCreateVMvalueF64(vm, f);
+        return fklMakeVMf64(vm, f);
     } break;
     case MAKE_BIGINT: {
         int64_t num = 0;

@@ -1357,7 +1357,7 @@ FKL_API FklVMvalue *fklCreateVMvalueVec(FklVM *, size_t);
 FKL_API FklVMvalue *fklCreateVMvalueVec2(FklVM *, size_t, FklVMvalue *const *);
 FKL_API FklVMvalue *fklCreateVMvalueVecExt(FklVM *, size_t, ...);
 
-FKL_API FklVMvalue *fklCreateVMvalueF64(FklVM *, double f64);
+FKL_API FklVMvalue *fklMakeVMf64(FklVM *, double f64);
 
 FKL_API
 uint32_t fklVMfetchVarRef(FklVM *exe, FklVMvalueProc *proc, FklVMframe *f);
@@ -2417,14 +2417,10 @@ FklVMvalue *fklVMpathVecToString(FklVM *vm, FklVMvalue *path_vec);
 FKL_API
 FklVMvalue *fklVMpathStrToVec(FklVM *vm, const char *p);
 
-#define FKL_PANIC(FMT, ...)                                                    \
-    do {                                                                       \
-        fprintf(stderr,                                                        \
-                "[%s: %d] " FMT "\n",                                          \
-                __REL_FILE__,                                                  \
-                __LINE__,                                                      \
-                ##__VA_ARGS__);                                                \
-        abort();                                                               \
+#define FKL_PANIC(FMT, ...)                                                           \
+    do {                                                                              \
+        fprintf(stderr, "[%s: %d] " FMT "\n", __REL_FILE__, __LINE__, ##__VA_ARGS__); \
+        abort();                                                                      \
     } while (0)
 
 #ifdef __cplusplus

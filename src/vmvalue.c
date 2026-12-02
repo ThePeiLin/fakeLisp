@@ -1298,7 +1298,7 @@ static FKL_ALWAYS_INLINE int is_nan_bits(uint64_t bits) {
         && (bits & 0x000FFFFFFFFFFFFFULL) != 0;
 }
 
-FklVMvalue *fklCreateVMvalueF64(FklVM *exe, double d) {
+FklVMvalue *fklMakeVMf64(FklVM *exe, double d) {
     union {
         uint64_t u;
         double d;

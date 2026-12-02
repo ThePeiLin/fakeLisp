@@ -37,7 +37,7 @@ static uint64_t double_to_bits(double d) {
 
 static void check_normal_roundtrip(uint64_t bits, const char *name) {
     double d = double_from_bits(bits);
-    FklVMvalue *v = fklCreateVMvalueF64(NULL, d);
+    FklVMvalue *v = fklMakeVMf64(NULL, d);
     uintptr_t enc = (uintptr_t)v;
     uintptr_t expected = (uintptr_t)(bits + FKL_LT_DOUBLE_BIAS);
 
@@ -60,7 +60,7 @@ static void check_normal_roundtrip(uint64_t bits, const char *name) {
 
 static void check_nan_canonicalization(uint64_t bits, const char *name) {
     double d = double_from_bits(bits);
-    FklVMvalue *v = fklCreateVMvalueF64(NULL, d);
+    FklVMvalue *v = fklMakeVMf64(NULL, d);
     uintptr_t enc = (uintptr_t)v;
 
     CHECK(FKL_IS_F64(v), "%s is an f64", name);
@@ -202,11 +202,11 @@ int main(void) {
 
     /* --- f64 values never get a non-f64 tag ---------------------------- */
     {
-        FklVMvalue *zero = fklCreateVMvalueF64(NULL, 0.0);
-        FklVMvalue *one = fklCreateVMvalueF64(NULL, 1.0);
-        FklVMvalue *nan = fklCreateVMvalueF64(NULL, NAN);
-        FklVMvalue *pos_inf = fklCreateVMvalueF64(NULL, INFINITY);
-        FklVMvalue *neg_inf = fklCreateVMvalueF64(NULL, -INFINITY);
+        FklVMvalue *zero = fklMakeVMf64(NULL, 0.0);
+        FklVMvalue *one = fklMakeVMf64(NULL, 1.0);
+        FklVMvalue *nan = fklMakeVMf64(NULL, NAN);
+        FklVMvalue *pos_inf = fklMakeVMf64(NULL, INFINITY);
+        FklVMvalue *neg_inf = fklMakeVMf64(NULL, -INFINITY);
 
         CHECK(FKL_GET_TAG(zero) == FKL_TAG_F64, "+0.0 has FKL_TAG_F64");
         CHECK(FKL_GET_TAG(one) == FKL_TAG_F64, "1.0 has FKL_TAG_F64");

@@ -906,7 +906,7 @@ static int builtin_string_to_number(FKL_CPROC_ARGL) {
     FklString *str = FKL_VM_STR(obj);
     if (fklIsNumberString(str)) {
         if (fklIsFloat(str->str, str->size))
-            r = fklCreateVMvalueF64(exe, fklStringToDouble(str));
+            r = fklMakeVMf64(exe, fklStringToDouble(str));
         else {
             int base = 0;
             int64_t i = fklStringToInt(str->str, str->size, &base);
@@ -1106,9 +1106,9 @@ static int builtin_number_to_f64(FKL_CPROC_ARGL) {
 
     FklVMvalue *retval = NULL;
     if (FKL_IS_FIX(obj)) {
-        retval = fklCreateVMvalueF64(exe, FKL_GET_FIX(obj));
+        retval = fklMakeVMf64(exe, FKL_GET_FIX(obj));
     } else if (FKL_IS_BIGINT(obj)) {
-        retval = fklCreateVMvalueF64(exe, bigint_to_double(FKL_VM_BI(obj)));
+        retval = fklMakeVMf64(exe, bigint_to_double(FKL_VM_BI(obj)));
     } else {
         retval = obj;
     }

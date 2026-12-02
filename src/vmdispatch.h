@@ -518,7 +518,7 @@ void fklVMexecuteInstruction(FklVM *exe,
                 FKL_VM_PUSH_VALUE(exe,
                         fklCreateVMvalueBigIntWithOther(exe, FKL_VM_BI(a)));
             } else if (FKL_IS_F64(a)) {
-                FKL_VM_PUSH_VALUE(exe, fklCreateVMvalueF64(exe, FKL_VM_F64(a)));
+                FKL_VM_PUSH_VALUE(exe, fklMakeVMf64(exe, FKL_VM_F64(a)));
             } else if (FKL_IS_FIX(a)) {
                 FKL_VM_PUSH_VALUE(exe, a);
             } else {
@@ -597,7 +597,7 @@ void fklVMexecuteInstruction(FklVM *exe,
                 FKL_VM_PUSH_VALUE(exe,
                         fklCreateVMvalueBigIntWithOther(exe, FKL_VM_BI(a)));
             else if (FKL_IS_F64(a))
-                FKL_VM_PUSH_VALUE(exe, fklCreateVMvalueF64(exe, FKL_VM_F64(a)));
+                FKL_VM_PUSH_VALUE(exe, fklMakeVMf64(exe, FKL_VM_F64(a)));
             else if (FKL_IS_FIX(a))
                 FKL_VM_PUSH_VALUE(exe, a);
             else

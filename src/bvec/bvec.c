@@ -72,7 +72,7 @@ static int export_bvu64ref(FKL_CPROC_ARGL){ BV_U_REF(uint64_t) }
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INVALIDACCESS, exe);                   \
     TYPE r;                                                                    \
     memcpy(&r, &bv->ptr[index], sizeof(r));                                    \
-    FKL_CPROC_RETURN(exe, ctx, fklCreateVMvalueF64(exe, r));                   \
+    FKL_CPROC_RETURN(exe, ctx, fklMakeVMf64(exe, r));                          \
     return 0;
 
 static int export_bvf32ref(FKL_CPROC_ARGL) {

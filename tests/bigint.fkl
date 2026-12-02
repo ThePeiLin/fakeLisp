@@ -34,4 +34,6 @@
 (assert (not (bigint? (println (-1+ 1152921504606846976)))))
 (assert (not (bigint? (println (1+ -1152921504606846977)))))
 (assert (bigint? (println (-1+ -1152921504606846976))))
+
+(assert (bigint? (println (-1+ 1152921504606846977))))
 (println "bigint test done")

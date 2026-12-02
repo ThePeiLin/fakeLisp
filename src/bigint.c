@@ -843,7 +843,6 @@ static inline void x_sub(FklBigInt *a, const FklBigInt *b) {
         digits_a = digits_b;
         digits_b = digits_tmp;
     } else {
-        ensure_bigint_size(a, num_a + 1);
         digits_a = a->digits;
         digits_b = b->digits;
         if (num_a == num_b) {
@@ -891,11 +890,11 @@ static inline void x_sub2(const FklBigInt *a, FklBigInt *b) {
     const FklBigIntDigit *digits_a;
     const FklBigIntDigit *digits_b;
     if (num_a < num_b) {
+        ensure_bigint_size(b, num_a + 1);
         sign = -1;
         uint64_t num_tmp = num_a;
         num_a = num_b;
         num_b = num_tmp;
-        ensure_bigint_size(b, num_a + 1);
         digits_a = a->digits;
         digits_b = b->digits;
 
@@ -903,7 +902,7 @@ static inline void x_sub2(const FklBigInt *a, FklBigInt *b) {
         digits_a = digits_b;
         digits_b = digits_tmp;
     } else {
-        ensure_bigint_size(b, num_a + 1);
+        ensure_bigint_size(b, num_a);
         digits_a = a->digits;
         digits_b = b->digits;
         if (num_a == num_b) {

@@ -993,7 +993,7 @@ FKL_API void fklMoveThreadObjectsToGc(FklVM *vm, FklVMgc *gc);
 FKL_API void fklVMstackShrink(FklVM *);
 FKL_API int fklCreateCreateThread(FklVM *);
 
-FKL_API FklVMvalueObarray *fklCreateVMvalueObarray(FklVM *);
+FKL_API FklVMvalueObarray *fklMakeVMobarray(FklVM *);
 
 FKL_API size_t fklVMgcReservedSize(void);
 

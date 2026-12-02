@@ -2395,7 +2395,7 @@ FklVMvalueType ObarrayType = FKL_VM_TYPE_STATIC_INIT(ObarrayType,
             .update_weak_ref = obarray_update_weak_ref,
         });
 
-FklVMvalueObarray *fklCreateVMvalueObarray(FklVM *vm) {
+FklVMvalueObarray *fklMakeVMobarray(FklVM *vm) {
     FklVMvalueObarray *obarray =
             (FklVMvalueObarray *)fklCreateVMvalueUd(vm, &ObarrayType);
     uv_mutex_init(&obarray->lock);

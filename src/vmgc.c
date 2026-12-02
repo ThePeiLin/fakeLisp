@@ -389,8 +389,8 @@ static void fklInitVMgc(FklVMgc *gc, const FklBuiltinDesc *builtins) {
 
     gc->gcvm.next = &gc->gcvm;
     gc->gcvm.prev = &gc->gcvm;
-    gc->obarray = fklCreateVMvalueObarray(&gc->gcvm);
-    gc->keywords = fklCreateVMvalueObarray(&gc->gcvm);
+    gc->obarray = fklMakeVMobarray(&gc->gcvm);
+    gc->keywords = fklMakeVMobarray(&gc->gcvm);
 
     gc->seek_set = fklVMaddSymbolCstr(&gc->gcvm, "set");
     gc->seek_cur = fklVMaddSymbolCstr(&gc->gcvm, "cur");

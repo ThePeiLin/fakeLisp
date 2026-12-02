@@ -1103,13 +1103,15 @@ static int builtin_number_to_f64(FKL_CPROC_ARGL) {
     FKL_CPROC_CHECK_ARG_NUM(exe, argc, 1);
     FklVMvalue *obj = FKL_CPROC_GET_ARG(exe, ctx, 0);
     FKL_CHECK_TYPE(obj, fklIsVMnumber, exe);
-    FklVMvalue *retval = fklCreateVMvalueF64(exe, 0.0);
-    if (FKL_IS_FIX(obj))
-        FKL_VM_F64(retval) = FKL_TYPE_CAST(double, FKL_GET_FIX(obj));
-    else if (FKL_IS_BIGINT(obj))
-        FKL_VM_F64(retval) = bigint_to_double(FKL_VM_BI(obj));
-    else
-        FKL_VM_F64(retval) = FKL_VM_F64(obj);
+
+    FklVMvalue *retval = NULL;
+    if (FKL_IS_FIX(obj)) {
+        retval = fklCreateVMvalueF64(exe, FKL_GET_FIX(obj));
+    } else if (FKL_IS_BIGINT(obj)) {
+        retval = fklCreateVMvalueF64(exe, bigint_to_double(FKL_VM_BI(obj)));
+    } else {
+        retval = obj;
+    }
     FKL_CPROC_RETURN(exe, ctx, retval);
     return 0;
 }
@@ -4574,6 +4576,12 @@ static int builtin_env_path(FKL_CPROC_ARGL) {
     return 0;
 }
 
+static int builtin_fix_int_bits(FKL_CPROC_ARGL) {
+    FKL_CPROC_CHECK_ARG_NUM(exe, argc, 0);
+    FKL_CPROC_RETURN(exe, ctx, FKL_MAKE_VM_FIX(FKL_FIX_INT_BITS));
+    return 0;
+}
+
 #undef PREDICATE
 // end
 
@@ -4959,7 +4967,7 @@ static FklVMvalue *inlfunc_hash_set(INL_FUNC_ARGS) {
 
 #undef INL_FUNC_ARGS
 
-#define FKL_BUILTIN_SYMBOL_NUM (206)
+#define FKL_BUILTIN_SYMBOL_NUM (207)
 
 #define FKL_VM_STDIN_IDX (0)
 #define FKL_VM_STDOUT_IDX (1)
@@ -5212,6 +5220,7 @@ static const struct SymbolFuncStruct {
 
     {"env-paths",       (const FklVMvalue*)&FKL_VM_CPROC_STATIC_INIT("env-paths",       builtin_env_paths),            {NULL,         NULL,              NULL,               NULL               } },
     {"env-path",        (const FklVMvalue*)&FKL_VM_CPROC_STATIC_INIT("env-path",        builtin_env_path),             {NULL,         NULL,              NULL,               NULL               } },
+    {"fix-int-bits",    (const FklVMvalue*)&FKL_VM_CPROC_STATIC_INIT("fix-int-bits",    builtin_fix_int_bits),         {NULL,         NULL,              NULL,               NULL               } },
     {NULL,              NULL,                                                                                          {NULL,         NULL,              NULL,               NULL               } },
     // clang-format on
 };

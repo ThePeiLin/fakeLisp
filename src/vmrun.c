@@ -430,7 +430,6 @@ int fklCallObj(FklVM *exe, FklVMframe *f, FklVMvalue *proc) {
         goto set_top;
         break;
 
-    case FKL_TYPE_F64:
     case FKL_TYPE_BIGINT:
     case FKL_TYPE_STR:
     case FKL_TYPE_SYM:

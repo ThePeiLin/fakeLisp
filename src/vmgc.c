@@ -217,7 +217,6 @@ static inline void propagateMark(FklVMvalue *root, FklVMgc *gc) {
         return;
         break;
 
-    case FKL_TYPE_F64:
     case FKL_TYPE_BIGINT:
     case FKL_TYPE_STR:
     case FKL_TYPE_SYM:
@@ -303,7 +302,6 @@ static void destroy_vm_value(FklVMgc *gc, FklVMvalue *cur) {
             break;
         }
         break;
-    case FKL_TYPE_F64:
     case FKL_TYPE_BIGINT:
     case FKL_TYPE_STR:
     case FKL_TYPE_SYM:

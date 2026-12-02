@@ -3223,7 +3223,6 @@ static inline int is_compile_check_pattern_matched(FklVMvalue *p,
                 continue;
                 break;
 
-            case FKL_TYPE_F64:
             case FKL_TYPE_BIGINT:
             case FKL_TYPE_STR:
             case FKL_TYPE_SYM:
@@ -7867,20 +7866,26 @@ static FklVMvalue *gen_push_literal_code(FklVM *exe,
     FklByteCode *retval = &FKL_VM_CO(r)->bc;
     uint64_t k = 0;
     switch (FKL_TYPE_CAST(FklVMptrTag, FKL_GET_TAG(node))) {
-    default:
-        FKL_UNREACHABLE();
+    case FKL_TAG_SKIP:
+        FKL_PANIC("should not happen");
         break;
+
     case FKL_TAG_PTR:
         goto add_consts;
         break;
     case FKL_TAG_NIL:
         fklByteCodeInsertFront(FKL_MAKE_INS_I(FKL_OP_PUSH_NIL), retval);
+        goto make_code_obj;
         break;
     case FKL_TAG_CHR: {
         char ch = FKL_GET_CHR(node);
         FklIns ins = FKL_MAKE_INS_IuB(FKL_OP_PUSH_CHAR, (uint16_t)ch);
         fklByteCodeInsertFront(ins, retval);
+        goto make_code_obj;
     } break;
+    case FKL_TAG_F64:
+        goto add_consts;
+        break;
     case FKL_TAG_FIX: {
         int64_t i = FKL_GET_FIX(node);
         if (i >= FKL_I24_MIN && i <= FKL_I24_MAX) {
@@ -7899,9 +7904,13 @@ static FklVMvalue *gen_push_literal_code(FklVM *exe,
             FklIns ins = FKL_MAKE_INS_IuC(FKL_OP_PUSH_CONST, k);
             fklByteCodeInsertFront(ins, retval);
         }
+        goto make_code_obj;
     } break;
     }
 
+    FKL_PANIC("should not happen");
+
+make_code_obj:
     FklByteCodelnt *rr = FKL_VM_CO(r);
     rr->ls = 1;
     rr->l = (FklLntItem *)fklZmalloc(sizeof(FklLntItem));

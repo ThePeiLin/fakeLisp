@@ -1,7 +1,8 @@
 (import (only utils/m assert))
 
 (define n 1152921504606846976)
-(define s"1152921504606846976")
+(define s "1152921504606846976")
+
 (assert (bigint? n))
 (assert (bigint? (string->number s)))
 (assert (not (bigint? (string->number "0x111"))))
@@ -26,14 +27,28 @@
 
 (assert (= (println (fact 30)) 265252859812191058636308480000000))
 
-(assert (not (bigint? 1152921504606846975)))
-(assert (bigint? (+ 1152921504606846975 1)))
-(assert (= (+ 1152921504606846975 1) 1152921504606846976))
+(define (pow2 n)
+  (do [(i 0 (1+ i)) (r 1 (* r 2))]
+    [(= i n) r]))
+(define fix-int-max (- (pow2 (- (fix-int-bits) 1)) 1))
+(define fix-int-min (- (pow2 (- (fix-int-bits) 1))))
+
+(define smallest-pos-bigint (- fix-int-min))
+(define biggest-neg-bigint (-1+ fix-int-min))
+
+(assert (not (bigint? fix-int-max)))
+(assert (not (bigint? fix-int-min)))
+
+(println "fix-int-min = " fix-int-min)
+(println "fix-int-max = " fix-int-max)
+
+(println "smallest-pos-bigint = " smallest-pos-bigint)
+(assert (bigint? (println "(+ fix-int-max 1) = " (+ fix-int-max 1))))
+
+(assert (= (+ fix-int-max 1) smallest-pos-bigint))
 (assert (equal (number->string -11111111111111111111111111111111111111111) "-11111111111111111111111111111111111111111"))
 
-(assert (not (bigint? (println (-1+ 1152921504606846976)))))
-(assert (not (bigint? (println (1+ -1152921504606846977)))))
-(assert (bigint? (println (-1+ -1152921504606846976))))
-
-(assert (bigint? (println (-1+ 1152921504606846977))))
+(assert (not (bigint? (println (-1+ smallest-pos-bigint)))))
+(assert (not (bigint? (println (1+ biggest-neg-bigint)))))
+(assert (bigint? (println (-1+ fix-int-min))))
 (println "bigint test done")

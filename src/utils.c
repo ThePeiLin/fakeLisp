@@ -626,11 +626,11 @@ int fklIsI64AddOverflow(int64_t a, int64_t b) {
 }
 
 union Fixu {
-    struct {
-        int64_t fix : 61;
-        int64_t o : 3;
-    };
     int64_t i;
+    struct {
+        int64_t fix : FKL_FIX_INT_BITS;
+        int64_t o : 64 - FKL_FIX_INT_BITS;
+    };
 };
 
 int fklIsFixAddOverflow(int64_t a, int64_t b) {

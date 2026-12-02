@@ -728,10 +728,6 @@ static FKL_ALWAYS_INLINE void vmvalue_obj_print(VMVALUE_PRINTER_ARGS,
         ObjPrinter keyword_prt,
         ObjPrinter ud_prt) {
     switch (v->type_) {
-    case FKL_TYPE_F64:
-        vmvalue_f64_printer(v, build, exe);
-        return;
-        break;
     case FKL_TYPE_BIGINT:
         vmvalue_bigint_printer(v, build, exe);
         return;
@@ -825,6 +821,11 @@ printVMatom(VMVALUE_PRINTER_ARGS, ObjPrinter obj_prt, ObjPrinter chr_prt) {
 
     case FKL_TAG_FIX:
         vmvalue_fix_print(v, build, exe);
+        return;
+        break;
+
+    case FKL_TAG_F64:
+        vmvalue_f64_printer(v, build, exe);
         return;
         break;
 
@@ -1031,7 +1032,6 @@ first_call:
         r = hash_ctx->cur->k;
         break;
 
-    case FKL_TYPE_F64:
     case FKL_TYPE_BIGINT:
     case FKL_TYPE_STR:
     case FKL_TYPE_SYM:

@@ -5,6 +5,11 @@
 extern "C" {
 #endif
 
+// for nun-boxing
+#if UINTPTR_MAX != UINT64_MAX
+#error "low-tag nun-boxing requires 64-bit uintptr_t"
+#endif
+
 #include <assert.h>
 #include <limits.h>
 #include <stdint.h>
@@ -34,9 +39,24 @@ static_assert(FKL_MASK0(uint32_t, 24, 4) == 0xF000000F, "what the fuck?");
 #define FKL_I24_MAX (0x7FFFFF)
 #define FKL_I24_MIN (-0x800000)
 
-#define FKL_FIX_INT_MAX (1152921504606846975)
-#define FKL_FIX_INT_MIN (-1152921504606846975 - 1)
-#define FKL_FIX_INT_OFFSET (0x1000000000000000)
+#define FKL_UNUSED_BITS (3)
+#define FKL_UNUSED_HI_BITS (16)
+#define FKL_LT_BOXING_BITS (64)
+#define FKL_LT_HI16_SHIFT (48)
+
+#define FKL_LT_DOUBLE_BIAS ((uintptr_t)0x0001000000000000ULL)
+#define FKL_LT_CANONICAL_NAN_BITS ((uint64_t)0x7FF8000000000000ULL)
+#define FKL_LT_CANONICAL_NAN_ENCODED                                           \
+    ((uintptr_t)(FKL_LT_CANONICAL_NAN_BITS + FKL_LT_DOUBLE_BIAS))
+
+#define FKL_FIX_INT_BITS (FKL_LT_HI16_SHIFT - FKL_UNUSED_BITS)
+#define FKL_FIX_INT_OFFSET ((int64_t)1 << (FKL_FIX_INT_BITS - 1))
+#define FKL_FIX_MASK (((uint64_t)1 << FKL_FIX_INT_BITS) - 1) /* (1<<45)-1 */
+#define FKL_FIX_LSHIFT (FKL_UNUSED_HI_BITS)
+#define FKL_FIX_RSHIFT (FKL_UNUSED_BITS + FKL_UNUSED_HI_BITS)
+
+#define FKL_FIX_INT_MAX (FKL_FIX_INT_OFFSET - 1)
+#define FKL_FIX_INT_MIN (-FKL_FIX_INT_OFFSET)
 
 #if (-1 >> 1) == -1
 #define FKL_IS_ARITHMETIC_RIGHT_SHIFT (1)

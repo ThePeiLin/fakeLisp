@@ -49,6 +49,7 @@ FklVMvalue *fklCloneVMlist(FklVM *vm, const FklVMvalue *obj) {
         case FKL_TAG_NIL:
         case FKL_TAG_FIX:
         case FKL_TAG_CHR:
+        case FKL_TAG_F64:
             *root1 = FKL_TYPE_CAST(FklVMvalue *, root);
             break;
         case FKL_TAG_PTR: {
@@ -70,7 +71,6 @@ FklVMvalue *fklCloneVMlist(FklVM *vm, const FklVMvalue *obj) {
                         });
                 break;
 
-            case FKL_TYPE_F64:
             case FKL_TYPE_BIGINT:
             case FKL_TYPE_STR:
             case FKL_TYPE_SYM:
@@ -108,10 +108,6 @@ FklVMvalue *fklCopyVMlist(FklVM *vm, const FklVMvalue *obj) {
 
 static inline FklVMvalue *obj_copy(FklVM *vm, const FklVMvalue *obj) {
     switch (obj->type_) {
-    case FKL_TYPE_F64:
-        return fklCreateVMvalueF64(vm, FKL_VM_F64(obj));
-        break;
-
     case FKL_TYPE_BIGINT:
         return fklCreateVMvalueBigIntWithOther(vm, FKL_VM_BI(obj));
         break;
@@ -181,6 +177,7 @@ FklVMvalue *fklCopyVMvalue(FklVM *vm, const FklVMvalue *obj) {
     case FKL_TAG_NIL:
     case FKL_TAG_FIX:
     case FKL_TAG_CHR:
+    case FKL_TAG_F64:
         return FKL_TYPE_CAST(FklVMvalue *, obj);
         break;
     case FKL_TAG_PTR:
@@ -340,7 +337,6 @@ static FKL_ALWAYS_INLINE FklVMvalue *obj_copy_append(FklVM *vm,
         return userdata_copy_append(vm, v, argc, base);
         break;
 
-    case FKL_TYPE_F64:
     case FKL_TYPE_SYM:
     case FKL_TYPE_BOX:
     case FKL_TYPE_PROC:
@@ -370,6 +366,7 @@ FklVMvalue *fklAppendVMvalue(FklVM *vm,
     case FKL_TAG_NIL:
     case FKL_TAG_FIX:
     case FKL_TAG_CHR:
+    case FKL_TAG_F64:
         return NULL;
         break;
 
@@ -449,7 +446,6 @@ obj_append(FklVM *vm, FklVMvalue *v, uint32_t argc, FklVMvalue *const *base) {
 
     case FKL_TYPE_STR:
     case FKL_TYPE_VEC:
-    case FKL_TYPE_F64:
     case FKL_TYPE_SYM:
     case FKL_TYPE_BOX:
     case FKL_TYPE_PROC:
@@ -480,6 +476,7 @@ FklVMvalue *fklAppendVMvalue1(FklVM *vm,
     case FKL_TAG_NIL:
     case FKL_TAG_FIX:
     case FKL_TAG_CHR:
+    case FKL_TAG_F64:
         return NULL;
         break;
 
@@ -515,9 +512,6 @@ int fklVMvalueEqual(const FklVMvalue *fir, const FklVMvalue *sec) {
         case FKL_TYPE_SYM:
         case FKL_TYPE_KEYWORD:
             return fir == sec;
-            break;
-        case FKL_TYPE_F64:
-            return FKL_VM_F64(fir) == FKL_VM_F64(sec);
             break;
         case FKL_TYPE_STR:
             return fklStringEqual(FKL_VM_STR(fir), FKL_VM_STR(sec));
@@ -586,10 +580,6 @@ nested_equal:
                 case FKL_TYPE_PROC:
                 case FKL_TYPE_CPROC:
                     r = root1 == root2;
-                    goto done;
-                    break;
-                case FKL_TYPE_F64:
-                    r = FKL_VM_F64(root1) == FKL_VM_F64(root2);
                     goto done;
                     break;
                 case FKL_TYPE_STR:
@@ -1010,7 +1000,7 @@ static FKL_ALWAYS_INLINE size_t _userdata_hashFunc(const FklVMvalue *v) {
     if (hashv)
         return hashv(v);
     else {
-        uintptr_t t = FKL_TYPE_CAST(uintptr_t, v) >> FKL_UNUSEDBITNUM;
+        uintptr_t t = FKL_TYPE_CAST(uintptr_t, v) >> FKL_UNUSED_BITS;
         return fklHash64Shift(t);
     }
 }
@@ -1027,9 +1017,6 @@ static FKL_ALWAYS_INLINE size_t _hashTable_hashFunc(const FklVMvalue *v) {
 
 static inline uintptr_t obj_hash(const FklVMvalue *v) {
     switch (v->type_) {
-    case FKL_TYPE_F64:
-        return _f64_hashFunc(v);
-        break;
     case FKL_TYPE_STR:
         return _str_hashFunc(v);
         break;
@@ -1060,7 +1047,7 @@ static inline uintptr_t obj_hash(const FklVMvalue *v) {
     case FKL_TYPE_PROC:
     case FKL_TYPE_CPROC:
     case FKL_TYPE_VAR_REF:
-        return ((uintptr_t)v >> FKL_UNUSEDBITNUM);
+        return ((uintptr_t)v >> FKL_UNUSED_BITS);
     }
 
     FKL_UNREACHABLE();
@@ -1068,13 +1055,30 @@ static inline uintptr_t obj_hash(const FklVMvalue *v) {
 }
 
 uintptr_t fklVMvalueEqualHashv(const FklVMvalue *v) {
-    if (fklIsVMint(v)) {
-        return fklVMintegerHashv(v);
-    } else if (FKL_IS_PTR(v)) {
+    switch ((FklVMptrTag)FKL_GET_TAG(v)) {
+    case FKL_TAG_PTR:
         return obj_hash(v);
-    } else {
-        return ((uintptr_t)v >> FKL_UNUSEDBITNUM);
+        break;
+
+    case FKL_TAG_F64:
+        return _f64_hashFunc(v);
+        break;
+
+    case FKL_TAG_FIX:
+        return FKL_GET_FIX(v);
+        break;
+
+    case FKL_TAG_CHR:
+    case FKL_TAG_NIL:
+        return ((uintptr_t)v >> FKL_UNUSED_BITS);
+        break;
+
+    case FKL_TAG_SKIP:
+        FKL_PANIC("TAG_SKIP should not occured here");
+        break;
     }
+
+    FKL_PANIC("TAG_SKIP should not happened");
 }
 
 void fklAtomicVMhashTable(const FklVMvalue *pht, FklVMgc *gc) {
@@ -1287,13 +1291,30 @@ FklVMvalue *fklCreateVMvalueBoxNil(FklVM *exe) {
     return r;
 }
 
+// generated with LLM
+
+static FKL_ALWAYS_INLINE int is_nan_bits(uint64_t bits) {
+    return (bits & 0x7FF0000000000000ULL) == 0x7FF0000000000000ULL
+        && (bits & 0x000FFFFFFFFFFFFFULL) != 0;
+}
+
 FklVMvalue *fklCreateVMvalueF64(FklVM *exe, double d) {
-    FklVMvalue *r = NEW_OBJ(FklVMvalueF64);
-    FKL_ASSERT(r);
-    r->type_ = FKL_TYPE_F64;
-    FKL_VM_F64(r) = d;
-    fklAddToGC(r, exe);
-    return r;
+    union {
+        uint64_t u;
+        double d;
+    } bits = { .d = d };
+
+    if (is_nan_bits(bits.u))
+        return FKL_TYPE_CAST(FklVMvalue *, FKL_LT_CANONICAL_NAN_ENCODED);
+
+    uint64_t encoded = bits.u + FKL_LT_DOUBLE_BIAS;
+
+    /* Defensive belt: +bias wraps into [0, 2^48) only for raw top16 == 0xFFFF,
+     * and those patterns are all negative NaNs.  They are already handled
+     * above; this check keeps the invariant even if the NaN test changes. */
+    if (encoded < FKL_LT_DOUBLE_BIAS)
+        return FKL_TYPE_CAST(FklVMvalue *, FKL_LT_CANONICAL_NAN_ENCODED);
+    return FKL_TYPE_CAST(FklVMvalue *, encoded);
 }
 
 static const alignas(8) FklVMvalueStr ZeroLenStrSingleton = {

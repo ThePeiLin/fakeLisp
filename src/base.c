@@ -407,15 +407,15 @@ fklBigIntToString(const FklBigInt *a, uint8_t radix, FklBigIntFmtFlags flags) {
     return str;
 }
 
+#if 0
 static const FklBigIntDigit FKL_BIGINT_FIX_MAX_DIGITS[2] = {
     0xffffffff & FKL_BIGINT_DIGIT_MASK,
-    0xffffffff & FKL_BIGINT_DIGIT_MASK,
+    0x00003fff & FKL_BIGINT_DIGIT_MASK,
 };
 
-static const FklBigIntDigit FKL_BIGINT_FIX_MIN_DIGITS[3] = {
+static const FklBigIntDigit FKL_BIGINT_FIX_MIN_DIGITS[2] = {
     0x0,
-    0x0,
-    0x1,
+    0x00004000,
 };
 
 static const FklBigInt FKL_BIGINT_FIX_MAX = {
@@ -426,41 +426,41 @@ static const FklBigInt FKL_BIGINT_FIX_MAX = {
 };
 static const FklBigInt FKL_BIGINT_FIX_MIN = {
     .digits = (FklBigIntDigit *)FKL_BIGINT_FIX_MIN_DIGITS,
-    .num = -3,
-    .size = 3,
+    .num = -2,
+    .size = 2,
     .const_size = 1,
 };
 
 static const FklBigInt FKL_BIGINT_SUB_1_MAX = {
     .digits = (FklBigIntDigit *)FKL_BIGINT_FIX_MIN_DIGITS,
-    .num = 3,
-    .size = 3,
+    .num = 2,
+    .size = 2,
     .const_size = 1,
 };
 
-static const FklBigIntDigit FKL_BIGINT_ADD_1_MIN_DIGITS[3] = {
-    0x1,
-    0x0,
-    0x1,
+static const FklBigIntDigit FKL_BIGINT_ADD_1_MIN_DIGITS[2] = {
+    0x00000001,
+    0x00004000,
 };
 
 static const FklBigInt FKL_BIGINT_ADD_1_MIN = {
     .digits = (FklBigIntDigit *)FKL_BIGINT_ADD_1_MIN_DIGITS,
-    .num = -3,
-    .size = 3,
+    .num = -2,
+    .size = 2,
     .const_size = 1,
 };
+#endif
 
 int fklIsBigIntGtLtFix(const FklBigInt *a) {
-    return fklBigIntCmp(a, &FKL_BIGINT_FIX_MAX) > 0
-        || fklBigIntCmp(a, &FKL_BIGINT_FIX_MIN) < 0;
+    return fklBigIntCmpI(a, FKL_FIX_INT_MAX) > 0
+        || fklBigIntCmpI(a, FKL_FIX_INT_MIN) < 0;
 }
 
 int fklIsBigIntAddkInFixIntRange(const FklBigInt *a, int8_t k) {
     if (k == 1)
-        return fklBigIntEqual(a, &FKL_BIGINT_ADD_1_MIN);
+        return fklBigIntCmpI(a, FKL_FIX_INT_MIN - 1) == 0;
     else if (k == -1)
-        return fklBigIntEqual(a, &FKL_BIGINT_SUB_1_MAX);
+        return fklBigIntCmpI(a, FKL_FIX_INT_MAX + 1) == 0;
     else if (!fklIsBigIntGtLtI64(a)) {
         int64_t i = fklBigIntToI(a);
         if (i > 0 && k <= 0)

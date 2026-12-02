@@ -58,6 +58,7 @@ typedef enum {
     FKL_TAG_NIL,
     FKL_TAG_FIX,
     FKL_TAG_CHR,
+    FKL_TAG_F64,
     FKL_TAG_SKIP,
 } FklVMptrTag;
 
@@ -1356,15 +1357,6 @@ FKL_API FklVMvalue *fklCreateVMvalueVec(FklVM *, size_t);
 FKL_API FklVMvalue *fklCreateVMvalueVec2(FklVM *, size_t, FklVMvalue *const *);
 FKL_API FklVMvalue *fklCreateVMvalueVecExt(FklVM *, size_t, ...);
 
-#define FKL_VM_F64_STATIC_INIT(F64)                                            \
-    ((FklVMvalueF64){                                                          \
-        .next_ = NULL,                                                         \
-        .gray_next_ = NULL,                                                    \
-        .mark_ = FKL_MARK_B,                                                   \
-        .type_ = FKL_TYPE_F64,                                                 \
-        .f64 = (F64),                                                          \
-    })
-
 FKL_API FklVMvalue *fklCreateVMvalueF64(FklVM *, double f64);
 
 FKL_API
@@ -1541,14 +1533,22 @@ FKL_API FklVMvalue *fklVMvalueUndefined(void);
 
 // value getters
 
-#define FKL_UNUSEDBITNUM (3)
 #define FKL_PTR_MASK ((intptr_t)0xFFFFFFFFFFFFFFF8)
 #define FKL_TAG_MASK ((intptr_t)0x7)
 
-#define FKL_GET_TAG(P) ((FklVMptrTag)(((uintptr_t)(P)) & FKL_TAG_MASK))
 #define FKL_GET_PTR(P) ((FklVMptr)(((uintptr_t)(P)) & FKL_PTR_MASK))
 
-#define FKL_GET_CHR(P) ((uint8_t)((uintptr_t)(P) >> FKL_UNUSEDBITNUM))
+static FKL_ALWAYS_INLINE int FKL_IS_F64(const FklVMvalue *v) { //
+    return ((uintptr_t)v >> FKL_LT_HI16_SHIFT) != 0;
+}
+
+static FKL_ALWAYS_INLINE FklVMptrTag FKL_GET_TAG(const FklVMvalue *v) {
+    if (FKL_IS_F64(v))
+        return FKL_TAG_F64;
+    return ((FklVMptrTag)(((uintptr_t)(v)) & FKL_TAG_MASK));
+}
+
+#define FKL_GET_CHR(P) ((uint8_t)((uintptr_t)(P) >> FKL_UNUSED_BITS))
 #define FKL_GET_SYM(P) (P)
 
 #define FKL_IS_FIX(P) (FKL_GET_TAG(P) == FKL_TAG_FIX)
@@ -1622,12 +1622,16 @@ static FKL_ALWAYS_INLINE FklVMvalueVec *FKL_VM_VEC(const FklVMvalue *V) {
             (O),                                                               \
             (N)))
 
-static FKL_ALWAYS_INLINE double *FKL_VM_F64(const FklVMvalue *V) {
+static FKL_ALWAYS_INLINE double FKL_VM_F64(const FklVMvalue *V) {
     FKL_ASSERT(FKL_IS_F64(V));
-    return &(((FklVMvalueF64 *)(V))->f64);
-}
+    union {
+        uint64_t u;
+        double d;
+    } bits = { .u = FKL_TYPE_CAST(uintptr_t, V) };
+    bits.u -= FKL_LT_DOUBLE_BIAS;
 
-#define FKL_VM_F64(V) (*(FKL_VM_F64(V)))
+    return bits.d;
+}
 
 static FKL_ALWAYS_INLINE FklVMvalueProc *FKL_VM_PROC(const FklVMvalue *V) {
     FKL_ASSERT(FKL_IS_PROC(V));
@@ -1999,7 +2003,7 @@ noreturn static FKL_ALWAYS_INLINE void fklRaiseBuiltinErrorFmtV(
 #define FKL_VM_TRUE (FKL_MAKE_VM_FIX(1))
 
 #define FKL_MAKE_VM_CHR(C)                                                     \
-    ((FklVMptr)((((uintptr_t)(C)) << FKL_UNUSEDBITNUM) | FKL_TAG_CHR))
+    ((FklVMptr)((((uintptr_t)(C)) << FKL_UNUSED_BITS) | FKL_TAG_CHR))
 
 #define HASH_P(T)                                                              \
     static FKL_ALWAYS_INLINE int FKL_IS_HASHTABLE_##T(const FklVMvalue *p) {   \
@@ -2014,18 +2018,21 @@ HASH_P(EQUAL);
 
 #if FKL_IS_ARITHMETIC_RIGHT_SHIFT
 
-#define FKL_GET_FIX(P) ((int64_t)((intptr_t)(P) >> FKL_UNUSEDBITNUM))
+#define FKL_GET_FIX(P)                                                         \
+    (((int64_t)(((uint64_t)(P)) << FKL_FIX_LSHIFT)) >> FKL_FIX_RSHIFT)
+
 #define FKL_MAKE_VM_FIX(I)                                                     \
-    ((FklVMptr)((((uintptr_t)(I)) << FKL_UNUSEDBITNUM) | FKL_TAG_FIX))
+    ((FklVMptr)(((((uint64_t)(int64_t)(I)) & FKL_FIX_MASK) << FKL_UNUSED_BITS) \
+                | FKL_TAG_FIX))
 
 #else
 
 #define FKL_GET_FIX(P)                                                         \
-    (((int64_t)((uintptr_t)(P) >> FKL_UNUSEDBITNUM)) - FKL_FIX_INT_OFFSET)
+    (((int64_t)((uintptr_t)(P) >> FKL_UNUSED_BITS)) - FKL_FIX_INT_OFFSET)
 
 #define FKL_MAKE_VM_FIX(I)                                                     \
     ((FklVMptr)((((uintptr_t)(((int64_t)(I)) + FKL_FIX_INT_OFFSET))            \
-                        << FKL_UNUSEDBITNUM)                                   \
+                        << FKL_UNUSED_BITS)                                    \
                 | FKL_TAG_FIX))
 #endif
 

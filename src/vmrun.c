@@ -147,7 +147,7 @@ fetch_main_env_ref(FklVM *exe, uint32_t i, uint32_t cidx, FklVarRefDef *refs) {
         refs[i].is_local = FKL_VM_NIL;
         return ref;
     }
-    return fklCreateClosedVMvalueVarRef(exe, NULL);
+    return fklMakeVMvarRefClosed(exe, NULL);
 }
 
 static inline void init_builtin_symbol_ref(FklVM *exe, FklVMvalue *proc_obj) {
@@ -1349,7 +1349,7 @@ int fklRunVMidleLoop(FklVM *volatile exe) {
     return gc->exit_code;
 }
 
-FklVMvalue *fklCreateVMvalueVarRef(FklVM *exe, FklVMframe *f, uint32_t idx) {
+FklVMvalue *fklMakeVMvarRef(FklVM *exe, FklVMframe *f, uint32_t idx) {
     FklVMvalueVarRef *ref =
             (FklVMvalueVarRef *)fklZcalloc(1, sizeof(FklVMvalueVarRef));
     FKL_ASSERT(ref);
@@ -1376,7 +1376,7 @@ void fklInitClosedVMvalueVarRef(FklVMvalueVarRef *ref, FklVMvalue *v) {
     ref->ref = &ref->v;
 }
 
-FklVMvalue *fklCreateClosedVMvalueVarRef(FklVM *exe, FklVMvalue *v) {
+FklVMvalue *fklMakeVMvarRefClosed(FklVM *exe, FklVMvalue *v) {
     FklVMvalueVarRef *ref =
             (FklVMvalueVarRef *)fklZcalloc(1, sizeof(FklVMvalueVarRef));
     FKL_ASSERT(ref);
@@ -1418,11 +1418,10 @@ fetch_var_ref(FklVM *exe, const FklVarRefDef *c, FklVMframe *f) {
                      ? FKL_VM_VEC(f->lref)->base[cidx]
                      : insert_local_ref(exe,
                                f,
-                               fklCreateVMvalueVarRef(exe, f, cidx),
+                               fklMakeVMvarRef(exe, f, cidx),
                                cidx);
     } else {
-        return cidx < f->rcount ? ref[cidx]
-                                : fklCreateClosedVMvalueVarRef(exe, NULL);
+        return cidx < f->rcount ? ref[cidx] : fklMakeVMvarRefClosed(exe, NULL);
     }
 }
 

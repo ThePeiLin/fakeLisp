@@ -625,7 +625,7 @@ void fklResolveRef(FklVMvalueCgEnv *env,
         if (i->v == NULL) {
             uint32_t cidx = (weak_refs->ht.count - 1) + env->refs.count;
             cidx_v = FKL_MAKE_VM_FIX(cidx);
-            FklVMvalue *ref = fklCreateClosedVMvalueVarRef(args->vm, NULL);
+            FklVMvalue *ref = fklMakeVMvarRefClosed(args->vm, NULL);
             i->v = ref;
             uref->has_weak_ref = 1;
             fklValueTableAdd(&id_table, i->v);

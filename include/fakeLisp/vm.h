@@ -1267,10 +1267,10 @@ FKL_API
 void fklInitClosedVMvalueVarRef(FklVMvalueVarRef *ref, FklVMvalue *v);
 
 FKL_API
-FklVMvalue *fklCreateVMvalueVarRef(FklVM *exe, FklVMframe *f, uint32_t idx);
+FklVMvalue *fklMakeVMvarRef(FklVM *exe, FklVMframe *f, uint32_t idx);
 
 FKL_API
-FklVMvalue *fklCreateClosedVMvalueVarRef(FklVM *exe, FklVMvalue *v);
+FklVMvalue *fklMakeVMvarRefClosed(FklVM *exe, FklVMvalue *v);
 
 FKL_API void fklUninitVMframe(FklVM *exe, FklVMframe *f);
 FKL_API FklVMvalue *fklGenErrorMessage(FklBuiltinErrorType type, FklVM *exe);

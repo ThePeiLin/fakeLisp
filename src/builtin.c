@@ -17,6 +17,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
+#include <threads.h>
 #ifdef _WIN32
 #include <windows.h>
 #else
@@ -5243,8 +5244,8 @@ static void init_builtin_refs_once_cb(void) {
 }
 
 static inline FklVMvalue **init_builtin_refs(void) {
-    static uv_once_t init_builtin_refs_once = UV_ONCE_INIT;
-    uv_once(&init_builtin_refs_once, init_builtin_refs_once_cb);
+    static once_flag init_builtin_refs_once = ONCE_FLAG_INIT;
+    call_once(&init_builtin_refs_once, init_builtin_refs_once_cb);
     return builtin_refs;
 }
 

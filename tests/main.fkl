@@ -30,6 +30,7 @@
     test-prefix
     test-except
     bigint
+    fixnum
     parse
     stringify
     read

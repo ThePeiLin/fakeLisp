@@ -1,0 +1,152 @@
+(import (only utils/m assert))
+(import ht)
+
+;; A fix-int uses 45 bits: the 48 bits above the low 3 tag bits minus
+;; the 16 high bits reserved by NaN-boxing.
+(assert (= (fix-int-bits) 45))
+
+(define (pow2 n)
+  (do [(i 0 (1+ i)) (r 1 (* r 2))]
+    [(= i n) r]))
+
+(define half (pow2 (- (fix-int-bits) 1)))
+(define fix-int-max (- half 1))
+(define fix-int-min (- half))
+(define smallest-pos-bigint (+ fix-int-max 1))
+(define biggest-neg-bigint (- fix-int-min 1))
+
+(println "fix-int-min = " fix-int-min)
+(println "fix-int-max = " fix-int-max)
+
+;; Boundary values themselves are still fix-ints.
+(assert (= fix-int-max 17592186044415))
+(assert (= fix-int-min -17592186044416))
+(assert (fixint? fix-int-max))
+(assert (fixint? fix-int-min))
+(assert (integer? fix-int-max))
+(assert (integer? fix-int-min))
+(assert (not (bigint? fix-int-max)))
+(assert (not (bigint? fix-int-min)))
+(assert (not (float? fix-int-max)))
+(assert (not (float? fix-int-min)))
+
+;; The first values outside the boundary are big-ints.
+(assert (bigint? smallest-pos-bigint))
+(assert (bigint? biggest-neg-bigint))
+(assert (not (fixint? smallest-pos-bigint)))
+(assert (not (fixint? biggest-neg-bigint)))
+(assert (= smallest-pos-bigint 17592186044416))
+(assert (= biggest-neg-bigint -17592186044417))
+
+;; Literals on both sides of the boundary.
+(assert (fixint? 17592186044415))
+(assert (fixint? -17592186044416))
+(assert (bigint? 17592186044416))
+(assert (bigint? -17592186044417))
+(assert (fixint? 0xFFFFFFFFFFF))
+(assert (bigint? 0x100000000000))
+(assert (= 0xFFFFFFFFFFF fix-int-max))
+(assert (= 0x100000000000 smallest-pos-bigint))
+
+;; Printing and parsing round-trip.
+(assert (equal (number->string fix-int-max) "17592186044415"))
+(assert (equal (number->string fix-int-min) "-17592186044416"))
+(assert (equal (number->string smallest-pos-bigint) "17592186044416"))
+(assert (equal (number->string biggest-neg-bigint) "-17592186044417"))
+(assert (= (string->number "17592186044415") fix-int-max))
+(assert (= (string->number "-17592186044416") fix-int-min))
+(assert (= (string->number "17592186044416") smallest-pos-bigint))
+(assert (= (string->number "-17592186044417") biggest-neg-bigint))
+(assert (fixint? (string->number "17592186044415")))
+(assert (fixint? (string->number "-17592186044416")))
+(assert (bigint? (string->number "17592186044416")))
+(assert (bigint? (string->number "-17592186044417")))
+(assert (= (string->number (number->string fix-int-max 16)) fix-int-max))
+(assert (= (string->number (number->string fix-int-min 16)) fix-int-min))
+
+;; Addition and subtraction crossing the positive boundary.
+(assert (bigint? (+ fix-int-max 1)))
+(assert (= (+ fix-int-max 1) smallest-pos-bigint))
+(assert (bigint? (1+ fix-int-max)))
+(assert (= (1+ fix-int-max) smallest-pos-bigint))
+(assert (fixint? (- (+ fix-int-max 1) 1)))
+(assert (= (- (+ fix-int-max 1) 1) fix-int-max))
+(assert (fixint? (-1+ smallest-pos-bigint)))
+(assert (= (-1+ smallest-pos-bigint) fix-int-max))
+
+;; Addition and subtraction crossing the negative boundary.
+(assert (bigint? (- fix-int-min 1)))
+(assert (= (- fix-int-min 1) biggest-neg-bigint))
+(assert (bigint? (-1+ fix-int-min)))
+(assert (= (-1+ fix-int-min) biggest-neg-bigint))
+(assert (fixint? (1+ (- fix-int-min 1))))
+(assert (= (1+ (- fix-int-min 1)) fix-int-min))
+(assert (fixint? (1+ biggest-neg-bigint)))
+(assert (= (1+ biggest-neg-bigint) fix-int-min))
+
+;; Big results demote back to fix-int when they fit.
+(assert (bigint? (- fix-int-max fix-int-min)))
+(assert (= (- fix-int-max fix-int-min) 35184372088831))
+(assert (fixint? (+ fix-int-max fix-int-min)))
+(assert (= (+ fix-int-max fix-int-min) -1))
+(assert (bigint? (+ fix-int-min fix-int-min)))
+(assert (= (+ fix-int-min fix-int-min) -35184372088832))
+(assert (bigint? (+ fix-int-min fix-int-min fix-int-min)))
+(assert (= (+ fix-int-min fix-int-min fix-int-min) -52776558133248))
+
+;; Multiplication and negation at the boundary.
+(assert (bigint? (* fix-int-max 2)))
+(assert (= (* fix-int-max 2) 35184372088830))
+(assert (bigint? (* fix-int-min 2)))
+(assert (= (* fix-int-min 2) -35184372088832))
+(assert (bigint? (* fix-int-min -1)))
+(assert (= (* fix-int-min -1) smallest-pos-bigint))
+(assert (fixint? (* fix-int-max 1)))
+(assert (= (* fix-int-max 1) fix-int-max))
+(assert (fixint? (* fix-int-min 1)))
+(assert (= (* fix-int-min 1) fix-int-min))
+(assert (fixint? (* fix-int-min 0)))
+(assert (= (* fix-int-min 0) 0))
+(assert (bigint? (- fix-int-min)))
+(assert (= (- fix-int-min) smallest-pos-bigint))
+(assert (fixint? (- fix-int-max)))
+(assert (= (- fix-int-max) -17592186044415))
+(assert (fixint? (- (- fix-int-min))))
+(assert (= (- (- fix-int-min)) fix-int-min))
+
+;; Mixed fix-int/big-int comparison.
+(assert (< fix-int-max smallest-pos-bigint))
+(assert (> smallest-pos-bigint fix-int-max))
+(assert (> fix-int-min biggest-neg-bigint))
+(assert (< biggest-neg-bigint fix-int-min))
+(assert (= fix-int-max (- half 1)))
+(assert (= fix-int-min (- half)))
+
+;; NaN-boxed f64 must not be mistaken for a fix-int.
+(assert (not (fixint? 0.0)))
+(assert (not (fixint? 1.0)))
+(assert (not (fixint? -1.5)))
+(assert (not (fixint? (number->float fix-int-max))))
+(assert (float? (number->float fix-int-max)))
+(assert (float? (number->float fix-int-min)))
+(assert (= (number->float fix-int-max) 17592186044415.0))
+(assert (= (number->float fix-int-min) -17592186044416.0))
+(assert (not (fixint? #\a)))
+(assert (not (fixint? '())))
+(assert (not (fixint? "0")))
+(assert (not (fixint? '(0))))
+
+;; Hashing fix-ints near the boundary.
+(define h (make-ht equal-hashv eqv))
+(assert (eq (ht-set! h fix-int-max 'max) 'max))
+(assert (eq (ht-set! h fix-int-min 'min) 'min))
+(assert (eq (ht-set! h smallest-pos-bigint 'big-pos) 'big-pos))
+(assert (eq (ht-set! h biggest-neg-bigint 'big-neg) 'big-neg))
+(assert (eq (ht-ref h fix-int-max) 'max))
+(assert (eq (ht-ref h fix-int-min) 'min))
+(assert (eq (ht-ref h smallest-pos-bigint) 'big-pos))
+(assert (eq (ht-ref h biggest-neg-bigint) 'big-neg))
+(assert (eq (ht-ref h (- half 1)) 'max))
+(assert (eq (ht-ref h (+ fix-int-max 1)) 'big-pos))
+
+(println "fixnum test done")

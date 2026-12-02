@@ -625,18 +625,12 @@ int fklIsI64AddOverflow(int64_t a, int64_t b) {
     return (a < 0 && b < 0 && sum > 0) || (a > 0 && b > 0 && sum < 0);
 }
 
-union Fixu {
-    int64_t i;
-    struct {
-        int64_t fix : FKL_FIX_INT_BITS;
-        int64_t o : 64 - FKL_FIX_INT_BITS;
-    };
-};
-
 int fklIsFixAddOverflow(int64_t a, int64_t b) {
-    union Fixu us = { .fix = a + b };
-    int64_t sum = us.fix;
-    return (a < 0 && b < 0 && sum > 0) || (a > 0 && b > 0 && sum < 0);
+    // `a` and `b` are always fix-ints here, so their sum fits in int64_t and
+    // can be compared directly. Truncating the sum to FKL_FIX_INT_BITS first
+    // misses e.g. FKL_FIX_INT_MIN + FKL_FIX_INT_MIN, whose low bits are 0.
+    int64_t sum = a + b;
+    return sum > FKL_FIX_INT_MAX || sum < FKL_FIX_INT_MIN;
 }
 
 int fklIsI64MulOverflow(int64_t a, int64_t b) {
@@ -654,17 +648,23 @@ int fklIsI64MulOverflow(int64_t a, int64_t b) {
 }
 
 int fklIsFixMulOverflow(int64_t a, int64_t b) {
-    if (b == 0 || a == 0)
+    if (a == 0 || b == 0)
         return 0;
-    if (a >= 0 && b >= 0)
-        return (FKL_FIX_INT_MAX / a) < b;
-    if (a < 0 && b < 0)
-        return (FKL_FIX_INT_MAX / a) > b;
-    if (a * b == FKL_FIX_INT_MIN)
-        return 0;
-    union Fixu t = { .fix = a * b };
-    t.fix /= b;
-    return a != t.fix;
+
+    // `a` and `b` are fix-ints, so their product can be much wider than
+    // int64_t. Check the sign of the product with divisions instead of
+    // multiplying first, which would be signed overflow.
+    int a_gt_0 = a > 0;
+    int b_gt_0 = b > 0;
+    if (a_gt_0 && b_gt_0) {
+        return a > FKL_FIX_INT_MAX / b;
+    } else if (a_gt_0 && !b_gt_0) {
+        return b < FKL_FIX_INT_MIN / a;
+    } else if (!a_gt_0 && b_gt_0) {
+        return a < FKL_FIX_INT_MIN / b;
+    } else {
+        return a < FKL_FIX_INT_MAX / b;
+    }
 }
 
 char *fklCastEscapeCharBuf(const char *str, size_t size, size_t *psize) {

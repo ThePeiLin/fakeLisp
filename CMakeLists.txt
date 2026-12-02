@@ -176,6 +176,14 @@ add_executable(test-bigint "main/tests/bi.c")
 target_link_libraries(test-bigint grammer_lib ${LINK_TARGET})
 target_define_relative_file(test-bigint)
 
+add_executable(test-fixnum "main/tests/fixnum.c")
+target_link_libraries(test-fixnum grammer_lib ${LINK_TARGET})
+target_define_relative_file(test-fixnum)
+
+add_executable(test-nun-boxing "main/tests/nun_boxing.c")
+target_link_libraries(test-nun-boxing grammer_lib ${LINK_TARGET})
+target_define_relative_file(test-nun-boxing)
+
 add_executable(test-ins "main/tests/ins.c")
 target_link_libraries(test-ins grammer_lib ${LINK_TARGET})
 target_define_relative_file(test-ins)
@@ -541,6 +549,12 @@ add_test(NAME test-lexer5
 
 add_test(NAME test-bigint
     COMMAND $<TARGET_FILE:test-bigint>)
+
+add_test(NAME test-fixnum
+    COMMAND $<TARGET_FILE:test-fixnum>)
+
+add_test(NAME test-nun-boxing
+    COMMAND $<TARGET_FILE:test-nun-boxing>)
 
 add_test(NAME test-parser
     COMMAND $<TARGET_FILE:test-parser>)

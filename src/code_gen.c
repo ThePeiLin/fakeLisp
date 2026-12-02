@@ -1333,7 +1333,7 @@ static void codegen_let81(const CgCbArgs *args) {
     const FklPmatchRes *argl = fklPmatchHashMapGet2(ht, ctx->builtin_sym_args);
     const FklPmatchRes *rest = fklPmatchHashMapGet2(ht, ctx->builtin_sym_rest);
 
-    FklVMvalue *restLet8 = fklCreateVMvaluePair(vm, argl->value, rest->value);
+    FklVMvalue *restLet8 = fklMakeVMpair(vm, argl->value, rest->value);
     FKL_VM_CDR(orig->value) = restLet8;
 
     FklCgListElm a[3] = {
@@ -3001,7 +3001,7 @@ static void add_compiler_macro(FklVM *vm,
 
     switch (cover) {
     case FKL_PATTERN_NOT_EQUAL:
-        pmacro->v = fklCreateVMvaluePair(vm, FKL_VM_VAL(macro), pmacro->v);
+        pmacro->v = fklMakeVMpair(vm, FKL_VM_VAL(macro), pmacro->v);
         break;
     case FKL_PATTERN_EQUAL:
         FKL_VM_CAR(*phead) = FKL_VM_VAL(macro);
@@ -3009,7 +3009,7 @@ static void add_compiler_macro(FklVM *vm,
 
     case FKL_PATTERN_BE_COVER:
     case FKL_PATTERN_COVER:
-        *phead = fklCreateVMvaluePair(vm, FKL_VM_VAL(macro), *phead);
+        *phead = fklMakeVMpair(vm, FKL_VM_VAL(macro), *phead);
         break;
     }
 }
@@ -3023,7 +3023,7 @@ static inline void add_export_symbol(FklCgCtx *ctx,
     FklVM *vm = ctx->vm;
     FklVMvalue *head = FKL_VM_CAR(orig);
     for (; FKL_IS_PAIR(rest); rest = FKL_VM_CDR(rest)) {
-        FklVMvalue *new_rest = fklCreateVMvaluePair(vm, head, rest);
+        FklVMvalue *new_rest = fklMakeVMpair(vm, head, rest);
         fklPutLineNumber(info->lnt, new_rest, CURLINE(rest));
         fklCgExpQueuePush2(exportQueue,
                 (FklPmatchRes){ .value = new_rest, .container = new_rest });
@@ -5266,7 +5266,7 @@ static void codegen_load(const CgCbArgs *args) {
 
         for (FklVMvalue *rv = rest->value; FKL_IS_PAIR(rv);
                 rv = FKL_VM_CDR(rv)) {
-            FklVMvalue *new_rest = fklCreateVMvaluePair(vm, head, rv);
+            FklVMvalue *new_rest = fklMakeVMpair(vm, head, rv);
             fklPutLineNumber(info->lnt, new_rest, CURLINE(rv));
             fklCgExpQueuePush2(queue,
                     (FklPmatchRes){
@@ -6976,7 +6976,7 @@ static inline void codegen_import_helper(const CgCbArgs *args,
 
         FklVMvalue *export_head = fklCgAddSymbolCstr(ctx, "export");
         for (; FKL_IS_PAIR(rest); rest = FKL_VM_CDR(rest)) {
-            FklVMvalue *new_rest = fklCreateVMvaluePair(vm, head, rest);
+            FklVMvalue *new_rest = fklMakeVMpair(vm, head, rest);
             fklPutLineNumber(info->lnt, new_rest, CURLINE(rest));
             if (lib_info) {
                 FklCgListElm a[2] = {

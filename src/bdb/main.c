@@ -536,7 +536,7 @@ static int bdb_debug_ctx_list_break(FKL_CPROC_ARGL) {
         BdbBp *item = list->v;
 
         FklVMvalue *car = bdbCreateBpVec(exe, dctx, item);
-        *pr = fklCreateVMvaluePair1(exe, car);
+        *pr = fklMakeVMpair1(exe, car);
         pr = &FKL_VM_CDR(*pr);
     }
     FKL_CPROC_RETURN(exe, ctx, r);

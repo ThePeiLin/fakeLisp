@@ -1396,7 +1396,7 @@ static inline void init_lref_vec(FklVM *vm, FklVMframe *f, uint32_t lcount) {
 
 static inline FklVMvalue *
 insert_local_ref(FklVM *exe, FklVMframe *f, FklVMvalue *ref, uint32_t cidx) {
-    FklVMvalue *rl = fklCreateVMvaluePair(exe, ref, f->lrefl);
+    FklVMvalue *rl = fklMakeVMpair(exe, ref, f->lrefl);
     f->lrefl = rl;
     FKL_VM_VEC(f->lref)->base[cidx] = ref;
     return ref;

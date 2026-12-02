@@ -661,7 +661,7 @@ static int fuv_handle_type(FKL_CPROC_ARGL) {
     FKL_CPROC_RETURN(exe,
             ctx,
             name == NULL ? FKL_VM_NIL
-                         : fklCreateVMvaluePair(exe,
+                         : fklMakeVMpair(exe,
                                    fklCreateVMvalueStr1(exe, name),
                                    FKL_MAKE_VM_FIX(type_id)));
     return 0;
@@ -1201,7 +1201,7 @@ poll_events_to_list(FklVM *exe, int events, const FuvValueDll *fpd) {
 
 #define XX(A, B, C)                                                            \
     if (events & A) {                                                          \
-        *pr = fklCreateVMvaluePair1(exe, fpd->A##_sid);                        \
+        *pr = fklMakeVMpair1(exe, fpd->A##_sid);                               \
         pr = &FKL_VM_CDR(*pr);                                                 \
     }
     FUV_UV_POLL_EVENT_MAP(XX)
@@ -1303,7 +1303,7 @@ static int fuv_req_type(FKL_CPROC_ARGL) {
     FKL_CPROC_RETURN(exe,
             ctx,
             name == NULL ? FKL_VM_NIL
-                         : fklCreateVMvaluePair(exe,
+                         : fklMakeVMpair(exe,
                                    fklCreateVMvalueStr1(exe, name),
                                    FKL_MAKE_VM_FIX(type_id)));
     return 0;
@@ -1475,7 +1475,7 @@ addrinfo_to_value(FklVM *exe, struct addrinfo *info, const FuvValueDll *fpd) {
     FklVMvalue *r = FKL_VM_NIL;
     FklVMvalue **pr = &r;
     for (; info; info = info->ai_next) {
-        *pr = fklCreateVMvaluePair1(exe, addrinfo_to_vmhash(exe, info, fpd));
+        *pr = fklMakeVMpair1(exe, addrinfo_to_vmhash(exe, info, fpd));
         pr = &FKL_VM_CDR(*pr);
     }
     return r;
@@ -2617,7 +2617,7 @@ static int fuv_pipe(FKL_CPROC_ARGL) {
     CHECK_UV_RESULT(ret, exe, ctx->dll);
     FKL_CPROC_RETURN(exe,
             ctx,
-            fklCreateVMvaluePair(exe,
+            fklMakeVMpair(exe,
                     FKL_MAKE_VM_FIX(fds[0]),
                     FKL_MAKE_VM_FIX(fds[1])));
     return 0;
@@ -2786,7 +2786,7 @@ static int fuv_pipe_pending_type(FKL_CPROC_ARGL) {
     FKL_CPROC_RETURN(exe,
             ctx,
             name == NULL ? FKL_VM_NIL
-                         : fklCreateVMvaluePair(exe,
+                         : fklMakeVMpair(exe,
                                    fklCreateVMvalueStr1(exe, name),
                                    FKL_MAKE_VM_FIX(type_id)));
     return 0;
@@ -3093,7 +3093,7 @@ static int fuv_socketpair(FKL_CPROC_ARGL) {
     uv_os_sock_t socks[2];
     int ret = uv_socketpair(socktype, protocol, socks, flags0, flags1);
     CHECK_UV_RESULT(ret, exe, ctx->dll);
-    FklVMvalue *p = fklCreateVMvaluePair(exe,
+    FklVMvalue *p = fklMakeVMpair(exe,
             fklMakeVMint(exe, socks[0]),
             fklMakeVMint(exe, socks[1]));
     FKL_CPROC_RETURN(exe, ctx, p);
@@ -3163,7 +3163,7 @@ static int fuv_tty_winsize(FKL_CPROC_ARGL) {
     CHECK_UV_RESULT(r, exe, ctx->dll);
     FKL_CPROC_RETURN(exe,
             ctx,
-            fklCreateVMvaluePair(exe,
+            fklMakeVMpair(exe,
                     FKL_MAKE_VM_FIX(width),
                     FKL_MAKE_VM_FIX(height)));
     return 0;
@@ -3766,7 +3766,7 @@ static void fuv_udp_recv_cb_value_creator(FklVM *exe, void *a) {
     FklVMvalue **pcur = &flags;
 #define XX(A, B, C)                                                            \
     if (arg->flags & UV_UDP_IPV6ONLY) {                                        \
-        *pcur = fklCreateVMvaluePair1(exe, fpd->A##_sid);                      \
+        *pcur = fklMakeVMpair1(exe, fpd->A##_sid);                             \
         pcur = &FKL_VM_CDR(*pcur);                                             \
     }
 
@@ -3912,11 +3912,11 @@ static void fuv_fs_event_value_creator(FklVM *exe, void *a) {
     FklVMvalue *events = FKL_VM_NIL;
     FklVMvalue **pevents = &events;
     if (arg->events & UV_RENAME) {
-        *pevents = fklCreateVMvaluePair1(exe, fpd->UV_RENAME_sid);
+        *pevents = fklMakeVMpair1(exe, fpd->UV_RENAME_sid);
         pevents = &FKL_VM_CDR(*pevents);
     }
     if (arg->events & UV_CHANGE) {
-        *pevents = fklCreateVMvaluePair1(exe, fpd->UV_CHANGE_sid);
+        *pevents = fklMakeVMpair1(exe, fpd->UV_CHANGE_sid);
         pevents = &FKL_VM_CDR(*pevents);
     }
 
@@ -4327,7 +4327,7 @@ static inline FklVMvalue *readdir_result_to_list(FklVM *exe,
     FklVMvalue *r = FKL_VM_NIL;
     FklVMvalue **pr = &r;
     for (ssize_t i = 0; i < result; i++) {
-        *pr = fklCreateVMvaluePair1(exe,
+        *pr = fklMakeVMpair1(exe,
                 dirent_to_vmtable(exe, &dir->dirents[i], fpd));
         pr = &FKL_VM_CDR(*pr);
     }
@@ -4380,7 +4380,7 @@ static inline FklVMvalue *create_fs_retval_sync(FklVM *exe,
         r = fklCreateVMvalueStr1(exe, req->path);
         break;
     case UV_FS_MKSTEMP:
-        r = fklCreateVMvaluePair(exe,
+        r = fklMakeVMpair(exe,
                 FKL_MAKE_VM_FIX(req->result),
                 fklCreateVMvalueStr1(exe, req->path));
         break;
@@ -4716,7 +4716,7 @@ static int fuv_fs_type(FKL_CPROC_ARGL) {
     FKL_CPROC_RETURN(exe,
             ctx,
             name == NULL ? FKL_VM_NIL
-                         : fklCreateVMvaluePair(exe,
+                         : fklMakeVMpair(exe,
                                    fklCreateVMvalueStr1(exe, name),
                                    FKL_MAKE_VM_FIX(type_id)));
     return 0;
@@ -6115,7 +6115,7 @@ static int fuv_guess_handle(FKL_CPROC_ARGL) {
     FklVMvalue *r = FKL_VM_NIL;
     if (name != NULL) {
         FklVMvalue *name_v = fklCreateVMvalueStr1(exe, name);
-        r = fklCreateVMvaluePair(exe, name_v, FKL_MAKE_VM_FIX(type_id));
+        r = fklMakeVMpair(exe, name_v, FKL_MAKE_VM_FIX(type_id));
     }
 
     FKL_CPROC_RETURN(exe, ctx, r);
@@ -6680,7 +6680,7 @@ static int fuv_os_environ(FKL_CPROC_ARGL) {
     FklVMvalue *v = fklCreateVMvalueVec(exe, count);
     FklVMvalueVec *vec = FKL_VM_VEC(v);
     for (int i = 0; i < count; i++)
-        vec->base[i] = fklCreateVMvaluePair(exe,
+        vec->base[i] = fklMakeVMpair(exe,
                 fklCreateVMvalueStr1(exe, items[i].name),
                 fklCreateVMvalueStr1(exe, items[i].value));
     FKL_CPROC_RETURN(exe, ctx, v);

@@ -211,8 +211,8 @@ static inline FklVMvalue *get_backtrace_info(FklVM *host_vm,
         FklVMvalue *frame_info = fklCreateVMvalueStr2(host_vm, //
                 buf.index,
                 buf.buf);
-        FklVMvalue *r = fklCreateVMvaluePair(host_vm, FKL_VM_NIL, frame_info);
-        FklVMvalue *cur_pair = fklCreateVMvaluePair1(host_vm, r);
+        FklVMvalue *r = fklMakeVMpair(host_vm, FKL_VM_NIL, frame_info);
+        FklVMvalue *cur_pair = fklMakeVMpair1(host_vm, r);
         *ppcdr = cur_pair;
         ppcdr = &FKL_VM_CDR(cur_pair);
     }
@@ -275,7 +275,7 @@ FklVMvalue *bdbListThreads(DebugCtx *ctx, FklVM *host_vm) {
                 no,
                 backtrace_list);
 
-        FklVMvalue *cur_pair = fklCreateVMvaluePair1(host_vm, info_vec);
+        FklVMvalue *cur_pair = fklMakeVMpair1(host_vm, info_vec);
 
         *ppcdr = cur_pair;
         ppcdr = &FKL_VM_CDR(cur_pair);

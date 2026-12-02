@@ -707,10 +707,10 @@ FklVMvalue *bdbGetCurBacktrace(DebugCtx *ctx, FklVM *host_vm) {
 
         FklVMvalue *frame_info =
                 fklCreateVMvalueStr2(host_vm, buf.index, buf.buf);
-        FklVMvalue *r = fklCreateVMvaluePair(host_vm,
+        FklVMvalue *r = fklMakeVMpair(host_vm,
                 is_cur ? FKL_VM_TRUE : FKL_VM_NIL,
                 frame_info);
-        FklVMvalue *cur_pair = fklCreateVMvaluePair1(host_vm, r);
+        FklVMvalue *cur_pair = fklMakeVMpair1(host_vm, r);
         *ppcdr = cur_pair;
         ppcdr = &FKL_VM_CDR(cur_pair);
     }
@@ -1201,7 +1201,7 @@ FklVMvalue *bdbCreateBpVec(FklVM *exe, DebugCtx *dctx, const BdbBp *bp) {
             line,
             exp_str,
             fklMakeVMintU(exe, bp->count),
-            fklCreateVMvaluePair(exe,
+            fklMakeVMpair(exe,
                     bp->is_disabled ? FKL_VM_NIL : FKL_VM_TRUE,
                     bp->is_temporary ? FKL_VM_TRUE : FKL_VM_NIL));
     return r;

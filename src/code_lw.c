@@ -523,7 +523,7 @@ static inline FklVMvalue *load_and_make_values(FILE *fp,
 
     case CREATE_PAIR: {
         // 防止循环引用找不到被引用的对象
-        FklVMvalue *r = fklCreateVMvaluePair(vm, FKL_VM_NIL, FKL_VM_NIL);
+        FklVMvalue *r = fklMakeVMpair(vm, FKL_VM_NIL, FKL_VM_NIL);
         args->values[self_id - 1] = r;
 
         FKL_VM_CAR(r) = load_value_id(fp, args);
@@ -2747,7 +2747,7 @@ static inline void load_macros_with_same_header(FklCgCtx *ctx,
         FklVMvalue *pat = load_value_id(fp, values);
         FklVMvalue *proc = FKL_VM_VAL(load_proc(fp, values, protos));
         FklVMvalueCgMacro *cur = fklCreateVMvalueCgMacro(ctx, pat, proc);
-        FklVMvalue *pair = fklCreateVMvaluePair(ctx->vm, FKL_VM_VAL(cur), *pr);
+        FklVMvalue *pair = fklMakeVMpair(ctx->vm, FKL_VM_VAL(cur), *pr);
 
         *pr = pair;
         pr = &FKL_VM_CDR(pair);

@@ -58,7 +58,7 @@ FklVMvalue *fklCloneVMlist(FklVM *vm, const FklVMvalue *obj) {
 
             switch (type) {
             case FKL_TYPE_PAIR:
-                *root1 = fklCreateVMvaluePairNil(vm);
+                *root1 = fklMakeVMpairNil(vm);
                 vmVMvalueSlotVectorPushBack2(&s,
                         (VMvalueSlot){
                             .v = FKL_VM_CAR(root),
@@ -96,7 +96,7 @@ FklVMvalue *fklCloneVMlist(FklVM *vm, const FklVMvalue *obj) {
 FklVMvalue **fklCopyVMlist1(FklVM *vm, FklVMvalue **pv) {
     FklVMvalue *v = *pv;
     for (; FKL_IS_PAIR(v); v = FKL_VM_CDR(v), pv = &FKL_VM_CDR(*pv))
-        *pv = fklCreateVMvaluePair(vm, FKL_VM_CAR(v), FKL_VM_CDR(v));
+        *pv = fklMakeVMpair(vm, FKL_VM_CAR(v), FKL_VM_CDR(v));
     return pv;
 }
 
@@ -1186,7 +1186,7 @@ int fklVMhashTableDel(FklVMvalueHash *ht,
 
 #define NEW_OBJ(TYPE) (FklVMvalue *)fklZcalloc(1, sizeof(TYPE));
 
-FklVMvalue *fklCreateVMvaluePair(FklVM *exe, FklVMvalue *car, FklVMvalue *cdr) {
+FklVMvalue *fklMakeVMpair(FklVM *exe, FklVMvalue *car, FklVMvalue *cdr) {
     FklVMvalue *r = NEW_OBJ(FklVMvaluePair);
     FKL_ASSERT(r);
     r->type_ = FKL_TYPE_PAIR;
@@ -1196,7 +1196,7 @@ FklVMvalue *fklCreateVMvaluePair(FklVM *exe, FklVMvalue *car, FklVMvalue *cdr) {
     return r;
 }
 
-FklVMvalue *fklCreateVMvaluePair1(FklVM *exe, FklVMvalue *car) {
+FklVMvalue *fklMakeVMpair1(FklVM *exe, FklVMvalue *car) {
     FklVMvalue *r = NEW_OBJ(FklVMvaluePair);
     FKL_ASSERT(r);
     r->type_ = FKL_TYPE_PAIR;
@@ -1206,7 +1206,7 @@ FklVMvalue *fklCreateVMvaluePair1(FklVM *exe, FklVMvalue *car) {
     return r;
 }
 
-FklVMvalue *fklCreateVMvaluePairNil(FklVM *exe) {
+FklVMvalue *fklMakeVMpairNil(FklVM *exe) {
     FklVMvalue *r = NEW_OBJ(FklVMvaluePair);
     FKL_ASSERT(r);
     r->type_ = FKL_TYPE_PAIR;

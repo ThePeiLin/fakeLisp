@@ -56,7 +56,7 @@ static int math_srand(FKL_CPROC_ARGL) {
     }
     FKL_CPROC_RETURN(exe,
             ctx,
-            fklCreateVMvaluePair(exe,
+            fklMakeVMpair(exe,
                     fklMakeVMint(exe, seed1),
                     fklMakeVMint(exe, seed2)));
     return 0;
@@ -239,9 +239,7 @@ static int math_modf(FKL_CPROC_ARGL) {
     double car = modf(fklVMgetDouble(num), &cdr);
     FKL_CPROC_RETURN(exe,
             ctx,
-            fklCreateVMvaluePair(exe,
-                    fklMakeVMf64(exe, car),
-                    fklMakeVMf64(exe, cdr)));
+            fklMakeVMpair(exe, fklMakeVMf64(exe, car), fklMakeVMf64(exe, cdr)));
     return 0;
 }
 
@@ -253,9 +251,7 @@ static int math_frexp(FKL_CPROC_ARGL) {
     double car = frexp(fklVMgetDouble(num), &cdr);
     FKL_CPROC_RETURN(exe,
             ctx,
-            fklCreateVMvaluePair(exe,
-                    fklMakeVMf64(exe, car),
-                    FKL_MAKE_VM_FIX(cdr)));
+            fklMakeVMpair(exe, fklMakeVMf64(exe, car), FKL_MAKE_VM_FIX(cdr)));
     return 0;
 }
 

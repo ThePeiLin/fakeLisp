@@ -1189,7 +1189,7 @@ static inline FklVMvalue *fklCgCreateList(FklCgListElm *a,
     FklVMvalue *r = FKL_VM_NIL;
     FklVMvalue **cur = &r;
     for (size_t i = 0; i < num; i++) {
-        (*cur) = fklCreateVMvaluePair1(vm, a[i].v);
+        (*cur) = fklMakeVMpair1(vm, a[i].v);
         fklPutLineNumber(ln, *cur, a[i].line);
         cur = &FKL_VM_CDR(*cur);
     }

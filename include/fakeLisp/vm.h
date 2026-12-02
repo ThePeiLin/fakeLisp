@@ -1323,10 +1323,10 @@ FklVMvalue *fklAppendVMvalue1(FklVM *vm,
 // value creator
 
 FKL_API
-FklVMvalue *fklCreateVMvaluePair(FklVM *, FklVMvalue *car, FklVMvalue *cdr);
+FklVMvalue *fklMakeVMpair(FklVM *, FklVMvalue *car, FklVMvalue *cdr);
 
-FKL_API FklVMvalue *fklCreateVMvaluePair1(FklVM *, FklVMvalue *car);
-FKL_API FklVMvalue *fklCreateVMvaluePairNil(FklVM *);
+FKL_API FklVMvalue *fklMakeVMpair1(FklVM *, FklVMvalue *car);
+FKL_API FklVMvalue *fklMakeVMpairNil(FklVM *);
 
 FKL_API FklVMvalue *fklCreateVMvalueStr(FklVM *, const FklString *str);
 FKL_API FklVMvalue *fklCreateVMvalueStr2(FklVM *, size_t size, const char *str);

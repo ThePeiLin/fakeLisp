@@ -158,7 +158,7 @@ static inline void *prod_action_pair(FklProdActionArgs *args,
     FklVM *exe = c->exe;
     FklVMvalue *car = nodes[0].ast;
     FklVMvalue *cdr = nodes[2].ast;
-    FklVMvalue *pair = fklCreateVMvaluePair(exe, car, cdr);
+    FklVMvalue *pair = fklMakeVMpair(exe, car, cdr);
     put_line_number(c, pair, line);
     return pair;
 }
@@ -172,7 +172,7 @@ static inline void *prod_action_list(FklProdActionArgs *args,
     FklVM *exe = c->exe;
     FklVMvalue *car = nodes[0].ast;
     FklVMvalue *cdr = nodes[1].ast;
-    FklVMvalue *pair = fklCreateVMvaluePair(exe, car, cdr);
+    FklVMvalue *pair = fklMakeVMpair(exe, car, cdr);
     put_line_number(c, pair, line);
     return pair;
 }
@@ -281,7 +281,7 @@ static inline FklVMvalue *create_vmvalue_list(FklVM *exe,
     FklVMvalue *r = NULL;
     FklVMvalue **cur = &r;
     for (size_t i = 0; i < num; i++) {
-        (*cur) = fklCreateVMvaluePair1(exe, a[i]);
+        (*cur) = fklMakeVMpair1(exe, a[i]);
         put_line_number(c, *cur, line);
         cur = &FKL_VM_CDR(*cur);
     }
@@ -365,10 +365,10 @@ static inline void *prod_action_pair_list(FklProdActionArgs *args,
     FklVMvalue *cdr = nodes[3].ast;
     FklVMvalue *rest = nodes[5].ast;
 
-    FklVMvalue *pair = fklCreateVMvaluePair(exe, car, cdr);
+    FklVMvalue *pair = fklMakeVMpair(exe, car, cdr);
     put_line_number(c, pair, line);
 
-    FklVMvalue *r = fklCreateVMvaluePair(exe, pair, rest);
+    FklVMvalue *r = fklMakeVMpair(exe, pair, rest);
     put_line_number(c, r, line);
 
     return r;

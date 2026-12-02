@@ -71,11 +71,6 @@ typedef struct FklVMvalue {
 // builtin values
 typedef struct {
     FKL_VM_VALUE_COMMON_HEADER;
-    double f64;
-} FklVMvalueF64;
-
-typedef struct {
-    FKL_VM_VALUE_COMMON_HEADER;
     int64_t num;
     FklBigIntDigit digits[1];
 } FklVMvalueBigInt;

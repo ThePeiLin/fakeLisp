@@ -864,7 +864,7 @@ void fklVMexecuteInstruction(FklVM *exe,
             size_t size = s->size;
             if (index >= size)
                 FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INVALIDACCESS, exe);
-            s->str[index] = FKL_GET_CHR(value);
+            s->str[index] = FKL_VM_CHR(value);
             FKL_VM_GET_TOP_VALUE(exe) = value;
         } break;
         default:

@@ -801,7 +801,7 @@ static void vmvalue_fix_print(VMVALUE_PRINTER_ARGS) {
 }
 
 static void vmvalue_chr_princ(VMVALUE_PRINTER_ARGS) {
-    fklStrBuilderPutc(build, FKL_GET_CHR(v));
+    fklStrBuilderPutc(build, FKL_VM_CHR(v));
 }
 
 static FKL_ALWAYS_INLINE void
@@ -851,7 +851,7 @@ static void vmvalue_keyword_prin1(VMVALUE_PRINTER_ARGS) {
 }
 
 static void vmvalue_chr_ptr_prin1(VMVALUE_PRINTER_ARGS) {
-    fklPrintCharLiteral2(FKL_GET_CHR(v), build);
+    fklPrintCharLiteral2(FKL_VM_CHR(v), build);
 }
 
 static void vmvalue_string_prin1(VMVALUE_PRINTER_ARGS) {
@@ -2048,7 +2048,7 @@ static inline FklBuiltinErrorType vm_format_to_buf(FklVM *exe,
             }
             FklVMvalue *chr_obj = *(cur_val++);
             if (FKL_IS_CHR(chr_obj)) {
-                int ch = FKL_GET_CHR(chr_obj);
+                int ch = FKL_VM_CHR(chr_obj);
                 uint64_t len = 1;
 
                 if (!(flags & FLAGS_LEFT)) {

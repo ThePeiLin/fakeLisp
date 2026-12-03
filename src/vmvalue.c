@@ -214,7 +214,7 @@ static FKL_ALWAYS_INLINE FklVMvalue *str_copy_append(FklVM *exe,
     for (uint32_t i = 0; i < argc; ++i) {
         FklVMvalue *cur = base[i];
         if (FKL_IS_CHR(cur))
-            str->str[new_size++] = FKL_GET_CHR(cur);
+            str->str[new_size++] = FKL_VM_CHR(cur);
         else {
             size_t ss = FKL_VM_STR(cur)->size;
             memcpy(&str->str[new_size],
@@ -717,7 +717,7 @@ int fklVMvalueCmp(FklVMvalue *a, FklVMvalue *b, int *err) {
     else if (FKL_IS_BYTES(a) && FKL_IS_BYTES(b))
         r = fklBytesCmp(FKL_VM_BYTES(a), FKL_VM_BYTES(b));
     else if (FKL_IS_CHR(a) && FKL_IS_CHR(b))
-        r = FKL_GET_CHR(a) - FKL_GET_CHR(b);
+        r = FKL_VM_CHR(a) - FKL_VM_CHR(b);
     else if (FKL_IS_USERDATA(a) && is_cmpable_ud(FKL_VM_UD(a)))
         r = cmp_vm_ud(a, b, err);
     else if (FKL_IS_USERDATA(b) && is_cmpable_ud(FKL_VM_UD(b)))

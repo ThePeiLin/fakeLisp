@@ -1536,7 +1536,6 @@ static FKL_ALWAYS_INLINE FklVMptrTag FKL_GET_TAG(const FklVMvalue *v) {
     return ((FklVMptrTag)(((uintptr_t)(v)) & FKL_TAG_MASK));
 }
 
-#define FKL_GET_CHR(P) ((uint8_t)((uintptr_t)(P) >> FKL_UNUSED_BITS))
 #define FKL_GET_SYM(P) (P)
 
 #define FKL_IS_FIX(P) (FKL_GET_TAG(P) == FKL_TAG_FIX)
@@ -1549,6 +1548,8 @@ static FKL_ALWAYS_INLINE FklVMptrTag FKL_GET_TAG(const FklVMvalue *v) {
     }
 FKL_VM_TYPE_X
 #undef X
+
+#define FKL_VM_CHR(P) ((uint8_t)((uintptr_t)(P) >> FKL_UNUSED_BITS))
 
 static FKL_ALWAYS_INLINE FklVMvalue *FKL_VM_VAL(const void *c) {
     return FKL_TYPE_CAST(FklVMvalue *, c);

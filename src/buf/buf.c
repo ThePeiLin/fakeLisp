@@ -80,7 +80,7 @@ static FklVMvalue *strbuf_append(FklVM *v,
     for (; base < end; ++base) {
         FklVMvalue *cur = *base;
         if (FKL_IS_CHR(cur))
-            fklStrBufPutc(buf, FKL_GET_CHR(cur));
+            fklStrBufPutc(buf, FKL_VM_CHR(cur));
         else if (FKL_IS_STR(cur))
             fklStrBufConcatWithString(buf, FKL_VM_STR(cur));
         else if (is_strbuf_ud(cur)) {
@@ -124,7 +124,7 @@ static FklVMvalue *strbuf_copy_append(FklVM *exe,
     for (; base < end; ++base) {
         FklVMvalue *cur = *base;
         if (FKL_IS_CHR(cur))
-            fklStrBufPutc(rbuf, FKL_GET_CHR(cur));
+            fklStrBufPutc(rbuf, FKL_VM_CHR(cur));
         else if (FKL_IS_STR(cur))
             fklStrBufConcatWithString(rbuf, FKL_VM_STR(cur));
         else if (is_strbuf_ud(cur)) {
@@ -197,7 +197,7 @@ static int export_make_strbuf(FKL_CPROC_ARGL) {
     char ch = 0;
     if (content) {
         FKL_CHECK_TYPE(content, FKL_IS_CHR, exe);
-        ch = FKL_GET_CHR(content);
+        ch = FKL_VM_CHR(content);
     }
     memset(buf->buf, ch, len);
     buf->index = len;
@@ -223,7 +223,7 @@ static int export_strbuf(FKL_CPROC_ARGL) {
     if (argc == 1) {
         FklVMvalue *str_or_buf = FKL_CPROC_GET_ARG(exe, ctx, 0);
         if (FKL_IS_CHR(str_or_buf)) {
-            char c = FKL_GET_CHR(str_or_buf);
+            char c = FKL_VM_CHR(str_or_buf);
             FklVMvalue *v = create_vmstrbuf2(exe, 1, &c, tp);
             FKL_CPROC_RETURN(exe, ctx, v);
         } else if (FKL_IS_STR(str_or_buf)) {
@@ -244,7 +244,7 @@ static int export_strbuf(FKL_CPROC_ARGL) {
         for (; arg_base < arg_end; ++arg_base) {
             FklVMvalue *cur = *arg_base;
             FKL_CHECK_TYPE(cur, FKL_IS_CHR, exe);
-            fklStrBufPutc(b, FKL_GET_CHR(cur));
+            fklStrBufPutc(b, FKL_VM_CHR(cur));
         }
         FKL_CPROC_RETURN(exe, ctx, r);
     }
@@ -348,7 +348,7 @@ static int export_strbuf_set1(FKL_CPROC_ARGL) {
     if (!FKL_IS_CHR(target) && !fklIsVMint(target))
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INCORRECT_TYPE_VALUE, exe);
     if (FKL_IS_CHR(target)) {
-        buf->buf[index] = FKL_GET_CHR(target);
+        buf->buf[index] = FKL_VM_CHR(target);
     } else {
         FKL_CHECK_BYTE_RANGE(target, exe);
         buf->buf[index] = (uint8_t)fklVMgetInt(target);
@@ -469,7 +469,7 @@ static int export_strbuf_resize(FKL_CPROC_ARGL) {
     char content;
     if (content_obj) {
         FKL_CHECK_TYPE(content_obj, FKL_IS_CHR, exe);
-        content = FKL_GET_CHR(content_obj);
+        content = FKL_VM_CHR(content_obj);
     } else
         content = '\0';
     FklStrBuf *buf = &as_strbuf(buf_obj)->buf;

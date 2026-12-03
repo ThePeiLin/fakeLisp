@@ -342,7 +342,7 @@ static inline void write_value_create_instructions(const FklVMvalue *v,
         fwrite(&i, sizeof(i), 1, fp);
     } else if (FKL_IS_CHR(v)) {
         write_value_create_op(MAKE_CHR, fp);
-        char c = FKL_GET_CHR(v);
+        char c = FKL_VM_CHR(v);
         fwrite(&c, sizeof(c), 1, fp);
     } else if (FKL_IS_F64(v)) {
         write_value_create_op(MAKE_F64, fp);

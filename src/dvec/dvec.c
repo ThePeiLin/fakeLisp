@@ -699,7 +699,7 @@ static int export_dvec_to_string(FKL_CPROC_ARGL) {
     FklString *str = FKL_VM_STR(r);
     for (size_t i = 0; i < size; i++) {
         FKL_CHECK_TYPE(v->base[i], FKL_IS_CHR, exe);
-        str->str[i] = FKL_GET_CHR(v->base[i]);
+        str->str[i] = FKL_VM_CHR(v->base[i]);
     }
     FKL_CPROC_RETURN(exe, ctx, r);
     return 0;

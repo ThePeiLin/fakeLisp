@@ -7878,7 +7878,7 @@ static FklVMvalue *gen_push_literal_code(FklVM *exe,
         goto make_code_obj;
         break;
     case FKL_TAG_CHR: {
-        char ch = FKL_GET_CHR(node);
+        char ch = FKL_VM_CHR(node);
         FklIns ins = FKL_MAKE_INS_IuB(FKL_OP_PUSH_CHAR, (uint16_t)ch);
         fklByteCodeInsertFront(ins, retval);
         goto make_code_obj;

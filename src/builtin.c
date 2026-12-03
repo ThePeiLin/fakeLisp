@@ -415,7 +415,7 @@ static int builtin_char_to_integer(FKL_CPROC_ARGL) {
     FKL_CPROC_CHECK_ARG_NUM(exe, argc, 1);
     FklVMvalue *obj = FKL_CPROC_GET_ARG(exe, ctx, 0);
     FKL_CHECK_TYPE(obj, FKL_IS_CHR, exe);
-    FKL_CPROC_RETURN(exe, ctx, FKL_MAKE_VM_FIX(FKL_GET_CHR(obj)));
+    FKL_CPROC_RETURN(exe, ctx, FKL_MAKE_VM_FIX(FKL_VM_CHR(obj)));
     return 0;
 }
 
@@ -548,7 +548,7 @@ static int builtin_make_string(FKL_CPROC_ARGL) {
     char ch = 0;
     if (content) {
         FKL_CHECK_TYPE(content, FKL_IS_CHR, exe);
-        ch = FKL_GET_CHR(content);
+        ch = FKL_VM_CHR(content);
     }
     memset(str->str, ch, len);
     FKL_CPROC_RETURN(exe, ctx, r);
@@ -767,7 +767,7 @@ static inline int
 obj_to_string(FklVM *exe, FklCprocFrameContext *ctx, FklVMvalue *obj) {
     FklVMvalue *retval = FKL_VM_NIL;
     if (FKL_IS_CHR(obj)) {
-        char r = FKL_GET_CHR(obj);
+        char r = FKL_VM_CHR(obj);
         retval = fklVmMakeStr2(exe, 1, &r);
     } else if (FKL_IS_SYM(obj))
         retval = fklVmMakeStr(exe, FKL_VM_SYM(obj));
@@ -800,7 +800,7 @@ obj_to_string(FklVM *exe, FklCprocFrameContext *ctx, FklVMvalue *obj) {
         FklString *str = FKL_VM_STR(retval);
         for (size_t i = 0; i < size; i++) {
             FKL_CHECK_TYPE(vec->base[i], FKL_IS_CHR, exe);
-            str->str[i] = FKL_GET_CHR(vec->base[i]);
+            str->str[i] = FKL_VM_CHR(vec->base[i]);
         }
     } else if (fklIsList(obj)) {
         size_t size = fklVMlistLength(obj);
@@ -808,7 +808,7 @@ obj_to_string(FklVM *exe, FklCprocFrameContext *ctx, FklVMvalue *obj) {
         FklString *str = FKL_VM_STR(retval);
         for (size_t i = 0; i < size; i++) {
             FKL_CHECK_TYPE(FKL_VM_CAR(obj), FKL_IS_CHR, exe);
-            str->str[i] = FKL_GET_CHR(FKL_VM_CAR(obj));
+            str->str[i] = FKL_VM_CHR(FKL_VM_CAR(obj));
             obj = FKL_VM_CDR(obj);
         }
     } else if (FKL_IS_USERDATA(obj) && is_to_str_able_ud(FKL_VM_UD(obj))) {
@@ -839,7 +839,7 @@ static int builtin_string(FKL_CPROC_ARGL) {
     for (uint32_t i = 0; i < argc; ++i) {
         FklVMvalue *cur = FKL_CPROC_GET_ARG(exe, ctx, i);
         FKL_CHECK_TYPE(cur, FKL_IS_CHR, exe);
-        str->str[i] = FKL_GET_CHR(cur);
+        str->str[i] = FKL_VM_CHR(cur);
     }
     FKL_CPROC_RETURN(exe, ctx, r);
     return 0;
@@ -1021,7 +1021,7 @@ static int builtin_vector_to_string(FKL_CPROC_ARGL) {
     FklString *str = FKL_VM_STR(r);
     for (size_t i = 0; i < size; i++) {
         FKL_CHECK_TYPE(v->base[i], FKL_IS_CHR, exe);
-        str->str[i] = FKL_GET_CHR(v->base[i]);
+        str->str[i] = FKL_VM_CHR(v->base[i]);
     }
     FKL_CPROC_RETURN(exe, ctx, r);
     return 0;
@@ -1093,7 +1093,7 @@ static int builtin_list_to_string(FKL_CPROC_ARGL) {
     FklString *str = FKL_VM_STR(r);
     for (size_t i = 0; i < size; i++) {
         FKL_CHECK_TYPE(FKL_VM_CAR(list), FKL_IS_CHR, exe);
-        str->str[i] = FKL_GET_CHR(FKL_VM_CAR(list));
+        str->str[i] = FKL_VM_CHR(FKL_VM_CAR(list));
         list = FKL_VM_CDR(list);
     }
     FKL_CPROC_RETURN(exe, ctx, r);
@@ -1228,7 +1228,7 @@ static int builtin_str_set1(FKL_CPROC_ARGL) {
     size_t size = s->size;
     if (index >= size)
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INVALIDACCESS, exe);
-    s->str[index] = FKL_GET_CHR(target);
+    s->str[index] = FKL_VM_CHR(target);
     FKL_CPROC_RETURN(exe, ctx, target);
     return 0;
 }
@@ -1260,7 +1260,7 @@ static int builtin_string_fill(FKL_CPROC_ARGL) {
     if (!FKL_IS_CHR(content) || !FKL_IS_STR(str))
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INCORRECT_TYPE_VALUE, exe);
     FklString *s = FKL_VM_STR(str);
-    memset(s->str, FKL_GET_CHR(content), s->size);
+    memset(s->str, FKL_VM_CHR(content), s->size);
     FKL_CPROC_RETURN(exe, ctx, str);
     return 0;
 }
@@ -2644,7 +2644,7 @@ static int builtin_fgetd(FKL_CPROC_ARGL) {
     int d = EOF;
     if (del) {
         FKL_CHECK_TYPE(del, FKL_IS_CHR, exe);
-        d = FKL_GET_CHR(del);
+        d = FKL_VM_CHR(del);
     } else
         d = '\n';
     FKL_CHECK_TYPE(file, fklIsVMvalueFp, exe);
@@ -4060,7 +4060,7 @@ static inline uint8_t fix_or_chr_to_byte(FklVM *exe, FklVMvalue *v) {
         }
         return FKL_TYPE_CAST(uint8_t, i);
     } else if (FKL_IS_CHR(v)) {
-        return FKL_GET_CHR(v);
+        return FKL_VM_CHR(v);
     } else
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INCORRECT_TYPE_VALUE, exe);
     return 0;
@@ -4078,7 +4078,7 @@ obj_to_bytes(FklVM *exe, FklCprocFrameContext *ctx, FklVMvalue *obj) {
         uint8_t r = FKL_TYPE_CAST(uint8_t, i);
         retval = fklVmMakeBytes2(exe, 1, &r);
     } else if (FKL_IS_CHR(obj)) {
-        uint8_t r = FKL_GET_CHR(obj);
+        uint8_t r = FKL_VM_CHR(obj);
         retval = fklVmMakeBytes2(exe, 1, &r);
     } else if (FKL_IS_STR(obj))
         retval = fklVmMakeBytes2(exe,
@@ -4135,7 +4135,7 @@ static int builtin_bytes(FKL_CPROC_ARGL) {
             }
             bytevec->ptr[i] = FKL_TYPE_CAST(uint8_t, i);
         } else if (FKL_IS_CHR(cur)) {
-            bytevec->ptr[i] = FKL_GET_CHR(cur);
+            bytevec->ptr[i] = FKL_VM_CHR(cur);
         } else {
             FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INCORRECT_TYPE_VALUE, exe);
         }

@@ -1340,7 +1340,7 @@ static inline FklVMvalue *fklMakeVMsym1(FklVM *exe, const char *str) {
 }
 
 FKL_API
-FklVMvalue *fklCreateVMvalueKeyword(FklVM *, size_t size, const char *str);
+FklVMvalue *fklMakeVMkeyword(FklVM *, size_t size, const char *str);
 
 FKL_API FklVMvalue *fklCreateVMvalueBytes(FklVM *, const FklBytes *bytes);
 

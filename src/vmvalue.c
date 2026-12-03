@@ -1381,7 +1381,7 @@ FklVMvalue *fklMakeVMsym2(FklVM *exe, size_t size, const char *str) {
     return r;
 }
 
-FklVMvalue *fklCreateVMvalueKeyword(FklVM *exe, size_t size, const char *str) {
+FklVMvalue *fklMakeVMkeyword(FklVM *exe, size_t size, const char *str) {
     size_t total_size = sizeof(FklVMvalueKeyword) + size * sizeof(str[0]);
     FklVMvalue *r = (FklVMvalue *)fklZcalloc(1, total_size);
     FKL_ASSERT(r);

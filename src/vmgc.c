@@ -630,7 +630,7 @@ FklVMvalue *fklVMaddKeywordCstr(FklVM *vm, const char *str) {
 
 FklVMvalue *fklVMaddKeywordCharBuf(FklVM *vm, const char *buf, size_t len) {
     FklVMvalueObarray *keywords = vm->gc->keywords;
-    return add_str_to_obarray(vm, keywords, buf, len, fklCreateVMvalueKeyword);
+    return add_str_to_obarray(vm, keywords, buf, len, fklMakeVMkeyword);
 }
 
 int fklVMhasSymbol(FklVM *vm, const FklString *str) {

@@ -86,7 +86,7 @@ int main(void) {
     /* --- skip marker round trip --- */
     {
         FklVMvalue **p = &vm->base[8];
-        FklVMvalue *skip = FKL_MAKE_VM_SKIP(p);
+        FklVMvalue *skip = FKL_VM_MAKE_SKIP(p);
         CHECK(FKL_GET_TAG(skip) == FKL_TAG_SKIP,
                 "skip marker carries SKIP tag");
         CHECK(FKL_VM_SKIP(skip) == p, "skip marker round trips its target");
@@ -97,9 +97,9 @@ int main(void) {
         clear_vm_stack(vm);
         uint32_t at = vm->tp;
         FklVMvalue *args[3] = {
-            FKL_MAKE_VM_FIX(101),
-            FKL_MAKE_VM_FIX(102),
-            FKL_MAKE_VM_FIX(103),
+            FKL_VM_MAKE_FIX(101),
+            FKL_VM_MAKE_FIX(102),
+            FKL_VM_MAKE_FIX(103),
         };
         FklVMframe *f = fklPrepCall(vm, at, 3, args);
 
@@ -135,7 +135,7 @@ int main(void) {
         uint32_t at = 8;
         FklVMframe *f = fklPrepCall(vm, at, 0, NULL);
         f->bp = at;
-        vm->base[at - 1] = FKL_MAKE_VM_FIX(42);
+        vm->base[at - 1] = FKL_VM_MAKE_FIX(42);
         CHECK(FKL_VM_FIX(FKL_VM_GET_ARG(vm, f, FKL_VM_BP_IDX)) == 42,
                 "BP_IDX reads the slot just below bp");
         clear_vm_stack(vm);
@@ -181,7 +181,7 @@ int main(void) {
         clear_vm_stack(vm);
         uint32_t const at = 4;
         uint32_t const old_bp = vm->bp;
-        FklVMvalue *arg0 = FKL_MAKE_VM_FIX(7);
+        FklVMvalue *arg0 = FKL_VM_MAKE_FIX(7);
 
         fklSetBpAt(vm, at, old_bp);
         FklVMframe *f = fklPrepCall(vm, vm->tp, 1, &arg0);
@@ -296,8 +296,8 @@ int main(void) {
     {
         clear_vm_stack(vm);
         FklVMvalue **skip_target = &vm->base[42];
-        FklVMvalue *const skip = FKL_MAKE_VM_SKIP(skip_target);
-        FklVMvalue *const skip_back = FKL_MAKE_VM_FIX(0x55);
+        FklVMvalue *const skip = FKL_VM_MAKE_SKIP(skip_target);
+        FklVMvalue *const skip_back = FKL_VM_MAKE_FIX(0x55);
 
         FklVMframe *f = fklPrepCall(vm, 1, 0, NULL);
         f->skip = skip;
@@ -306,7 +306,7 @@ int main(void) {
         f->bp = 42;
         f->sp = 7;
         f->prev = f;
-        f->proc = FKL_MAKE_VM_FIX(1);
+        f->proc = FKL_VM_MAKE_FIX(1);
 
         fklVMframeClear(f);
 
@@ -323,14 +323,14 @@ int main(void) {
     {
         /* values before, after and between two embedded frames */
         clear_vm_stack(vm);
-        FKL_VM_PUSH_VALUE(vm, FKL_MAKE_VM_FIX(1));
-        FKL_VM_PUSH_VALUE(vm, FKL_MAKE_VM_FIX(2));
-        FklVMvalue *arg_a = FKL_MAKE_VM_FIX(3);
+        FKL_VM_PUSH_VALUE(vm, FKL_VM_MAKE_FIX(1));
+        FKL_VM_PUSH_VALUE(vm, FKL_VM_MAKE_FIX(2));
+        FklVMvalue *arg_a = FKL_VM_MAKE_FIX(3);
         fklPrepCall(vm, 2, 1, &arg_a);
-        FKL_VM_PUSH_VALUE(vm, FKL_MAKE_VM_FIX(4));
-        FklVMvalue *args_b[2] = { FKL_MAKE_VM_FIX(5), FKL_MAKE_VM_FIX(6) };
+        FKL_VM_PUSH_VALUE(vm, FKL_VM_MAKE_FIX(4));
+        FklVMvalue *args_b[2] = { FKL_VM_MAKE_FIX(5), FKL_VM_MAKE_FIX(6) };
         fklPrepCall(vm, vm->tp, 2, args_b);
-        FKL_VM_PUSH_VALUE(vm, FKL_MAKE_VM_FIX(7));
+        FKL_VM_PUSH_VALUE(vm, FKL_VM_MAKE_FIX(7));
 
         TraverseCtx fwd = { 0 };
         TraverseCtx rev = { 0 };
@@ -368,10 +368,10 @@ int main(void) {
     /* --- traversal with adjacent frames (nothing between them) --- */
     {
         clear_vm_stack(vm);
-        FKL_VM_PUSH_VALUE(vm, FKL_MAKE_VM_FIX(11));
+        FKL_VM_PUSH_VALUE(vm, FKL_VM_MAKE_FIX(11));
         fklPrepCall(vm, vm->tp, 0, NULL);
         fklPrepCall(vm, vm->tp, 0, NULL);
-        FKL_VM_PUSH_VALUE(vm, FKL_MAKE_VM_FIX(12));
+        FKL_VM_PUSH_VALUE(vm, FKL_VM_MAKE_FIX(12));
 
         TraverseCtx fwd = { 0 }, rev = { 0 };
         fklVMforeachStack(vm, (FklVMforeachCtx *)&fwd, collect_fix_cb);
@@ -387,8 +387,8 @@ int main(void) {
     /* --- traversal when a frame sits at the top of the stack --- */
     {
         clear_vm_stack(vm);
-        FKL_VM_PUSH_VALUE(vm, FKL_MAKE_VM_FIX(21));
-        FklVMvalue *arg = FKL_MAKE_VM_FIX(22);
+        FKL_VM_PUSH_VALUE(vm, FKL_VM_MAKE_FIX(21));
+        FklVMvalue *arg = FKL_VM_MAKE_FIX(22);
         fklPrepCall(vm, vm->tp, 1, &arg);
 
         TraverseCtx fwd = { 0 }, rev = { 0 };
@@ -406,9 +406,9 @@ int main(void) {
      * reverse traversal jumps to &base[0] and ends, which is expected --- */
     {
         clear_vm_stack(vm);
-        FklVMvalue *arg = FKL_MAKE_VM_FIX(100);
+        FklVMvalue *arg = FKL_VM_MAKE_FIX(100);
         fklPrepCall(vm, 0, 1, &arg);
-        FKL_VM_PUSH_VALUE(vm, FKL_MAKE_VM_FIX(200));
+        FKL_VM_PUSH_VALUE(vm, FKL_VM_MAKE_FIX(200));
 
         TraverseCtx fwd = { 0 }, rev = { 0 };
         fklVMforeachStack(vm, (FklVMforeachCtx *)&fwd, collect_fix_cb);

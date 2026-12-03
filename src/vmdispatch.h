@@ -34,22 +34,22 @@ void fklVMexecuteInstruction(FklVM *exe,
         FKL_VM_PUSH_VALUE(exe, fklVmMakePair(exe, car, cdr));
     } break;
     case FKL_OP_PUSH_0:
-        FKL_VM_PUSH_VALUE(exe, FKL_MAKE_VM_FIX(0));
+        FKL_VM_PUSH_VALUE(exe, FKL_VM_MAKE_FIX(0));
         break;
     case FKL_OP_PUSH_1:
-        FKL_VM_PUSH_VALUE(exe, FKL_MAKE_VM_FIX(1));
+        FKL_VM_PUSH_VALUE(exe, FKL_VM_MAKE_FIX(1));
         break;
     case FKL_OP_PUSH_I8:
-        FKL_VM_PUSH_VALUE(exe, FKL_MAKE_VM_FIX(sA(ins)));
+        FKL_VM_PUSH_VALUE(exe, FKL_VM_MAKE_FIX(sA(ins)));
         break;
     case FKL_OP_PUSH_I16:
-        FKL_VM_PUSH_VALUE(exe, FKL_MAKE_VM_FIX(sB(ins)));
+        FKL_VM_PUSH_VALUE(exe, FKL_VM_MAKE_FIX(sB(ins)));
         break;
     case FKL_OP_PUSH_I24:
-        FKL_VM_PUSH_VALUE(exe, FKL_MAKE_VM_FIX(sC(ins)));
+        FKL_VM_PUSH_VALUE(exe, FKL_VM_MAKE_FIX(sC(ins)));
         break;
     case FKL_OP_PUSH_CHAR:
-        FKL_VM_PUSH_VALUE(exe, FKL_MAKE_VM_CHR(uB(ins)));
+        FKL_VM_PUSH_VALUE(exe, FKL_VM_MAKE_CHR(uB(ins)));
         break;
     case FKL_OP_PUSH_CONST:
         FKL_VM_PUSH_VALUE(exe, frame->konsts[uC(ins)]);
@@ -330,7 +330,7 @@ void fklVMexecuteInstruction(FklVM *exe,
     } break;
     case FKL_OP_TRUE:
         DROP_TOP(exe);
-        FKL_VM_PUSH_VALUE(exe, FKL_MAKE_VM_FIX(1));
+        FKL_VM_PUSH_VALUE(exe, FKL_VM_MAKE_FIX(1));
         break;
     case FKL_OP_NOT:
         if (FKL_VM_POP_TOP_VALUE(exe) == FKL_VM_NIL)
@@ -849,7 +849,7 @@ void fklVMexecuteInstruction(FklVM *exe,
             size_t size = ss->size;
             if (index >= size)
                 FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INVALIDACCESS, exe);
-            FKL_VM_PUSH_VALUE(exe, FKL_MAKE_VM_CHR(ss->str[index]));
+            FKL_VM_PUSH_VALUE(exe, FKL_VM_MAKE_CHR(ss->str[index]));
         } break;
         case FKL_SUBOP_STR_SET: {
             FklVMvalue *value = FKL_VM_POP_TOP_VALUE(exe);
@@ -886,7 +886,7 @@ void fklVMexecuteInstruction(FklVM *exe,
             size_t size = ss->size;
             if (index >= size)
                 FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INVALIDACCESS, exe);
-            FKL_VM_PUSH_VALUE(exe, FKL_MAKE_VM_FIX(ss->ptr[index]));
+            FKL_VM_PUSH_VALUE(exe, FKL_VM_MAKE_FIX(ss->ptr[index]));
         } break;
         case FKL_SUBOP_BYTES_SET: {
             FklVMvalue *value = FKL_VM_POP_TOP_VALUE(exe);

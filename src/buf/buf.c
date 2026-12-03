@@ -283,7 +283,7 @@ static int export_strbuf_to_list(FKL_CPROC_ARGL) {
     FklVMvalue *r = FKL_VM_NIL;
     FklVMvalue **cur = &r;
     for (size_t i = 0; i < len; i++) {
-        *cur = fklVmMakePair1(exe, FKL_MAKE_VM_CHR(ptr[i]));
+        *cur = fklVmMakePair1(exe, FKL_VM_MAKE_CHR(ptr[i]));
         cur = &FKL_VM_CDR(*cur);
     }
     FKL_CPROC_RETURN(exe, ctx, r);
@@ -300,7 +300,7 @@ static int export_strbuf_to_vector(FKL_CPROC_ARGL) {
     FklVMvalue *r = fklVmMakeVec(exe, len);
     FklVMvalueVec *vec = FKL_VM_VEC(r);
     for (size_t i = 0; i < len; i++)
-        vec->base[i] = FKL_MAKE_VM_CHR(ptr[i]);
+        vec->base[i] = FKL_VM_MAKE_CHR(ptr[i]);
     FKL_CPROC_RETURN(exe, ctx, r);
     return 0;
 }
@@ -328,7 +328,7 @@ static int export_strbuf_ref(FKL_CPROC_ARGL) {
     FklStrBuf *buf = &as_strbuf(str)->buf;
     if (index >= buf->index)
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INVALIDACCESS, exe);
-    FKL_CPROC_RETURN(exe, ctx, FKL_MAKE_VM_CHR(buf->buf[index]));
+    FKL_CPROC_RETURN(exe, ctx, FKL_VM_MAKE_CHR(buf->buf[index]));
     return 0;
 }
 

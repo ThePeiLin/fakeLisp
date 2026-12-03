@@ -189,7 +189,7 @@ static inline void *prod_action_dec_integer(FklProdActionArgs *args,
     if (i > FKL_FIX_INT_MAX || i < FKL_FIX_INT_MIN)
         return fklVmMakeBigIntWithDecString(exe, str);
     else
-        return FKL_MAKE_VM_FIX(i);
+        return FKL_VM_MAKE_FIX(i);
 }
 
 static inline void *prod_action_hex_integer(FklProdActionArgs *args,
@@ -204,7 +204,7 @@ static inline void *prod_action_hex_integer(FklProdActionArgs *args,
     if (i > FKL_FIX_INT_MAX || i < FKL_FIX_INT_MIN)
         return fklVmMakeBigIntWithHexString(exe, str);
     else
-        return FKL_MAKE_VM_FIX(i);
+        return FKL_VM_MAKE_FIX(i);
 }
 
 static inline void *prod_action_oct_integer(FklProdActionArgs *args,
@@ -219,7 +219,7 @@ static inline void *prod_action_oct_integer(FklProdActionArgs *args,
     if (i > FKL_FIX_INT_MAX || i < FKL_FIX_INT_MIN)
         return fklVmMakeBigIntWithOctString(exe, str);
     else
-        return FKL_MAKE_VM_FIX(i);
+        return FKL_VM_MAKE_FIX(i);
 }
 
 static inline void *prod_action_float(FklProdActionArgs *args,
@@ -241,7 +241,7 @@ static inline void *prod_action_char(FklProdActionArgs *args,
     const FklString *str = FKL_VM_STR((FklVMvalue *)nodes[0].ast);
     if (!fklIsValidCharBuf(str->str + 2, str->size - 2))
         return NULL;
-    return FKL_MAKE_VM_CHR(fklCharBufToChar(str->str + 2, str->size - 2));
+    return FKL_VM_MAKE_CHR(fklCharBufToChar(str->str + 2, str->size - 2));
 }
 
 static inline void *prod_action_box(FklProdActionArgs *args,

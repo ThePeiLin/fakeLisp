@@ -415,7 +415,7 @@ static int builtin_char_to_integer(FKL_CPROC_ARGL) {
     FKL_CPROC_CHECK_ARG_NUM(exe, argc, 1);
     FklVMvalue *obj = FKL_CPROC_GET_ARG(exe, ctx, 0);
     FKL_CHECK_TYPE(obj, FKL_IS_CHR, exe);
-    FKL_CPROC_RETURN(exe, ctx, FKL_MAKE_VM_FIX(FKL_VM_CHR(obj)));
+    FKL_CPROC_RETURN(exe, ctx, FKL_VM_MAKE_FIX(FKL_VM_CHR(obj)));
     return 0;
 }
 
@@ -423,7 +423,7 @@ static int builtin_integer_to_char(FKL_CPROC_ARGL) {
     FKL_CPROC_CHECK_ARG_NUM(exe, argc, 1);
     FklVMvalue *obj = FKL_CPROC_GET_ARG(exe, ctx, 0);
     FKL_CHECK_TYPE(obj, fklIsVMint, exe);
-    FKL_CPROC_RETURN(exe, ctx, FKL_MAKE_VM_CHR(fklVMgetInt(obj)));
+    FKL_CPROC_RETURN(exe, ctx, FKL_VM_MAKE_CHR(fklVMgetInt(obj)));
     return 0;
 }
 
@@ -449,7 +449,7 @@ static int builtin_string_to_vector(FKL_CPROC_ARGL) {
     FklVMvalue *r = fklVmMakeVec(exe, len);
     FklVMvalueVec *vec = FKL_VM_VEC(r);
     for (size_t i = 0; i < len; i++)
-        vec->base[i] = FKL_MAKE_VM_CHR(str->str[i]);
+        vec->base[i] = FKL_VM_MAKE_CHR(str->str[i]);
     FKL_CPROC_RETURN(exe, ctx, r);
     return 0;
 }
@@ -481,7 +481,7 @@ static int builtin_string_to_list(FKL_CPROC_ARGL) {
     FklString *str = FKL_VM_STR(obj);
     FklVMvalue **cur = &r;
     for (size_t i = 0; i < str->size; i++) {
-        *cur = fklVmMakePair1(exe, FKL_MAKE_VM_CHR(str->str[i]));
+        *cur = fklVmMakePair1(exe, FKL_VM_MAKE_CHR(str->str[i]));
         cur = &FKL_VM_CDR(*cur);
     }
     FKL_CPROC_RETURN(exe, ctx, r);
@@ -498,7 +498,7 @@ static int builtin_bytes_to_list(FKL_CPROC_ARGL) {
     FklVMvalue *r = FKL_VM_NIL;
     FklVMvalue **cur = &r;
     for (size_t i = 0; i < size; i++) {
-        *cur = fklVmMakePair1(exe, FKL_MAKE_VM_FIX(u8a[i]));
+        *cur = fklVmMakePair1(exe, FKL_VM_MAKE_FIX(u8a[i]));
         cur = &FKL_VM_CDR(*cur);
     }
     FKL_CPROC_RETURN(exe, ctx, r);
@@ -515,7 +515,7 @@ static int builtin_bytes_to_vector(FKL_CPROC_ARGL) {
     FklVMvalue *vec = fklVmMakeVec(exe, size);
     FklVMvalueVec *v = FKL_VM_VEC(vec);
     for (size_t i = 0; i < size; i++)
-        v->base[i] = FKL_MAKE_VM_FIX(u8a[i]);
+        v->base[i] = FKL_VM_MAKE_FIX(u8a[i]);
     FKL_CPROC_RETURN(exe, ctx, vec);
     return 0;
 }
@@ -912,7 +912,7 @@ static int builtin_string_to_number(FKL_CPROC_ARGL) {
             if (i > FKL_FIX_INT_MAX || i < FKL_FIX_INT_MIN)
                 r = fklVmMakeBigIntWithString(exe, str, base);
             else
-                r = FKL_MAKE_VM_FIX(i);
+                r = FKL_VM_MAKE_FIX(i);
         }
     }
     FKL_CPROC_RETURN(exe, ctx, r);
@@ -1124,7 +1124,7 @@ static int builtin_number_to_integer(FKL_CPROC_ARGL) {
         if (fklIsBigIntGtLtFix(&bigint))
             FKL_CPROC_RETURN(exe, ctx, fklVmMakeBigInt2(exe, &bigint));
         else
-            FKL_CPROC_RETURN(exe, ctx, FKL_MAKE_VM_FIX(fklBigIntToI(&bigint)));
+            FKL_CPROC_RETURN(exe, ctx, FKL_VM_MAKE_FIX(fklBigIntToI(&bigint)));
     } else
         FKL_CPROC_RETURN(exe, ctx, obj);
     return 0;
@@ -1189,7 +1189,7 @@ static int builtin_str_ref(FKL_CPROC_ARGL) {
     size_t size = s->size;
     if (index >= size)
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INVALIDACCESS, exe);
-    FKL_CPROC_RETURN(exe, ctx, FKL_MAKE_VM_CHR(s->str[index]));
+    FKL_CPROC_RETURN(exe, ctx, FKL_VM_MAKE_CHR(s->str[index]));
     return 0;
 }
 
@@ -1206,7 +1206,7 @@ static int builtin_bvec_ref(FKL_CPROC_ARGL) {
     size_t size = bv->size;
     if (index >= size)
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INVALIDACCESS, exe);
-    FKL_CPROC_RETURN(exe, ctx, FKL_MAKE_VM_FIX(bv->ptr[index]));
+    FKL_CPROC_RETURN(exe, ctx, FKL_VM_MAKE_FIX(bv->ptr[index]));
     return 0;
 }
 
@@ -1827,7 +1827,7 @@ static void *custom_parser_prod_action(FklProdActionArgs *action_ctx,
     FklVM *exe = c->exe;
     FklVMvalue *line_value = line > FKL_FIX_INT_MAX
                                    ? fklVmMakeBigIntWithU64(exe, line)
-                                   : FKL_MAKE_VM_FIX(line);
+                                   : FKL_VM_MAKE_FIX(line);
     FklVMvalue *vect = fklVmMakeVec(exe, num);
     FklVMvalueVec *vec = FKL_VM_VEC(vect);
     for (size_t i = 0; i < num; i++)
@@ -2415,7 +2415,7 @@ static int custom_parse_frame_step(void *d, FklVM *exe) {
                 FKL_VM_BOX(parse_ctx->box) =
                         fklVmMakeBigIntWithU64(exe, offset);
             else
-                FKL_VM_BOX(parse_ctx->box) = FKL_MAKE_VM_FIX(offset);
+                FKL_VM_BOX(parse_ctx->box) = FKL_VM_MAKE_FIX(offset);
         }
         return 0;
     } else
@@ -2601,7 +2601,7 @@ static inline FklVMvalue *vm_fgetc(FklVM *exe, FILE *fp) {
     FKL_VM_UNLOCK_BLOCK(exe, flag) { ch = fgetc(fp); }
     if (ch == EOF)
         return FKL_VM_NIL;
-    return FKL_MAKE_VM_CHR(ch);
+    return FKL_VM_MAKE_CHR(ch);
 }
 
 static int builtin_fgetc(FKL_CPROC_ARGL) {
@@ -2619,7 +2619,7 @@ static inline FklVMvalue *vm_fgeti(FklVM *exe, FILE *fp) {
     FKL_VM_UNLOCK_BLOCK(exe, flag) { ch = fgetc(fp); }
     if (ch == EOF)
         return FKL_VM_NIL;
-    return FKL_MAKE_VM_FIX(ch);
+    return FKL_VM_MAKE_FIX(ch);
 }
 
 static int builtin_fgeti(FKL_CPROC_ARGL) {
@@ -3955,7 +3955,7 @@ static int builtin_ftell(FKL_CPROC_ARGL) {
     if (pos < 0)
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INVALIDACCESS, exe);
     FklVMvalue *r = pos > FKL_FIX_INT_MAX ? fklVmMakeBigIntWithI64(exe, pos)
-                                          : FKL_MAKE_VM_FIX(pos);
+                                          : FKL_VM_MAKE_FIX(pos);
     FKL_CPROC_RETURN(exe, ctx, r);
     return 0;
 }
@@ -3987,7 +3987,7 @@ static int builtin_fseek(FKL_CPROC_ARGL) {
     else {
         int64_t pos = ftell(fp);
         FklVMvalue *r = pos > FKL_FIX_INT_MAX ? fklVmMakeBigIntWithI64(exe, pos)
-                                              : FKL_MAKE_VM_FIX(pos);
+                                              : FKL_VM_MAKE_FIX(pos);
         FKL_CPROC_RETURN(exe, ctx, r);
     }
     return 0;
@@ -4562,7 +4562,7 @@ static int builtin_env_path(FKL_CPROC_ARGL) {
 
 static int builtin_fix_int_bits(FKL_CPROC_ARGL) {
     FKL_CPROC_CHECK_ARG_NUM(exe, argc, 0);
-    FKL_CPROC_RETURN(exe, ctx, FKL_MAKE_VM_FIX(FKL_FIX_INT_BITS));
+    FKL_CPROC_RETURN(exe, ctx, FKL_VM_MAKE_FIX(FKL_FIX_INT_BITS));
     return 0;
 }
 

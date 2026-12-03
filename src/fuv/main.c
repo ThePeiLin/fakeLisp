@@ -460,7 +460,7 @@ static int fuv_loop_backend_fd(FKL_CPROC_ARGL) {
     FuvValueLoop *l = FUV_LOOP(loop_obj);
     CHECK_LOOP_OPEN(l, exe, ctx->dll);
     int r = uv_backend_fd(&l->loop);
-    FKL_CPROC_RETURN(exe, ctx, r == -1 ? FKL_VM_NIL : FKL_MAKE_VM_FIX(r));
+    FKL_CPROC_RETURN(exe, ctx, r == -1 ? FKL_VM_NIL : FKL_VM_MAKE_FIX(r));
     return 0;
 }
 
@@ -471,7 +471,7 @@ static int fuv_loop_backend_timeout(FKL_CPROC_ARGL) {
     FuvValueLoop *l = FUV_LOOP(loop_obj);
     CHECK_LOOP_OPEN(l, exe, ctx->dll);
     int r = uv_backend_timeout(&l->loop);
-    FKL_CPROC_RETURN(exe, ctx, r == -1 ? FKL_VM_NIL : FKL_MAKE_VM_FIX(r));
+    FKL_CPROC_RETURN(exe, ctx, r == -1 ? FKL_VM_NIL : FKL_VM_MAKE_FIX(r));
     return 0;
 }
 
@@ -615,7 +615,7 @@ static int fuv_handle_send_buffer_size(FKL_CPROC_ARGL) {
     }
     int r = uv_send_buffer_size(GET_HANDLE(handle), &value);
     CHECK_UV_RESULT(r, exe, ctx->dll);
-    FKL_CPROC_RETURN(exe, ctx, FKL_MAKE_VM_FIX(value));
+    FKL_CPROC_RETURN(exe, ctx, FKL_VM_MAKE_FIX(value));
     return 0;
 }
 
@@ -632,7 +632,7 @@ static int fuv_handle_recv_buffer_size(FKL_CPROC_ARGL) {
     }
     int r = uv_recv_buffer_size(GET_HANDLE(handle), &value);
     CHECK_UV_RESULT(r, exe, ctx->dll);
-    FKL_CPROC_RETURN(exe, ctx, FKL_MAKE_VM_FIX(value));
+    FKL_CPROC_RETURN(exe, ctx, FKL_VM_MAKE_FIX(value));
     return 0;
 }
 
@@ -660,7 +660,7 @@ static int fuv_handle_type(FKL_CPROC_ARGL) {
             name == NULL ? FKL_VM_NIL
                          : fklVmMakePair(exe,
                                    fklVmMakeStr1(exe, name),
-                                   FKL_MAKE_VM_FIX(type_id)));
+                                   FKL_VM_MAKE_FIX(type_id)));
     return 0;
 }
 
@@ -1302,7 +1302,7 @@ static int fuv_req_type(FKL_CPROC_ARGL) {
             name == NULL ? FKL_VM_NIL
                          : fklVmMakePair(exe,
                                    fklVmMakeStr1(exe, name),
-                                   FKL_MAKE_VM_FIX(type_id)));
+                                   FKL_VM_MAKE_FIX(type_id)));
     return 0;
 }
 
@@ -1452,7 +1452,7 @@ addrinfo_to_vmhash(FklVM *exe, struct addrinfo *info, const FuvValueDll *fpd) {
 
     uint16_t port_v = ntohs((uint16_t)port);
     if (port_v != 0) {
-        fklVMhashTableSet(ht, fpd->f_port_sid, FKL_MAKE_VM_FIX(port_v));
+        fklVMhashTableSet(ht, fpd->f_port_sid, FKL_VM_MAKE_FIX(port_v));
     }
     fklVMhashTableSet(ht,
             fpd->f_socktype_sid,
@@ -2176,7 +2176,7 @@ static int fuv_process_pid(FKL_CPROC_ARGL) {
     uv_process_t *process = (uv_process_t *)GET_HANDLE(process_ud);
     int r = uv_process_get_pid(process);
     CHECK_UV_RESULT(r, exe, ctx->dll);
-    FKL_CPROC_RETURN(exe, ctx, FKL_MAKE_VM_FIX(r));
+    FKL_CPROC_RETURN(exe, ctx, FKL_VM_MAKE_FIX(r));
     return 0;
 }
 
@@ -2466,7 +2466,7 @@ static int fuv_stream_try_write(FKL_CPROC_ARGL) {
         ret = uv_try_write(stream, bufs, buf_count);
     fklZfree(bufs);
     CHECK_UV_RESULT(ret, exe, ctx->dll);
-    FKL_CPROC_RETURN(exe, ctx, FKL_MAKE_VM_FIX(ret));
+    FKL_CPROC_RETURN(exe, ctx, FKL_VM_MAKE_FIX(ret));
     return 0;
 }
 
@@ -2614,8 +2614,8 @@ static int fuv_pipe(FKL_CPROC_ARGL) {
     FKL_CPROC_RETURN(exe,
             ctx,
             fklVmMakePair(exe,
-                    FKL_MAKE_VM_FIX(fds[0]),
-                    FKL_MAKE_VM_FIX(fds[1])));
+                    FKL_VM_MAKE_FIX(fds[0]),
+                    FKL_VM_MAKE_FIX(fds[1])));
     return 0;
 }
 
@@ -2767,7 +2767,7 @@ static int fuv_pipe_pending_count(FKL_CPROC_ARGL) {
     DECL_FUV_HANDLE_UD_AND_CHECK_CLOSED(handle, pipe_obj, exe, ctx->dll);
     uv_pipe_t *pipe = (uv_pipe_t *)GET_HANDLE(handle);
     int ret = uv_pipe_pending_count(pipe);
-    FKL_CPROC_RETURN(exe, ctx, FKL_MAKE_VM_FIX(ret));
+    FKL_CPROC_RETURN(exe, ctx, FKL_VM_MAKE_FIX(ret));
     return 0;
 }
 
@@ -2784,7 +2784,7 @@ static int fuv_pipe_pending_type(FKL_CPROC_ARGL) {
             name == NULL ? FKL_VM_NIL
                          : fklVmMakePair(exe,
                                    fklVmMakeStr1(exe, name),
-                                   FKL_MAKE_VM_FIX(type_id)));
+                                   FKL_VM_MAKE_FIX(type_id)));
     return 0;
 }
 
@@ -2935,7 +2935,7 @@ static inline FklVMvalue *parse_sockaddr_with_fpd(FklVM *exe,
 
     fklVMhashTableSet(ht, fpd->f_ip_sid, fklVmMakeStr1(exe, ip));
 
-    fklVMhashTableSet(ht, fpd->f_port_sid, FKL_MAKE_VM_FIX(port));
+    fklVMhashTableSet(ht, fpd->f_port_sid, FKL_VM_MAKE_FIX(port));
 
     return hash;
 }
@@ -3159,8 +3159,8 @@ static int fuv_tty_winsize(FKL_CPROC_ARGL) {
     FKL_CPROC_RETURN(exe,
             ctx,
             fklVmMakePair(exe,
-                    FKL_MAKE_VM_FIX(width),
-                    FKL_MAKE_VM_FIX(height)));
+                    FKL_VM_MAKE_FIX(width),
+                    FKL_VM_MAKE_FIX(height)));
     return 0;
 }
 
@@ -3849,7 +3849,7 @@ static int fuv_udp_try_send(FKL_CPROC_ARGL) {
             addr_ptr);
     fklZfree(bufs);
     CHECK_UV_RESULT(ret, exe, ctx->dll);
-    FKL_CPROC_RETURN(exe, ctx, FKL_MAKE_VM_FIX(ret));
+    FKL_CPROC_RETURN(exe, ctx, FKL_VM_MAKE_FIX(ret));
     return 0;
 }
 
@@ -4362,7 +4362,7 @@ static inline FklVMvalue *create_fs_retval_sync(FklVM *exe,
         r = fklVmMakeStr2(exe, req->result, fs_req->buf.base);
         break;
     case UV_FS_OPEN:
-        r = FKL_MAKE_VM_FIX(req->result);
+        r = FKL_VM_MAKE_FIX(req->result);
         break;
     case UV_FS_WRITE:
     case UV_FS_SENDFILE:
@@ -4373,7 +4373,7 @@ static inline FklVMvalue *create_fs_retval_sync(FklVM *exe,
         break;
     case UV_FS_MKSTEMP:
         r = fklVmMakePair(exe,
-                FKL_MAKE_VM_FIX(req->result),
+                FKL_VM_MAKE_FIX(req->result),
                 fklVmMakeStr1(exe, req->path));
         break;
     case UV_FS_REALPATH:
@@ -4514,7 +4514,7 @@ static void fuv_fs_cb_value_creator(FklVM *exe, void *a) {
                     fklVmMakeStr2(exe, req->result, freq->buf.base));
             break;
         case UV_FS_OPEN:
-            FKL_VM_PUSH_VALUE(exe, FKL_MAKE_VM_FIX(req->result));
+            FKL_VM_PUSH_VALUE(exe, FKL_VM_MAKE_FIX(req->result));
             break;
         case UV_FS_WRITE:
         case UV_FS_SENDFILE:
@@ -4528,7 +4528,7 @@ static void fuv_fs_cb_value_creator(FklVM *exe, void *a) {
             FKL_VM_PUSH_VALUE(exe, fklVmMakeStr1(exe, req->ptr));
             break;
         case UV_FS_MKSTEMP:
-            FKL_VM_PUSH_VALUE(exe, FKL_MAKE_VM_FIX(req->result));
+            FKL_VM_PUSH_VALUE(exe, FKL_VM_MAKE_FIX(req->result));
             FKL_VM_PUSH_VALUE(exe, fklVmMakeStr1(exe, req->path));
             break;
         case UV_FS_STAT:
@@ -4710,7 +4710,7 @@ static int fuv_fs_type(FKL_CPROC_ARGL) {
             name == NULL ? FKL_VM_NIL
                          : fklVmMakePair(exe,
                                    fklVmMakeStr1(exe, name),
-                                   FKL_MAKE_VM_FIX(type_id)));
+                                   FKL_VM_MAKE_FIX(type_id)));
     return 0;
 }
 
@@ -6107,7 +6107,7 @@ static int fuv_guess_handle(FKL_CPROC_ARGL) {
     FklVMvalue *r = FKL_VM_NIL;
     if (name != NULL) {
         FklVMvalue *name_v = fklVmMakeStr1(exe, name);
-        r = fklVmMakePair(exe, name_v, FKL_MAKE_VM_FIX(type_id));
+        r = fklVmMakePair(exe, name_v, FKL_VM_MAKE_FIX(type_id));
     }
 
     FKL_CPROC_RETURN(exe, ctx, r);
@@ -6260,21 +6260,21 @@ static int fuv_getrusage_thread(FKL_CPROC_ARGL) {
 static int fuv_os_getpid(FKL_CPROC_ARGL) {
     FKL_CPROC_CHECK_ARG_NUM(exe, argc, 0);
     uv_pid_t pid = uv_os_getpid();
-    FKL_CPROC_RETURN(exe, ctx, FKL_MAKE_VM_FIX(pid));
+    FKL_CPROC_RETURN(exe, ctx, FKL_VM_MAKE_FIX(pid));
     return 0;
 }
 
 static int fuv_os_getppid(FKL_CPROC_ARGL) {
     FKL_CPROC_CHECK_ARG_NUM(exe, argc, 0);
     uv_pid_t ppid = uv_os_getppid();
-    FKL_CPROC_RETURN(exe, ctx, FKL_MAKE_VM_FIX(ppid));
+    FKL_CPROC_RETURN(exe, ctx, FKL_VM_MAKE_FIX(ppid));
     return 0;
 }
 
 static int fuv_available_parallelism(FKL_CPROC_ARGL) {
     FKL_CPROC_CHECK_ARG_NUM(exe, argc, 0);
     unsigned int rc = uv_available_parallelism();
-    FKL_CPROC_RETURN(exe, ctx, FKL_MAKE_VM_FIX(rc));
+    FKL_CPROC_RETURN(exe, ctx, FKL_VM_MAKE_FIX(rc));
     return 0;
 }
 
@@ -6288,7 +6288,7 @@ cpu_info_to_vmtable(FklVM *exe, uv_cpu_info_t *info, const FuvValueDll *fpd) {
 
     fklVMhashTableSet(ht,
             fpd->cpu_info_speed_sid,
-            FKL_MAKE_VM_FIX(info->speed));
+            FKL_VM_MAKE_FIX(info->speed));
 
     FklVMvalue *cpu_times = fklVmMakeHashEq(exe);
     FklVMvalueHash *cht = FKL_VM_HASH(cpu_times);
@@ -6346,7 +6346,7 @@ static int fuv_cpumask_size(FKL_CPROC_ARGL) {
     FKL_CPROC_CHECK_ARG_NUM(exe, argc, 0);
     int r = uv_cpumask_size();
     CHECK_UV_RESULT(r, exe, ctx->dll);
-    FKL_CPROC_RETURN(exe, ctx, FKL_MAKE_VM_FIX(r));
+    FKL_CPROC_RETURN(exe, ctx, FKL_VM_MAKE_FIX(r));
     return 0;
 }
 
@@ -6742,7 +6742,7 @@ static int fuv_os_getpriority(FKL_CPROC_ARGL) {
     int priority = 0;
     int r = uv_os_getpriority(pid, &priority);
     CHECK_UV_RESULT(r, exe, ctx->dll);
-    FKL_CPROC_RETURN(exe, ctx, FKL_MAKE_VM_FIX(priority));
+    FKL_CPROC_RETURN(exe, ctx, FKL_VM_MAKE_FIX(priority));
     return 0;
 }
 
@@ -6776,7 +6776,7 @@ static int fuv_os_setpriority(FKL_CPROC_ARGL) {
     }
     int r = uv_os_setpriority(pid, priority);
     CHECK_UV_RESULT(r, exe, ctx->dll);
-    FKL_CPROC_RETURN(exe, ctx, FKL_MAKE_VM_FIX(priority));
+    FKL_CPROC_RETURN(exe, ctx, FKL_VM_MAKE_FIX(priority));
     return 0;
 }
 

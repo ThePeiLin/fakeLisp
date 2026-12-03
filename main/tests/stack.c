@@ -39,13 +39,13 @@ static int checks = 0;
 
 static int push_and_verify(FklVM *vm, uint32_t n) {
     for (uint32_t i = 0; i < n; ++i)
-        FKL_VM_PUSH_VALUE(vm, FKL_MAKE_VM_FIX((int64_t)i));
+        FKL_VM_PUSH_VALUE(vm, FKL_VM_MAKE_FIX((int64_t)i));
 
     if (vm->tp != n)
         return 0;
 
     for (uint32_t i = 0; i < n; ++i)
-        if (vm->base[i] != FKL_MAKE_VM_FIX((int64_t)i))
+        if (vm->base[i] != FKL_VM_MAKE_FIX((int64_t)i))
             return 0;
 
     return 1;
@@ -149,7 +149,7 @@ int main(void) {
     {
         uint32_t before = vm->tp;
         FklVMvalue *v = FKL_VM_POP_TOP_VALUE(vm);
-        CHECK(v == FKL_MAKE_VM_FIX(9999), "pop returns the last pushed value");
+        CHECK(v == FKL_VM_MAKE_FIX(9999), "pop returns the last pushed value");
         CHECK(vm->tp == before - 1, "pop decrements tp");
     }
 
@@ -322,8 +322,8 @@ int main(void) {
         caught = 0;
         if (setjmp(jb) == 0) {
             while (fklVMstackReserve(ov, ov->tp + 1) == 0)
-                FKL_VM_PUSH_VALUE(ov, FKL_MAKE_VM_FIX(0));
-            FKL_VM_PUSH_VALUE(ov, FKL_MAKE_VM_FIX(0));
+                FKL_VM_PUSH_VALUE(ov, FKL_VM_MAKE_FIX(0));
+            FKL_VM_PUSH_VALUE(ov, FKL_VM_MAKE_FIX(0));
         } else {
             caught = 1;
         }

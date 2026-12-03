@@ -347,7 +347,7 @@ static int bdb_debug_ctx_get_curline(FKL_CPROC_ARGL) {
 
     FklVMvalue *line_str_v = fklVmMakeStr(exe, curline.str);
     FklVMvalue *file_str_v = fklVmMakeStr(exe, curline.filename);
-    FklVMvalue *line_num_value = FKL_MAKE_VM_FIX(curline.line);
+    FklVMvalue *line_num_value = FKL_VM_MAKE_FIX(curline.line);
 
     FklVMvalue *r = fklVmMakeVecExt(exe,
             3,
@@ -563,7 +563,7 @@ static int bdb_debug_ctx_delete_break(FKL_CPROC_ARGL) {
     if (item)
         FKL_CPROC_RETURN(exe, ctx, bdbCreateBpVec(exe, dctx, item));
     else
-        FKL_CPROC_RETURN(exe, ctx, FKL_MAKE_VM_FIX(dctx->bt.idx_ht.count));
+        FKL_CPROC_RETURN(exe, ctx, FKL_VM_MAKE_FIX(dctx->bt.idx_ht.count));
     return 0;
 }
 
@@ -585,7 +585,7 @@ static int bdb_debug_ctx_disable_break(FKL_CPROC_ARGL) {
     if (item)
         FKL_CPROC_RETURN(exe, ctx, bdbCreateBpVec(exe, dctx, item));
     else
-        FKL_CPROC_RETURN(exe, ctx, FKL_MAKE_VM_FIX(dctx->bt.idx_ht.count));
+        FKL_CPROC_RETURN(exe, ctx, FKL_VM_MAKE_FIX(dctx->bt.idx_ht.count));
     return 0;
 }
 
@@ -607,7 +607,7 @@ static int bdb_debug_ctx_enable_break(FKL_CPROC_ARGL) {
     if (item)
         FKL_CPROC_RETURN(exe, ctx, bdbCreateBpVec(exe, dctx, item));
     else
-        FKL_CPROC_RETURN(exe, ctx, FKL_MAKE_VM_FIX(dctx->bt.idx_ht.count));
+        FKL_CPROC_RETURN(exe, ctx, FKL_VM_MAKE_FIX(dctx->bt.idx_ht.count));
     return 0;
 }
 
@@ -648,7 +648,7 @@ static int bdb_debug_ctx_list_src(FKL_CPROC_ARGL) {
             const FklString *line_str;
             line_str = dctx->curfile_lines->v.base[curline_num - 1];
 
-            FklVMvalue *num_val = FKL_MAKE_VM_FIX(curline_num);
+            FklVMvalue *num_val = FKL_VM_MAKE_FIX(curline_num);
             FklVMvalue *is_cur_line =
                     curline_num == dctx->curline ? FKL_VM_TRUE : FKL_VM_NIL;
             FklVMvalue *str_val = fklVmMakeStr(exe, line_str);
@@ -665,7 +665,7 @@ static int bdb_debug_ctx_list_src(FKL_CPROC_ARGL) {
         const FklString *line_str;
         line_str = dctx->curfile_lines->v.base[curline_num - 1];
 
-        FklVMvalue *num_val = FKL_MAKE_VM_FIX(curline_num);
+        FklVMvalue *num_val = FKL_VM_MAKE_FIX(curline_num);
         FklVMvalue *is_cur_line =
                 curline_num == dctx->curline ? FKL_VM_TRUE : FKL_VM_NIL;
         FklVMvalue *str_val = fklVmMakeStr(exe, line_str);
@@ -716,7 +716,7 @@ static int bdb_debug_ctx_list_file_src(FKL_CPROC_ARGL) {
         size_t target_line = line_num;
         const FklString *line_str = item->base[target_line - 1];
 
-        FklVMvalue *num_val = FKL_MAKE_VM_FIX(target_line);
+        FklVMvalue *num_val = FKL_VM_MAKE_FIX(target_line);
 
         const FklString *cur_filename = bdbSymbol(dctx->curfile_lines->k);
         int file_name_eq = fklStringEqual(filename, cur_filename);
@@ -1021,7 +1021,7 @@ static int bdb_debug_ctx_backtrace(FKL_CPROC_ARGL) {
         FKL_RAISE_BUILTIN_ERROR_FMT(FKL_ERR_INVALIDACCESS,
                 exe,
                 "Thread %s already exited",
-                FKL_MAKE_VM_FIX(dctx->curthread_idx));
+                FKL_VM_MAKE_FIX(dctx->curthread_idx));
     }
 
     FKL_CPROC_RETURN(exe, ctx, l);

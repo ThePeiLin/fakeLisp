@@ -289,7 +289,7 @@ static int fs_fileno(FKL_CPROC_ARGL) {
     FKL_CHECK_TYPE(vfp, fklIsVMvalueFp, exe);
     FklVMvalueFp *fp = FKL_VM_FP(vfp);
     int fileno = fklVMfpFileno(fp);
-    FKL_CPROC_RETURN(exe, ctx, FKL_MAKE_VM_FIX(fileno));
+    FKL_CPROC_RETURN(exe, ctx, FKL_VM_MAKE_FIX(fileno));
     return 0;
 }
 

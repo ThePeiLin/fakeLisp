@@ -47,7 +47,7 @@ static inline int print_single_ins(FklVM *vm,
 
     case FKL_OP_PUSH_CHAR: {
         SB_FMT("%" PRIu64 "\t#\t", ins_arg.ux);
-        fklPrin1VMvalue2(FKL_MAKE_VM_CHR(ins_arg.ux), build, vm);
+        fklPrin1VMvalue2(FKL_VM_MAKE_CHR(ins_arg.ux), build, vm);
     } break;
 
     case FKL_OP_DROP:

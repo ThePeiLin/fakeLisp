@@ -22,7 +22,7 @@ static int failures = 0;
     } while (0)
 
 static void check_fix_value(int64_t i) {
-    FklVMvalue *v = FKL_MAKE_VM_FIX(i);
+    FklVMvalue *v = FKL_VM_MAKE_FIX(i);
 
     CHECK(FKL_IS_FIX(v), "FKL_IS_FIX(%" PRId64 ")", i);
     CHECK(!FKL_IS_PTR(v), "fix %" PRId64 " is not a pointer", i);
@@ -104,7 +104,7 @@ int main(void) {
         check_fix_value(fix_values[i]);
 
     CHECK(!FKL_IS_FIX(FKL_VM_NIL), "nil is not a fix-int");
-    CHECK(!FKL_IS_FIX(FKL_MAKE_VM_CHR('A')), "char is not a fix-int");
+    CHECK(!FKL_IS_FIX(FKL_VM_MAKE_CHR('A')), "char is not a fix-int");
     CHECK(!FKL_IS_FIX(FKL_VM_TRUE) || FKL_VM_FIX(FKL_VM_TRUE) == 1,
             "the true value keeps its fix-int representation");
 
@@ -131,19 +131,19 @@ int main(void) {
 
     /* --- fix-int creation threshold ------------------------------------ */
     CHECK(fklVmMakeInt(NULL, FKL_FIX_INT_MAX)
-                    == FKL_MAKE_VM_FIX(FKL_FIX_INT_MAX),
+                    == FKL_VM_MAKE_FIX(FKL_FIX_INT_MAX),
             "fklVmMakeInt keeps FKL_FIX_INT_MAX as a fix-int");
     CHECK(fklVmMakeInt(NULL, FKL_FIX_INT_MIN)
-                    == FKL_MAKE_VM_FIX(FKL_FIX_INT_MIN),
+                    == FKL_VM_MAKE_FIX(FKL_FIX_INT_MIN),
             "fklVmMakeInt keeps FKL_FIX_INT_MIN as a fix-int");
     CHECK(fklVmMakeIntU(NULL, (uint64_t)FKL_FIX_INT_MAX)
-                    == FKL_MAKE_VM_FIX(FKL_FIX_INT_MAX),
+                    == FKL_VM_MAKE_FIX(FKL_FIX_INT_MAX),
             "fklVmMakeIntU keeps FKL_FIX_INT_MAX as a fix-int");
     CHECK(fklVmMakeIntD(NULL, (double)FKL_FIX_INT_MAX)
-                    == FKL_MAKE_VM_FIX(FKL_FIX_INT_MAX),
+                    == FKL_VM_MAKE_FIX(FKL_FIX_INT_MAX),
             "fklVmMakeIntD keeps FKL_FIX_INT_MAX as a fix-int");
     CHECK(fklVmMakeIntD(NULL, (double)FKL_FIX_INT_MIN)
-                    == FKL_MAKE_VM_FIX(FKL_FIX_INT_MIN),
+                    == FKL_VM_MAKE_FIX(FKL_FIX_INT_MIN),
             "fklVmMakeIntD keeps FKL_FIX_INT_MIN as a fix-int");
 
     /* --- fix-int addition overflow detection --------------------------- */

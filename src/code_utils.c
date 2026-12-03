@@ -328,7 +328,7 @@ void fklResolveCgPreDef(FklVMvalue *id, uint32_t scope, FklVMvalueCgEnv *env) {
 
             FklVMvalueProto *cpt = fklVMvalueProto(pt_v);
             FklVarRefDef *ref = &fklVMvalueProtoVarRefs(cpt)[pdef_ref->idx];
-            ref->cidx = FKL_MAKE_VM_FIX(def->v.idx);
+            ref->cidx = FKL_VM_MAKE_FIX(def->v.idx);
             env->slots.base[def->v.cidx] = FKL_CODEGEN_ENV_SLOT_REF;
         } else {
             fklPreDefRefVectorPushBack(&ref_pdef1, pdef_ref);
@@ -564,7 +564,7 @@ void fklResolveRef(FklVMvalueCgEnv *env,
 
         if (def) {
             env->slots.base[def->idx] = FKL_CODEGEN_ENV_SLOT_REF;
-            ref->cidx = FKL_MAKE_VM_FIX(def->idx);
+            ref->cidx = FKL_VM_MAKE_FIX(def->idx);
             ref->is_local = FKL_VM_TRUE;
 
             if (resolve_ref_to_def_cb) {
@@ -583,7 +583,7 @@ void fklResolveRef(FklVMvalueCgEnv *env,
                     uref->fid,
                     uref->line,
                     uref->assign);
-            ref->cidx = FKL_MAKE_VM_FIX(cidx);
+            ref->cidx = FKL_VM_MAKE_FIX(cidx);
         } else {
             if (!no_refs_to_builtins) {
                 fklAddCgBuiltinRefBySid(uref->sid, env);
@@ -624,14 +624,14 @@ void fklResolveRef(FklVMvalueCgEnv *env,
         FklVMvalue *cidx_v = NULL;
         if (i->v == NULL) {
             uint32_t cidx = (weak_refs->ht.count - 1) + env->refs.count;
-            cidx_v = FKL_MAKE_VM_FIX(cidx);
+            cidx_v = FKL_VM_MAKE_FIX(cidx);
             FklVMvalue *ref = fklVmMakeVarRefClosed(args->vm, NULL);
             i->v = ref;
             uref->has_weak_ref = 1;
             fklValueTableAdd(&id_table, i->v);
         } else {
             uint64_t idx = fklValueTableGet(&id_table, i->v) - 1;
-            cidx_v = FKL_MAKE_VM_FIX(idx + env->refs.count);
+            cidx_v = FKL_VM_MAKE_FIX(idx + env->refs.count);
         }
         ref->cidx = cidx_v;
     }
@@ -809,7 +809,7 @@ static const FklVMvalueCgMacro *find_macro(FklVMvalue *exp,
 
 static inline FklVMvalue *make_macroexpand_error(FklVM *exe,
         FklVMvalue *place) {
-    return FKL_MAKE_VM_ERR(FKL_ERR_MACROEXPANDFAILED,
+    return FKL_VM_MAKE_ERR(FKL_ERR_MACROEXPANDFAILED,
             exe,
             "Failed to expand macro in %S",
             place);
@@ -1018,7 +1018,7 @@ check_macro_expand_result(FklVMvalue *r, FklVMvalueLnt *lnt, uint64_t line) {
 }
 
 static inline FklVMvalue *make_serializable_error(FklVM *exe, FklVMvalue *r) {
-    return FKL_MAKE_VM_ERR(FKL_ERR_UNSERIALIZABLE,
+    return FKL_VM_MAKE_ERR(FKL_ERR_UNSERIALIZABLE,
             exe,
             "Unserializable to bytecode file value %S",
             r);
@@ -2861,7 +2861,7 @@ FklVMvalueProto *fklVmMakeProto3(FklVM *exe,
 
         FklVarRefDef *cur = &refs[l->v.idx];
         cur->sid = sid;
-        cur->cidx = FKL_MAKE_VM_FIX(l->v.cidx);
+        cur->cidx = FKL_VM_MAKE_FIX(l->v.cidx);
         cur->is_local = l->v.isLocal ? FKL_VM_TRUE : FKL_VM_NIL;
     }
 
@@ -2902,7 +2902,7 @@ FklVMvalueProto *fklVmMakeProto3(FklVM *exe,
             cur = cur->next) {
         FklVarRefDef *c_ref = &refs[i];
         c_ref->sid = cur->k;
-        c_ref->cidx = FKL_MAKE_VM_FIX(FKL_VAR_REF_INVALID_CIDX);
+        c_ref->cidx = FKL_VM_MAKE_FIX(FKL_VAR_REF_INVALID_CIDX);
         c_ref->is_local = cur->v;
         ++i;
     }
@@ -3641,7 +3641,7 @@ static inline FklVMvalue *make_dup_prod_rule_error(FklVM *vm,
 
     FklVMvalue *str_v = fklVmMakeStr2(vm, buf.index, buf.buf);
 
-    FklVMvalue *err = FKL_MAKE_VM_ERR(FKL_ERR_GRAMMER_CREATE_FAILED, //
+    FklVMvalue *err = FKL_VM_MAKE_ERR(FKL_ERR_GRAMMER_CREATE_FAILED, //
             vm,
             "duplicate production %s",
             str_v);
@@ -3920,13 +3920,13 @@ make_BtS_args_check(FklVM *vm, BtError err, FklVMvalue *sym) {
         FKL_UNREACHABLE();
         break;
     case FKL_BUILTIN_TERMINAL_INIT_ERR_TOO_MANY_ARGS:
-        err_v = FKL_MAKE_VM_ERR(FKL_ERR_GRAMMER_CREATE_FAILED,
+        err_v = FKL_VM_MAKE_ERR(FKL_ERR_GRAMMER_CREATE_FAILED,
                 vm,
                 "Too many args passed to builtin terminal %S",
                 sym);
         break;
     case FKL_BUILTIN_TERMINAL_INIT_ERR_TOO_FEW_ARGS:
-        err_v = FKL_MAKE_VM_ERR(FKL_ERR_GRAMMER_CREATE_FAILED,
+        err_v = FKL_VM_MAKE_ERR(FKL_ERR_GRAMMER_CREATE_FAILED,
                 vm,
                 "Too few args passed to builtin terminal %S",
                 sym);
@@ -4145,21 +4145,21 @@ static inline FklVMvalue *parse_rmacro_def_delim(FklCgCtx *ctx,
 
 static inline FklVMvalue *make_expect_action_type_error(FklVM *exe,
         FklVMvalue *place) {
-    return FKL_MAKE_VM_ERR(FKL_ERR_SYNTAXERROR,
+    return FKL_VM_MAKE_ERR(FKL_ERR_SYNTAXERROR,
             exe,
             "Expect |builtin|, |simple|, |custom| or |replace|, but got %S",
             place);
 }
 
 static inline FklVMvalue *make_expect_str_error(FklVM *exe, FklVMvalue *place) {
-    return FKL_MAKE_VM_ERR(FKL_ERR_SYNTAXERROR,
+    return FKL_VM_MAKE_ERR(FKL_ERR_SYNTAXERROR,
             exe,
             "Expect a string, but got %S",
             place);
 }
 
 static inline FklVMvalue *make_expect_top_error(FklVM *exe, FklVMvalue *place) {
-    return FKL_MAKE_VM_ERR(FKL_ERR_SYNTAXERROR,
+    return FKL_VM_MAKE_ERR(FKL_ERR_SYNTAXERROR,
             exe,
             "Expect a rule, :delim or :ignore, but got %S",
             place);
@@ -4167,7 +4167,7 @@ static inline FklVMvalue *make_expect_top_error(FklVM *exe, FklVMvalue *place) {
 
 static inline FklVMvalue *make_expect_ignore_error(FklVM *exe,
         FklVMvalue *place) {
-    return FKL_MAKE_VM_ERR(FKL_ERR_SYNTAXERROR,
+    return FKL_VM_MAKE_ERR(FKL_ERR_SYNTAXERROR,
             exe,
             "Expect a terminal, :regex, :keyword, :end or a new rule, but got %S",
             place);
@@ -4558,7 +4558,7 @@ static inline FklVMvalue *parse_rmacro_def_prod_rest(FklCgCtx *ctx,
             break;
 
         case FKL_TERM_COMP:
-            prod->syms[i].v = FKL_MAKE_VM_FIX(in->comp.len);
+            prod->syms[i].v = FKL_VM_MAKE_FIX(in->comp.len);
             continue;
             break;
 
@@ -4708,7 +4708,7 @@ static inline FklVMvalue *parse_rmacro_def_prod(FklCgCtx *ctx,
         left = FKL_VM_NIL;
 
     if (fklIsNonterminalExist(g, left)) {
-        errors->error = FKL_MAKE_VM_ERR(FKL_ERR_GRAMMER_CREATE_FAILED,
+        errors->error = FKL_VM_MAKE_ERR(FKL_ERR_GRAMMER_CREATE_FAILED,
                 vm,
                 "cannot redefine builtin non-terminal %S",
                 left);
@@ -4719,7 +4719,7 @@ static inline FklVMvalue *parse_rmacro_def_prod(FklCgCtx *ctx,
     }
 
     if (is_valid_builtin_term(g, left)) {
-        errors->error = FKL_MAKE_VM_ERR(FKL_ERR_GRAMMER_CREATE_FAILED,
+        errors->error = FKL_VM_MAKE_ERR(FKL_ERR_GRAMMER_CREATE_FAILED,
                 vm,
                 "cannot redefine builtin special terminal %S",
                 left);

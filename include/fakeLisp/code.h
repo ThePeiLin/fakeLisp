@@ -1197,7 +1197,7 @@ static inline FklVMvalue *fklCgCreateList(FklCgListElm *a,
 }
 
 static inline FklVMvalue *fklMakeSyntaxError(FklVM *exe, FklVMvalue *place) {
-    return FKL_MAKE_VM_ERR(FKL_ERR_SYNTAXERROR,
+    return FKL_VM_MAKE_ERR(FKL_ERR_SYNTAXERROR,
             exe,
             "Invalid syntax %S",
             place);
@@ -1206,12 +1206,12 @@ static inline FklVMvalue *fklMakeSyntaxError(FklVM *exe, FklVMvalue *place) {
 static inline FklVMvalue *
 fklMakeGrammerCreateError2(FklVM *exe, const char *s, FklVMvalue *place) {
     if (place == NULL) {
-        return FKL_MAKE_VM_ERR(FKL_ERR_GRAMMER_CREATE_FAILED,
+        return FKL_VM_MAKE_ERR(FKL_ERR_GRAMMER_CREATE_FAILED,
                 exe,
                 "%s",
                 fklVmMakeStr1(exe, s));
     } else {
-        return FKL_MAKE_VM_ERR(FKL_ERR_GRAMMER_CREATE_FAILED,
+        return FKL_VM_MAKE_ERR(FKL_ERR_GRAMMER_CREATE_FAILED,
                 exe,
                 "%s %S",
                 fklVmMakeStr1(exe, s),

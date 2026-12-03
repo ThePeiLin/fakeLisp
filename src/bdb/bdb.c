@@ -877,7 +877,7 @@ FklVMvalue *bdbCreateInsVec(FklVM *exe,
 
     switch (op) {
     case FKL_OP_PUSH_CHAR:
-        imm1 = FKL_MAKE_VM_CHR(arg.ux);
+        imm1 = FKL_VM_MAKE_CHR(arg.ux);
         break;
     case FKL_OP_PUSH_CONST: {
         FklStrBuf buf = { 0 };
@@ -1180,8 +1180,8 @@ BdbCodepoint *bdbGetCodepoint(DebugCtx *dctx, const FklIns *ins) {
 FklVMvalue *bdbCreateBpVec(FklVM *exe, DebugCtx *dctx, const BdbBp *bp) {
     BdbPos pos = bdbBpPos(bp);
     FklVMvalue *filename = fklVmMakeStr(exe, pos.filename);
-    FklVMvalue *line = FKL_MAKE_VM_FIX(pos.line);
-    FklVMvalue *num = FKL_MAKE_VM_FIX(bp->idx);
+    FklVMvalue *line = FKL_VM_MAKE_FIX(pos.line);
+    FklVMvalue *num = FKL_VM_MAKE_FIX(bp->idx);
 
     FklVMvalue *exp_str = FKL_VM_NIL;
     if (bdbHas(bp->cond_exp)) {

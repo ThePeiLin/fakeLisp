@@ -734,7 +734,7 @@ static int export_string_to_dvec(FKL_CPROC_ARGL) {
     FklVMvalue *r = create_dvec(exe, len, dll->DvecType);
     FklValueVector *vec = &as_dvec(r)->vec;
     for (size_t i = 0; i < len; i++)
-        vec->base[i] = FKL_MAKE_VM_CHR(str->str[i]);
+        vec->base[i] = FKL_VM_MAKE_CHR(str->str[i]);
     FKL_CPROC_RETURN(exe, ctx, r);
     return 0;
 }
@@ -778,7 +778,7 @@ static int export_bytes_to_dvec(FKL_CPROC_ARGL) {
     FklVMvalue *vec = create_dvec(exe, size, dll->DvecType);
     FklValueVector *v = &as_dvec(vec)->vec;
     for (size_t i = 0; i < size; i++)
-        v->base[i] = FKL_MAKE_VM_FIX(u8a[i]);
+        v->base[i] = FKL_VM_MAKE_FIX(u8a[i]);
     FKL_CPROC_RETURN(exe, ctx, vec);
     return 0;
 }

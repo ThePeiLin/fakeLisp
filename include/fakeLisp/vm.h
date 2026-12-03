@@ -1974,7 +1974,7 @@ noreturn static FKL_ALWAYS_INLINE void fklRaiseBuiltinErrorFmtV(
     fklRaiseBuiltinErrorFmtArr(error_type, exe, fmt, count, values);
 }
 
-#define FKL_MAKE_VM_ERR(ERRORTYPE, EXE, FMT, ...)                              \
+#define FKL_VM_MAKE_ERR(ERRORTYPE, EXE, FMT, ...)                              \
     fklVmMakeErrorFmt((EXE),                                            \
             (ERRORTYPE),                                                       \
             (FMT),                                                             \
@@ -1987,9 +1987,9 @@ noreturn static FKL_ALWAYS_INLINE void fklRaiseBuiltinErrorFmtV(
             &((FklVMvalue *[]){ NULL, ##__VA_ARGS__, NULL })[1]);
 
 #define FKL_VM_NIL ((FklVMptr)0x1)
-#define FKL_VM_TRUE (FKL_MAKE_VM_FIX(1))
+#define FKL_VM_TRUE (FKL_VM_MAKE_FIX(1))
 
-#define FKL_MAKE_VM_CHR(C)                                                     \
+#define FKL_VM_MAKE_CHR(C)                                                     \
     ((FklVMptr)((((uintptr_t)(C)) << FKL_UNUSED_BITS) | FKL_TAG_CHR))
 
 #define HASH_P(T)                                                              \
@@ -2008,7 +2008,7 @@ HASH_P(EQUAL);
 #define FKL_VM_FIX(P)                                                         \
     (((int64_t)(((uint64_t)(P)) << FKL_FIX_LSHIFT)) >> FKL_FIX_RSHIFT)
 
-#define FKL_MAKE_VM_FIX(I)                                                     \
+#define FKL_VM_MAKE_FIX(I)                                                     \
     ((FklVMptr)(((((uint64_t)(int64_t)(I)) & FKL_FIX_MASK) << FKL_UNUSED_BITS) \
                 | FKL_TAG_FIX))
 
@@ -2017,13 +2017,13 @@ HASH_P(EQUAL);
 #define FKL_VM_FIX(P)                                                         \
     (((int64_t)((uintptr_t)(P) >> FKL_UNUSED_BITS)) - FKL_FIX_INT_OFFSET)
 
-#define FKL_MAKE_VM_FIX(I)                                                     \
+#define FKL_VM_MAKE_FIX(I)                                                     \
     ((FklVMptr)((((uintptr_t)(((int64_t)(I)) + FKL_FIX_INT_OFFSET))            \
                         << FKL_UNUSED_BITS)                                    \
                 | FKL_TAG_FIX))
 #endif
 
-static FKL_ALWAYS_INLINE FklVMvalue *FKL_MAKE_VM_SKIP(FklVMvalue **in) {
+static FKL_ALWAYS_INLINE FklVMvalue *FKL_VM_MAKE_SKIP(FklVMvalue **in) {
     return (FklVMvalue *)(((uintptr_t)in) | FKL_TAG_SKIP);
 }
 
@@ -2053,21 +2053,21 @@ static FKL_ALWAYS_INLINE FklVMvalue *fklVmMakeInt(FklVM *vm, int64_t r64) {
     if (r64 > FKL_FIX_INT_MAX || r64 < FKL_FIX_INT_MIN)
         return fklVmMakeBigIntWithI64(vm, r64);
     else
-        return FKL_MAKE_VM_FIX(r64);
+        return FKL_VM_MAKE_FIX(r64);
 }
 
 static FKL_ALWAYS_INLINE FklVMvalue *fklVmMakeIntU(FklVM *vm, uint64_t r64) {
     if (r64 > FKL_FIX_INT_MAX)
         return fklVmMakeBigIntWithU64(vm, r64);
     else
-        return FKL_MAKE_VM_FIX(r64);
+        return FKL_VM_MAKE_FIX(r64);
 }
 
 static FKL_ALWAYS_INLINE FklVMvalue *fklVmMakeIntD(FklVM *vm, double r64) {
     if (isgreater(r64, (double)FKL_FIX_INT_MAX) || isless(r64, FKL_FIX_INT_MIN))
         return fklVmMakeBigIntWithF64(vm, r64);
     else
-        return FKL_MAKE_VM_FIX(r64);
+        return FKL_VM_MAKE_FIX(r64);
 }
 
 static FKL_ALWAYS_INLINE void fklVMgcToGray(const FklVMvalue *v_, FklVMgc *gc) {
@@ -2266,8 +2266,8 @@ fklPrepCall(FklVM *exe, uint32_t at, uint32_t argc, FklVMvalue *const *argv) {
 
     FklVMvalue **const skip = &exe->base[skip_tp];
     FklVMframe *f = FKL_SLOT_TO_FRAME(&exe->base[at]);
-    f->skip = FKL_MAKE_VM_SKIP(skip);
-    f->skip_back = FKL_MAKE_VM_SKIP(&exe->base[at]);
+    f->skip = FKL_VM_MAKE_SKIP(skip);
+    f->skip_back = FKL_VM_MAKE_SKIP(&exe->base[at]);
 
     exe->tp = skip_tp + argc;
 
@@ -2284,14 +2284,14 @@ fklPrepCall(FklVM *exe, uint32_t at, uint32_t argc, FklVMvalue *const *argv) {
 FKL_API FklVMframe *fklPrepCallVa(FklVM *exe, uint32_t at, uint32_t argc, ...);
 
 static FKL_ALWAYS_INLINE void fklSetBp(FklVM *exe) {
-    FKL_VM_PUSH_VALUE(exe, FKL_MAKE_VM_FIX(exe->bp));
+    FKL_VM_PUSH_VALUE(exe, FKL_VM_MAKE_FIX(exe->bp));
     exe->bp = exe->tp;
 }
 
 static FKL_ALWAYS_INLINE void
 fklSetBpAt(FklVM *s, uint32_t at, uint32_t prev_bp) {
     fklVMstackReserveOrRaise(s, at + 1);
-    s->base[at] = FKL_MAKE_VM_FIX(prev_bp);
+    s->base[at] = FKL_VM_MAKE_FIX(prev_bp);
     s->tp = at + 1;
     s->bp = at + 1;
 }

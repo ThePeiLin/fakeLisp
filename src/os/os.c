@@ -125,7 +125,7 @@ static int os_remove(FKL_CPROC_ARGL) {
     FklVMvalue *name = FKL_CPROC_GET_ARG(exe, ctx, 0);
     FKL_CHECK_TYPE(name, FKL_IS_STR, exe);
     const FklString *name_str = FKL_VM_STR(name);
-    FKL_CPROC_RETURN(exe, ctx, FKL_MAKE_VM_FIX(remove(name_str->str)));
+    FKL_CPROC_RETURN(exe, ctx, FKL_VM_MAKE_FIX(remove(name_str->str)));
     return 0;
 }
 
@@ -139,7 +139,7 @@ static int os_rename(FKL_CPROC_ARGL) {
     const FklString *new_name_str = FKL_VM_STR(new_name);
     FKL_CPROC_RETURN(exe,
             ctx,
-            FKL_MAKE_VM_FIX(rename(old_name_str->str, new_name_str->str)));
+            FKL_VM_MAKE_FIX(rename(old_name_str->str, new_name_str->str)));
     return 0;
 }
 

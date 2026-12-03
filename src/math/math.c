@@ -141,7 +141,7 @@ static int math_abs(FKL_CPROC_ARGL) {
         FKL_CPROC_RETURN(exe,
                 ctx,
                 i > FKL_FIX_INT_MAX ? fklVmMakeBigIntWithI64(exe, i)
-                                    : FKL_MAKE_VM_FIX(i));
+                                    : FKL_VM_MAKE_FIX(i));
     } else {
         FklVMvalue *r = fklVmMakeBigIntWithOther(exe, FKL_VM_BI(obj));
         FKL_VM_BI(r)->num = fklAbs(FKL_VM_BI(r)->num);
@@ -251,7 +251,7 @@ static int math_frexp(FKL_CPROC_ARGL) {
     double car = frexp(fklVMgetDouble(num), &cdr);
     FKL_CPROC_RETURN(exe,
             ctx,
-            fklVmMakePair(exe, fklVmMakeF64(exe, car), FKL_MAKE_VM_FIX(cdr)));
+            fklVmMakePair(exe, fklVmMakeF64(exe, car), FKL_VM_MAKE_FIX(cdr)));
     return 0;
 }
 

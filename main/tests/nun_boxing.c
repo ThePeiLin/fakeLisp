@@ -107,8 +107,8 @@ int main(void) {
 
     /* --- fix-int encodings must stay below the f64 range ---------------- */
     {
-        uintptr_t fix_max = (uintptr_t)FKL_MAKE_VM_FIX(FKL_FIX_INT_MAX);
-        uintptr_t fix_min = (uintptr_t)FKL_MAKE_VM_FIX(FKL_FIX_INT_MIN);
+        uintptr_t fix_max = (uintptr_t)FKL_VM_MAKE_FIX(FKL_FIX_INT_MAX);
+        uintptr_t fix_min = (uintptr_t)FKL_VM_MAKE_FIX(FKL_FIX_INT_MIN);
         uintptr_t first_f64 = (uintptr_t)UINT64_C(0x0001000000000000);
 
         CHECK(fix_max < first_f64,

@@ -343,7 +343,7 @@ int main() {
         check_str("", FKL_VM_STR(es)->str, "empty joined path");
 
         FklVMvalue *bad = fklVmMakeVec(vm, 1);
-        FKL_VM_VEC(bad)->base[0] = FKL_MAKE_VM_FIX(1);
+        FKL_VM_VEC(bad)->base[0] = FKL_VM_MAKE_FIX(1);
         FklVMvalue *bs = fklVMpathVecToString(vm, bad);
         printf("[path-vec->string] [1] -> %s\n", bs ? "value" : "NULL");
         check_true(bs == NULL, "invalid path element -> NULL");

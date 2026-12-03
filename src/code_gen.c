@@ -693,7 +693,7 @@ static FklVMvalue *_funcall_exp_bc_process(const FklCgActCbArgs *args) {
 
 static inline FklVMvalue *make_not_in_top_level_error(FklVM *exe,
         FklVMvalue *place) {
-    return FKL_MAKE_VM_ERR(FKL_ERR_SYNTAXERROR,
+    return FKL_VM_MAKE_ERR(FKL_ERR_SYNTAXERROR,
             exe,
             "Expression %S should in top level",
             place);
@@ -701,7 +701,7 @@ static inline FklVMvalue *make_not_in_top_level_error(FklVM *exe,
 
 static inline FklVMvalue *make_assign_const_error(FklVM *exe,
         FklVMvalue *place) {
-    return FKL_MAKE_VM_ERR(FKL_ERR_ASSIGN_CONSTANT,
+    return FKL_VM_MAKE_ERR(FKL_ERR_ASSIGN_CONSTANT,
             exe,
             "Attempt to assign constant %S",
             place);
@@ -709,7 +709,7 @@ static inline FklVMvalue *make_assign_const_error(FklVM *exe,
 
 static inline FklVMvalue *make_redefine_const_error(FklVM *exe,
         FklVMvalue *place) {
-    return FKL_MAKE_VM_ERR(FKL_ERR_REDEFINE_VARIABLE_AS_CONSTANT,
+    return FKL_VM_MAKE_ERR(FKL_ERR_REDEFINE_VARIABLE_AS_CONSTANT,
             exe,
             "Attempt to redefine variable %S as constant",
             place);
@@ -717,7 +717,7 @@ static inline FklVMvalue *make_redefine_const_error(FklVM *exe,
 
 static inline FklVMvalue *make_file_failure_error(FklVM *exe,
         FklVMvalue *place) {
-    return FKL_MAKE_VM_ERR(FKL_ERR_FILEFAILURE,
+    return FKL_VM_MAKE_ERR(FKL_ERR_FILEFAILURE,
             exe,
             "Failed for file: %S",
             place);
@@ -725,7 +725,7 @@ static inline FklVMvalue *make_file_failure_error(FklVM *exe,
 
 static inline FklVMvalue *
 make_file_failure_error2(FklVM *exe, const char *msg2, FklVMvalue *place) {
-    return FKL_MAKE_VM_ERR(FKL_ERR_FILEFAILURE,
+    return FKL_VM_MAKE_ERR(FKL_ERR_FILEFAILURE,
             exe,
             "%s %S",
             fklVmMakeStr1(exe, msg2),
@@ -735,13 +735,13 @@ make_file_failure_error2(FklVM *exe, const char *msg2, FklVMvalue *place) {
 static inline FklVMvalue *
 make_import_reader_macro_error(FklVM *exe, const char *msg, FklVMvalue *place) {
     if (place) {
-        return FKL_MAKE_VM_ERR(FKL_ERR_IMPORT_READER_MACRO_ERROR,
+        return FKL_VM_MAKE_ERR(FKL_ERR_IMPORT_READER_MACRO_ERROR,
                 exe,
                 "%s %S",
                 fklVmMakeStr1(exe, msg),
                 place);
     }
-    return FKL_MAKE_VM_ERR(FKL_ERR_IMPORT_READER_MACRO_ERROR,
+    return FKL_VM_MAKE_ERR(FKL_ERR_IMPORT_READER_MACRO_ERROR,
             exe,
             "%S",
             fklVmMakeStr1(exe, msg));
@@ -749,7 +749,7 @@ make_import_reader_macro_error(FklVM *exe, const char *msg, FklVMvalue *place) {
 
 static inline FklVMvalue *make_import_missing_error(FklVM *exe,
         FklVMvalue *place) {
-    return FKL_MAKE_VM_ERR(FKL_ERR_IMPORT_MISSING,
+    return FKL_VM_MAKE_ERR(FKL_ERR_IMPORT_MISSING,
             exe,
             "Missing import for %S",
             place);
@@ -757,7 +757,7 @@ static inline FklVMvalue *make_import_missing_error(FklVM *exe,
 
 static inline FklVMvalue *
 make_import_missing_error2(FklVM *exe, FklVMvalue *name, FklVMvalue *from) {
-    return FKL_MAKE_VM_ERR(FKL_ERR_IMPORT_MISSING,
+    return FKL_VM_MAKE_ERR(FKL_ERR_IMPORT_MISSING,
             exe,
             "Missing import %S from %S",
             name,
@@ -766,7 +766,7 @@ make_import_missing_error2(FklVM *exe, FklVMvalue *name, FklVMvalue *from) {
 
 static inline FklVMvalue *make_has_no_value_error(FklVM *exe,
         FklVMvalue *place) {
-    return FKL_MAKE_VM_ERR(FKL_ERR_EXP_HAS_NO_VALUE,
+    return FKL_VM_MAKE_ERR(FKL_ERR_EXP_HAS_NO_VALUE,
             exe,
             "Expression %S has no value",
             place);
@@ -774,7 +774,7 @@ static inline FklVMvalue *make_has_no_value_error(FklVM *exe,
 
 static inline FklVMvalue *make_import_failed_error(FklVM *exe,
         FklVMvalue *place) {
-    return FKL_MAKE_VM_ERR(FKL_ERR_IMPORTFAILED,
+    return FKL_VM_MAKE_ERR(FKL_ERR_IMPORTFAILED,
             exe,
             "Failed for importing module: %S",
             place);
@@ -782,11 +782,11 @@ static inline FklVMvalue *make_import_failed_error(FklVM *exe,
 
 static inline FklVMvalue *
 make_import_failed_error2(FklVM *exe, const char *str, FklVMvalue *place) {
-    return FKL_MAKE_VM_ERR(FKL_ERR_IMPORTFAILED, exe, str, place);
+    return FKL_VM_MAKE_ERR(FKL_ERR_IMPORTFAILED, exe, str, place);
 }
 
 static inline FklVMvalue *make_grammer_create_error(FklVM *exe) {
-    return FKL_MAKE_VM_ERR(FKL_ERR_GRAMMER_CREATE_FAILED,
+    return FKL_VM_MAKE_ERR(FKL_ERR_GRAMMER_CREATE_FAILED,
             exe,
             "Failed to create grammer");
 }
@@ -809,12 +809,12 @@ static inline FklVMvalue *make_parse_error(FklVM *exe, FklParseError e) {
     }
 
     FKL_ASSERT(msg);
-    return FKL_MAKE_VM_ERR(err_type, exe, msg);
+    return FKL_VM_MAKE_ERR(err_type, exe, msg);
 }
 
 static inline FklVMvalue *make_circular_load_error(FklVM *exe,
         FklVMvalue *place) {
-    return FKL_MAKE_VM_ERR(FKL_ERR_CIRCULARLOAD,
+    return FKL_VM_MAKE_ERR(FKL_ERR_CIRCULARLOAD,
             exe,
             "Circular load file %S",
             place);
@@ -822,7 +822,7 @@ static inline FklVMvalue *make_circular_load_error(FklVM *exe,
 
 static inline FklVMvalue *make_macro_pattern_error(FklVM *exe,
         FklVMvalue *place) {
-    return FKL_MAKE_VM_ERR(FKL_ERR_INVALID_MACRO_PATTERN,
+    return FKL_VM_MAKE_ERR(FKL_ERR_INVALID_MACRO_PATTERN,
             exe,
             "Invalid macro pattern %S",
             place);
@@ -830,7 +830,7 @@ static inline FklVMvalue *make_macro_pattern_error(FklVM *exe,
 
 static inline FklVMvalue *
 make_export_error(FklVM *exe, const char *msg, FklVMvalue *place) {
-    return FKL_MAKE_VM_ERR(FKL_ERR_EXPORT_ERROR, exe, msg, place);
+    return FKL_VM_MAKE_ERR(FKL_ERR_EXPORT_ERROR, exe, msg, place);
 }
 
 static void codegen_funcall(const FklPmatchRes *rest,
@@ -7347,7 +7347,7 @@ static FklVMvalue *b_line_replacement(const FklCgCtx *ctx,
         const FklVMvalueCgInfo *info) {
     uint64_t line = CURLINE(orig->container);
     return line <= FKL_FIX_INT_MAX
-                 ? FKL_MAKE_VM_FIX(line)
+                 ? FKL_VM_MAKE_FIX(line)
                  : fklVmMakeBigIntWithU64(ctx->vm, line);
 }
 

@@ -735,7 +735,7 @@ static FKL_ALWAYS_INLINE int check_unbound_exported_symbol(FklVM *exe,
     }
 
     if (name != NULL) {
-        FklVMvalue *err = FKL_MAKE_VM_ERR(FKL_ERR_EXPORT_ERROR,
+        FklVMvalue *err = FKL_VM_MAKE_ERR(FKL_ERR_EXPORT_ERROR,
                 exe,
                 "The symbol %S is not exported in module %S",
                 name,

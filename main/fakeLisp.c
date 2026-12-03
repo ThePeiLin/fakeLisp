@@ -156,7 +156,7 @@ run_pre_compile(const char *filename, int argc, const char *const *argv) {
     fclose(fp);
 
     if (cg_lib == NULL || args.error_fmt != NULL) {
-        FklVMvalue *error = FKL_MAKE_VM_ERR(FKL_ERR_IMPORTFAILED,
+        FklVMvalue *error = FKL_VM_MAKE_ERR(FKL_ERR_IMPORTFAILED,
                 &gc->gcvm,
                 args.error_fmt,
                 args.error_obj,

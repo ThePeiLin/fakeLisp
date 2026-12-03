@@ -125,9 +125,9 @@ int main(void) {
         reset_vm(vm);
         FklVMframe *f = fklPrepCall(vm, 1, 0, NULL);
         vm->bp = 1;
-        FKL_VM_PUSH_VALUE(vm, FKL_MAKE_VM_FIX(0)); /* callee */
-        FKL_VM_PUSH_VALUE(vm, FKL_MAKE_VM_FIX(1)); /* arg 0 */
-        FKL_VM_PUSH_VALUE(vm, FKL_MAKE_VM_FIX(2)); /* arg 1 */
+        FKL_VM_PUSH_VALUE(vm, FKL_VM_MAKE_FIX(0)); /* callee */
+        FKL_VM_PUSH_VALUE(vm, FKL_VM_MAKE_FIX(1)); /* arg 0 */
+        FKL_VM_PUSH_VALUE(vm, FKL_VM_MAKE_FIX(2)); /* arg 1 */
 
         int r = fklVMframeSetBp(vm, f, 4);
         uint32_t const callee_start = f->bp + FKL_VM_FRAME_SIZE;
@@ -136,7 +136,7 @@ int main(void) {
         CHECK(f->arg_num == 2, "setBp computes arg_num");
         CHECK(f->sp == callee_start + 1 + 4, "setBp computes sp");
         CHECK(vm->tp == f->sp, "setBp advances tp to sp");
-        CHECK(vm->base[callee_start + 1] == FKL_MAKE_VM_FIX(1),
+        CHECK(vm->base[callee_start + 1] == FKL_VM_MAKE_FIX(1),
                 "setBp keeps the existing argument");
         CHECK(vm->base[f->sp - 1] == NULL, "setBp zeroes the fresh locals");
         reset_vm(vm);
@@ -150,9 +150,9 @@ int main(void) {
         FklVMframe *f = fklPrepCallVa(vm,
                 at,
                 3,
-                FKL_MAKE_VM_FIX(11),
-                FKL_MAKE_VM_FIX(22),
-                FKL_MAKE_VM_FIX(33));
+                FKL_VM_MAKE_FIX(11),
+                FKL_VM_MAKE_FIX(22),
+                FKL_VM_MAKE_FIX(33));
         CHECK(f == FKL_SLOT_TO_FRAME(&vm->base[at]),
                 "fklPrepCallVa embeds the frame at at");
         CHECK(vm->tp == arg_base + 3,
@@ -161,11 +161,11 @@ int main(void) {
                 "fklPrepCallVa writes the skip pointer");
         CHECK(FKL_VM_SKIP(vm->base[at]) == &vm->base[arg_base],
                 "skip pointer points at the argument region");
-        CHECK(vm->base[arg_base] == FKL_MAKE_VM_FIX(11),
+        CHECK(vm->base[arg_base] == FKL_VM_MAKE_FIX(11),
                 "fklPrepCallVa stores arg 0");
-        CHECK(vm->base[arg_base + 1] == FKL_MAKE_VM_FIX(22),
+        CHECK(vm->base[arg_base + 1] == FKL_VM_MAKE_FIX(22),
                 "fklPrepCallVa stores arg 1");
-        CHECK(vm->base[arg_base + 2] == FKL_MAKE_VM_FIX(33),
+        CHECK(vm->base[arg_base + 2] == FKL_VM_MAKE_FIX(33),
                 "fklPrepCallVa stores arg 2");
         reset_vm(vm);
     }
@@ -176,13 +176,13 @@ int main(void) {
         uint32_t const at = 3;
         uint32_t const arg_base = at + FKL_VM_FRAME_SIZE;
         vm->tp = arg_base;
-        vm->base[arg_base] = FKL_MAKE_VM_FIX(44); /* pre-filled by the caller */
+        vm->base[arg_base] = FKL_VM_MAKE_FIX(44); /* pre-filled by the caller */
         FklVMframe *f = fklPrepCall(vm, at, 1, NULL);
         CHECK(f == FKL_SLOT_TO_FRAME(&vm->base[at]),
                 "fklPrepCall(NULL) embeds the frame");
         CHECK(vm->tp == arg_base + 1,
                 "fklPrepCall(NULL) reserves the argument region");
-        CHECK(vm->base[arg_base] == FKL_MAKE_VM_FIX(44),
+        CHECK(vm->base[arg_base] == FKL_VM_MAKE_FIX(44),
                 "fklPrepCall(NULL) does not overwrite the argument region");
         reset_vm(vm);
     }
@@ -211,8 +211,8 @@ int main(void) {
         FklVMframe *f = fklPrepCall(vm, vm->tp, 0, NULL);
 
         FKL_VM_PUSH_VALUE(vm, cproc);
-        FKL_VM_PUSH_VALUE(vm, FKL_MAKE_VM_FIX(1));
-        FKL_VM_PUSH_VALUE(vm, FKL_MAKE_VM_FIX(2));
+        FKL_VM_PUSH_VALUE(vm, FKL_VM_MAKE_FIX(1));
+        FKL_VM_PUSH_VALUE(vm, FKL_VM_MAKE_FIX(2));
 
         int r = fklCallObj(vm, f, cproc);
         CHECK(r == 0, "fklCallObj(cproc) returns 0");
@@ -301,7 +301,7 @@ int main(void) {
         uint32_t const at = 4;
         uint32_t const prev_bp = 3;
         vm->bp = 20; /* at < exe->bp: exe->bp must not be used as prev_bp */
-        FklVMvalue *arg0 = FKL_MAKE_VM_FIX(7);
+        FklVMvalue *arg0 = FKL_VM_MAKE_FIX(7);
 
         fklSetBpAt(vm, at, prev_bp);
         FklVMframe *f = fklPrepCall(vm, vm->tp, 1, &arg0);
@@ -339,7 +339,7 @@ int main(void) {
     {
         reset_vm(vm);
         FklVMframe *f = fklPrepCall(vm, 1, 0, NULL);
-        FklVMvalue *err = FKL_MAKE_VM_FIX(7);
+        FklVMvalue *err = FKL_VM_MAKE_FIX(7);
         FklVMframe *r = fklInitVMraiseErrFrame(vm, f, err);
         CHECK(r == f, "fklInitVMraiseErrFrame returns the frame");
         CHECK(f->type == FKL_FRAME_OTHEROBJ, "raise-error frame is OTHEROBJ");

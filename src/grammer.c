@@ -3788,7 +3788,7 @@ static inline void build_state_action_to_c_file(FklValueTable *t,
 
             SB_LINE("FklStateFuncPtr func=fklParseStateVectorBackNonNull(stateStack)->func;");
             SB_LINE("FklParseState nextState={.func=NULL};");
-            SB_LINE("func(NULL,NULL,0,%s,FKL_MAKE_VM_FIX(%" PRIu32
+            SB_LINE("func(NULL,NULL,0,%s,FKL_VM_MAKE_FIX(%" PRIu32
                     "),&nextState,NULL,NULL,NULL,NULL,NULL,NULL);",
                     actual_len ? "base[0].start_with_ignore" : "0",
                     fklValueTableAdd(t, ac->prod->left));
@@ -3812,7 +3812,7 @@ static inline void build_state_action_to_c_file(FklValueTable *t,
             }
             SB_LINE("}");
 
-            SB_LINE("fklInitNontermAnalysisSymbol(fklAnalysisSymbolVectorPushBack(symbols,NULL),FKL_MAKE_VM_FIX(%" PRIu32
+            SB_LINE("fklInitNontermAnalysisSymbol(fklAnalysisSymbolVectorPushBack(symbols,NULL),FKL_VM_MAKE_FIX(%" PRIu32
                     "),ast,%s,line);",
                     fklValueTableAdd(t, ac->prod->left),
                     actual_len ? "base[0].start_with_ignore" : "0");
@@ -3948,12 +3948,12 @@ static inline void build_state_to_c_file(FklValueTable *t,
                 SB_LINE("if(0){}");
                 for (; gt; gt = gt->next) {
                     if (!gt->allow_ignore) {
-                        SB_LINE("else if(!start_with_ignore&&left==FKL_MAKE_VM_FIX(%" PRIu32
+                        SB_LINE("else if(!start_with_ignore&&left==FKL_VM_MAKE_FIX(%" PRIu32
                                 ")/* %s */){",
                                 fklValueTableAdd(t, gt->nt),
                                 FKL_VM_SYM(gt->nt)->str);
                     } else {
-                        SB_LINE("else if(left==FKL_MAKE_VM_FIX(%" PRIu32
+                        SB_LINE("else if(left==FKL_VM_MAKE_FIX(%" PRIu32
                                 ")/* %s */){",
                                 fklValueTableAdd(t, gt->nt),
                                 FKL_VM_SYM(gt->nt)->str);

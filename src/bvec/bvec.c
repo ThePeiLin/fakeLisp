@@ -18,7 +18,7 @@
     if (index >= size || size - index < sizeof(TYPE))                          \
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INVALIDACCESS, exe);                   \
     TYPE r = bv->ptr[index];                                                   \
-    FKL_CPROC_RETURN(exe, ctx, FKL_MAKE_VM_FIX(r));                            \
+    FKL_CPROC_RETURN(exe, ctx, FKL_VM_MAKE_FIX(r));                            \
     return 0;
 
 #define BV_REF(TYPE, MAKER)                                                    \
@@ -171,7 +171,7 @@ static int export_bytevector_to_s8_list(FKL_CPROC_ARGL) {
     FklVMvalue *r = FKL_VM_NIL;
     FklVMvalue **cur = &r;
     for (size_t i = 0; i < size; i++) {
-        *cur = fklVmMakePair1(exe, FKL_MAKE_VM_FIX(s8a[i]));
+        *cur = fklVmMakePair1(exe, FKL_VM_MAKE_FIX(s8a[i]));
         cur = &FKL_VM_CDR(*cur);
     }
     FKL_CPROC_RETURN(exe, ctx, r);
@@ -188,7 +188,7 @@ static int export_bytevector_to_u8_list(FKL_CPROC_ARGL) {
     FklVMvalue *r = FKL_VM_NIL;
     FklVMvalue **cur = &r;
     for (size_t i = 0; i < size; i++) {
-        *cur = fklVmMakePair1(exe, FKL_MAKE_VM_FIX(u8a[i]));
+        *cur = fklVmMakePair1(exe, FKL_VM_MAKE_FIX(u8a[i]));
         cur = &FKL_VM_CDR(*cur);
     }
     FKL_CPROC_RETURN(exe, ctx, r);
@@ -205,7 +205,7 @@ static int export_bytevector_to_s8_vector(FKL_CPROC_ARGL) {
     FklVMvalue *vec = fklVmMakeVec(exe, size);
     FklVMvalueVec *v = FKL_VM_VEC(vec);
     for (size_t i = 0; i < size; i++)
-        v->base[i] = FKL_MAKE_VM_FIX(s8a[i]);
+        v->base[i] = FKL_VM_MAKE_FIX(s8a[i]);
     FKL_CPROC_RETURN(exe, ctx, vec);
     return 0;
 }
@@ -220,7 +220,7 @@ static int export_bytevector_to_u8_vector(FKL_CPROC_ARGL) {
     FklVMvalue *vec = fklVmMakeVec(exe, size);
     FklVMvalueVec *v = FKL_VM_VEC(vec);
     for (size_t i = 0; i < size; i++)
-        v->base[i] = FKL_MAKE_VM_FIX(u8a[i]);
+        v->base[i] = FKL_VM_MAKE_FIX(u8a[i]);
     FKL_CPROC_RETURN(exe, ctx, vec);
     return 0;
 }

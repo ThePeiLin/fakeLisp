@@ -444,13 +444,13 @@ static inline FklVMvalue *load_and_make_values(FILE *fp,
     case MAKE_FIX: {
         int64_t i = 0;
         fread(&i, sizeof(i), 1, fp);
-        return FKL_MAKE_VM_FIX(i);
+        return FKL_VM_MAKE_FIX(i);
     } break;
 
     case MAKE_CHR: {
         char c = 0;
         fread(&c, sizeof(c), 1, fp);
-        return FKL_MAKE_VM_CHR(c);
+        return FKL_VM_MAKE_CHR(c);
     } break;
 
     case MAKE_F64: {
@@ -1219,7 +1219,7 @@ static inline LoadVMLibRes load_vm_lib(FILE *fp,
 
         Fixup *fixup = libs->fixup;
 
-        lib->proc = FKL_MAKE_VM_FIX(fixup->pendings.size);
+        lib->proc = FKL_VM_MAKE_FIX(fixup->pendings.size);
 
         FklPcDep dep = {
             .is_imported_by_macro = is_imported_by_macro,
@@ -1257,7 +1257,7 @@ static inline LoadVMLibRes load_vm_lib(FILE *fp,
 
             Fixup *fixup = libs->fixup;
 
-            lib->proc = FKL_MAKE_VM_FIX(fixup->pendings.size);
+            lib->proc = FKL_VM_MAKE_FIX(fixup->pendings.size);
 
             FklPcDep dep = {
                 .is_imported_by_macro = 0,
@@ -3161,7 +3161,7 @@ static int collect_re_export_chain_cmds_cb(FklVMvalue *v,
             return 0;
 
         id = fklLibTableAdd(libs, l);
-        FklVMvalue *arg0 = FKL_MAKE_VM_FIX(id);
+        FklVMvalue *arg0 = FKL_VM_MAKE_FIX(id);
 
         FklReExportCmd cmd = {
             .op = FKL_RE_EXPORT_OP_PUSH_LIB,
@@ -3178,7 +3178,7 @@ static int collect_re_export_chain_cmds_cb(FklVMvalue *v,
             return 0;
 
         FklValueId id = fklLibTableGet(libs, l);
-        FklVMvalue *arg0 = id == 0 ? FKL_VM_VAL(cg_lib) : FKL_MAKE_VM_FIX(id);
+        FklVMvalue *arg0 = id == 0 ? FKL_VM_VAL(cg_lib) : FKL_VM_MAKE_FIX(id);
 
         FklReExportCmd cmd = {
             .op = FKL_RE_EXPORT_OP_IMPORT,
@@ -3756,7 +3756,7 @@ static inline FklCgLib *create_new_cg_lib1(FklVM *vm,
     fklValueVectorResize2(cg_lib_vec, target, NULL);
     FklVMvalue **pv = &cg_lib_vec->base[target - 1];
 
-    FklCgLib *l = fklVmMakeCgLib(vm, FKL_MAKE_VM_FIX(idx));
+    FklCgLib *l = fklVmMakeCgLib(vm, FKL_VM_MAKE_FIX(idx));
     *pv = FKL_VM_VAL(l);
     fklCgExportSidIdxHashMapInit(&l->exports);
     l->macros = fklVmMakeCgMacroHashMap(vm);
@@ -3766,7 +3766,7 @@ static inline FklCgLib *create_new_cg_lib1(FklVM *vm,
 }
 
 static inline FklCgLib *create_new_cg_lib(FklVM *vm) {
-    FklCgLib *l = fklVmMakeCgLib(vm, FKL_MAKE_VM_FIX(0));
+    FklCgLib *l = fklVmMakeCgLib(vm, FKL_VM_MAKE_FIX(0));
     fklCgExportSidIdxHashMapInit(&l->exports);
     l->macros = fklVmMakeCgMacroHashMap(vm);
     l->replacements = fklVmMakeCgRplHashMap(vm);
@@ -3939,7 +3939,7 @@ static int execute_re_export_cmds(ReExportCmds *cmds,
         if (new_exports.count != 0) {
             FklVMvalue *v = fklVmMakeVec(vm, 1 + new_exports.count * 2);
             FklVMvalueVec *vv = FKL_VM_VEC(v);
-            vv->base[0] = FKL_MAKE_VM_FIX(lib->exports.count);
+            vv->base[0] = FKL_VM_MAKE_FIX(lib->exports.count);
 
             size_t i = 1;
             FklCgExportSidIdxHashMapNode *cur = new_exports.first;
@@ -3948,7 +3948,7 @@ static int execute_re_export_cmds(ReExportCmds *cmds,
                 FKL_ASSERT(cur->v.from_lib != NULL);      // let it crash
 
                 vv->base[i] = FKL_VM_VAL(cur->v.from_lib);
-                vv->base[i + 1] = FKL_MAKE_VM_FIX(cur->v.from_idx);
+                vv->base[i + 1] = FKL_VM_MAKE_FIX(cur->v.from_idx);
                 cur = cur->next;
                 i += 2;
             }

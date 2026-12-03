@@ -264,7 +264,7 @@ FklVMvalue *bdbListThreads(DebugCtx *ctx, FklVM *host_vm) {
         FklVM *cur = base[i];
         int is_cur = i + 1 == ctx->curthread_idx;
 
-        FklVMvalue *no = FKL_MAKE_VM_FIX(i + 1);
+        FklVMvalue *no = FKL_VM_MAKE_FIX(i + 1);
 
         FklVMvalue *backtrace_list = cur->top_frame == NULL
                                            ? FKL_VM_NIL

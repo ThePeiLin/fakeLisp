@@ -289,7 +289,7 @@ int main(int argc, char **argv) {
 
             if (cg_lib == NULL) {
                 if (args.error_fmt) {
-                    FklVMvalue *error = FKL_MAKE_VM_ERR(FKL_ERR_IMPORTFAILED,
+                    FklVMvalue *error = FKL_VM_MAKE_ERR(FKL_ERR_IMPORTFAILED,
                             &gc->gcvm,
                             args.error_fmt,
                             args.error_obj);

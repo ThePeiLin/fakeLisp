@@ -493,7 +493,7 @@ FklVMvalue *fklAppendVMvalue1(FklVM *vm,
     return NULL;
 }
 
-FklVMvalue *fklCreateTrueValue() { return FKL_MAKE_VM_FIX(1); }
+FklVMvalue *fklCreateTrueValue() { return FKL_VM_MAKE_FIX(1); }
 
 FklVMvalue *fklCreateNilValue() { return FKL_VM_NIL; }
 

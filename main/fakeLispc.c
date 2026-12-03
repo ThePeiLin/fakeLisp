@@ -207,7 +207,8 @@ struct arg_file *file;
 struct arg_end *end;
 
 int main(int argc, char **argv) {
-    argv = uv_setup_args(argc, argv);
+    fklSetArgs(argc, argv);
+
     const char *progname = argv[0];
 
     void *argtable[] = {

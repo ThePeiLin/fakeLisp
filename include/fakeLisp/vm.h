@@ -10,8 +10,6 @@
 #include "vm_dll.h"
 #include "vm_fwd.h"
 
-#include <uv.h>
-
 #include <math.h>
 #include <setjmp.h>
 #include <stdalign.h>
@@ -1798,6 +1796,14 @@ FklDllUninitFunc fklVMdllGetUninitCb(FklVMvalueDll *dll);
     static_assert(                                                             \
             _Generic(&_fklDllStateDescGet, FklDllStateDescGet: 1, default: 0), \
             "invalid dll desc get func")
+
+#define FKL_CHECK_DLL_INIT_FUNC()                                              \
+    static_assert(_Generic(&_fklInit, FklDllInitFunc: 1, default: 0),          \
+            "invalid dll init func")
+
+#define FKL_CHECK_DLL_UNINIT_FUNC()                                            \
+    static_assert(_Generic(&_fklUninit, FklDllUninitFunc: 1, default: 0),      \
+            "invalid dll uninit func")
 
 FKL_API uint64_t fklVMchanlRecvqLen(FklVMvalueChanl *ch);
 FKL_API uint64_t fklVMchanlSendqLen(FklVMvalueChanl *ch);

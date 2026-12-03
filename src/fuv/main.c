@@ -1,4 +1,5 @@
 #include <fakeLisp/common.h>
+#include <fakeLisp/utils.h>
 #include <fakeLisp/vm.h>
 
 #include <uv.h>
@@ -7253,6 +7254,21 @@ struct SymFunc {
 static const size_t EXPORT_NUM =
         sizeof(exports_and_func) / sizeof(struct SymFunc);
 
+static void uv_setup_args_cb(void) {
+    int argc = 0;
+    char **argv = fklGetArgs(&argc);
+    uv_setup_args(argc, argv);
+}
+
+static void init_args(void) {
+    static uv_once_t init_args_flag = UV_ONCE_INIT;
+    uv_once(&init_args_flag, uv_setup_args_cb);
+}
+
+int isFuvDll(const FklVMvalue *v) {
+    return fklIsVMvalueDll(v) && FKL_VM_DLL(v)->desc == &state_desc;
+}
+
 FKL_DLL_EXPORT FklVMvalue **_fklExportSymbolInit(FklVM *vm, uint32_t *num) {
     *num = (uint32_t)EXPORT_NUM;
     FklVMvalue **symbols =
@@ -7277,13 +7293,26 @@ FKL_DLL_EXPORT int _fklImportInit(FKL_IMPORT_DLL_INIT_FUNC_ARGS) {
     return 0;
 }
 
-int isFuvDll(const FklVMvalue *v) {
-    return fklIsVMvalueDll(v) && FKL_VM_DLL(v)->desc == &state_desc;
-}
-
 FKL_DLL_EXPORT const FklDllStateDesc *_fklDllStateDescGet(void) {
     return &state_desc;
 }
+
+static atomic_int g_used_count = 0;
+
+FKL_DLL_EXPORT void _fklInit(FklVMvalueDll *dll, FklVM *exe) {
+    atomic_fetch_add(&g_used_count, 1);
+    init_args();
+}
+
+FKL_DLL_EXPORT void _fklUninit(void) {
+    atomic_fetch_sub(&g_used_count, 1);
+    if (atomic_load(&g_used_count) == 0) {
+        uv_library_shutdown();
+    }
+}
+
+FKL_CHECK_DLL_INIT_FUNC();
+FKL_CHECK_DLL_UNINIT_FUNC();
 
 FKL_CHECK_EXPORT_DLL_INIT_FUNC();
 FKL_CHECK_IMPORT_DLL_INIT_FUNC();

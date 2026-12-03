@@ -103,6 +103,10 @@ FKL_API const char *fklSysGetEnv(const char *name);
 FKL_API int fklSysSetEnv(const char *name, const char *value, int overwrite);
 FKL_API int fklSysUnsetEnv(const char *name);
 
+// won't store argv
+FKL_API void fklSetArgs(int argc, char *argv[]);
+FKL_API char **fklGetArgs(int *argc);
+
 static FKL_ALWAYS_INLINE int fklComputeDigitsCount(uint64_t len) {
     if (len == 0)
         return 1;

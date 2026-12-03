@@ -162,6 +162,8 @@ static inline void print_lib_table(FklVM *vm,
 }
 
 int main(int argc, char **argv) {
+    fklSetArgs(argc, argv);
+
     int exitState = 0;
     const char *progname = argv[0];
     void *argtable[] = {

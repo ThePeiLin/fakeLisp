@@ -1272,3 +1272,16 @@ char *fklAbspath(const char *path) {
     fklZfree(joined);
     return r;
 }
+
+static int g_argc;
+static char **g_argv;
+
+void fklSetArgs(int argc, char *argv[]) {
+    g_argc = argc;
+    g_argv = argv;
+}
+
+char **fklGetArgs(int *argc) {
+    *argc = g_argc;
+    return g_argv;
+}

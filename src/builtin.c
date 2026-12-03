@@ -782,7 +782,7 @@ obj_to_string(FklVM *exe, FklCprocFrameContext *ctx, FklVMvalue *obj) {
                         FKL_BIGINT_FMT_FLAG_NONE);
             else
                 retval = i64_to_string(exe,
-                        FKL_GET_FIX(obj),
+                        FKL_VM_FIX(obj),
                         10,
                         FKL_BIGINT_FMT_FLAG_NONE);
         } else {
@@ -945,7 +945,7 @@ static int builtin_number_to_string(FKL_CPROC_ARGL) {
                             | FKL_BIGINT_FMT_FLAG_CAPITALS);
         } else {
             retval = i64_to_string(exe,
-                    FKL_GET_FIX(obj),
+                    FKL_VM_FIX(obj),
                     base,
                     FKL_BIGINT_FMT_FLAG_ALTERNATE
                             | FKL_BIGINT_FMT_FLAG_CAPITALS);
@@ -993,7 +993,7 @@ static int builtin_integer_to_string(FKL_CPROC_ARGL) {
                 FKL_BIGINT_FMT_FLAG_CAPITALS | FKL_BIGINT_FMT_FLAG_ALTERNATE);
     } else {
         retval = i64_to_string(exe,
-                FKL_GET_FIX(obj),
+                FKL_VM_FIX(obj),
                 base,
                 FKL_BIGINT_FMT_FLAG_CAPITALS | FKL_BIGINT_FMT_FLAG_ALTERNATE);
     }
@@ -4054,7 +4054,7 @@ static int builtin_box_cas(FKL_CPROC_ARGL) {
 
 static inline uint8_t fix_or_chr_to_byte(FklVM *exe, FklVMvalue *v) {
     if (FKL_IS_FIX(v)) {
-        int64_t i = FKL_GET_FIX(v);
+        int64_t i = FKL_VM_FIX(v);
         if (i > UINT8_MAX || i < INT8_MIN) {
             FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INVALID_VALUE, exe);
         }
@@ -4071,7 +4071,7 @@ obj_to_bytes(FklVM *exe, FklCprocFrameContext *ctx, FklVMvalue *obj) {
     FklVMvalue *retval = FKL_VM_NIL;
     size_t len = 0;
     if (FKL_IS_FIX(obj)) {
-        int64_t i = FKL_GET_FIX(obj);
+        int64_t i = FKL_VM_FIX(obj);
         if (i > UINT8_MAX || i < INT8_MIN) {
             FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INVALID_VALUE, exe);
         }
@@ -4129,7 +4129,7 @@ static int builtin_bytes(FKL_CPROC_ARGL) {
     for (uint32_t i = 0; i < argc; ++i) {
         FklVMvalue *cur = FKL_CPROC_GET_ARG(exe, ctx, i);
         if (FKL_IS_FIX(cur)) {
-            int64_t i = FKL_GET_FIX(cur);
+            int64_t i = FKL_VM_FIX(cur);
             if (i > UINT8_MAX || i < INT8_MIN) {
                 FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INVALID_VALUE, exe);
             }
@@ -4492,7 +4492,7 @@ static int builtin_exit(FKL_CPROC_ARGL) {
         if (exit_val != NULL) {
             int exit_code = 255;
             if (FKL_IS_FIX(exit_val)) {
-                exit_code = (int)FKL_GET_FIX(exit_val);
+                exit_code = (int)FKL_VM_FIX(exit_val);
             } else if (exit_val == FKL_VM_NIL) {
                 exit_code = 0;
             }

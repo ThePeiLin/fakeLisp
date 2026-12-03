@@ -704,14 +704,14 @@ int fklVMvalueCmp(FklVMvalue *a, FklVMvalue *b, int *err) {
         double bf = fklVMgetDouble(b);
         r = isgreater(af, bf) ? 1 : (isless(af, bf) ? -1 : 0);
     } else if (FKL_IS_FIX(a) && FKL_IS_FIX(b)) {
-        int64_t rr = FKL_GET_FIX(a) - FKL_GET_FIX(b);
+        int64_t rr = FKL_VM_FIX(a) - FKL_VM_FIX(b);
         r = rr > 0 ? 1 : rr < 0 ? -1 : 0;
     } else if (FKL_IS_BIGINT(a) && FKL_IS_BIGINT(b))
         r = fklVMbigIntCmp(FKL_VM_BI(a), FKL_VM_BI(b));
     else if (FKL_IS_BIGINT(a) && FKL_IS_FIX(b))
-        r = fklVMbigIntCmpI(FKL_VM_BI(a), FKL_GET_FIX(b));
+        r = fklVMbigIntCmpI(FKL_VM_BI(a), FKL_VM_FIX(b));
     else if (FKL_IS_FIX(a) && FKL_IS_BIGINT(b))
-        r = -1 * (fklVMbigIntCmpI(FKL_VM_BI(b), FKL_GET_FIX(a)));
+        r = -1 * (fklVMbigIntCmpI(FKL_VM_BI(b), FKL_VM_FIX(a)));
     else if (FKL_IS_STR(a) && FKL_IS_STR(b))
         r = fklStringCmp(FKL_VM_STR(a), FKL_VM_STR(b));
     else if (FKL_IS_BYTES(a) && FKL_IS_BYTES(b))
@@ -1065,7 +1065,7 @@ uintptr_t fklVMvalueEqualHashv(const FklVMvalue *v) {
         break;
 
     case FKL_TAG_FIX:
-        return FKL_GET_FIX(v);
+        return FKL_VM_FIX(v);
         break;
 
     case FKL_TAG_CHR:

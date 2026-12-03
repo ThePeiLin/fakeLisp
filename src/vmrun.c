@@ -160,7 +160,7 @@ static inline void init_builtin_symbol_ref(FklVM *exe, FklVMvalue *proc_obj) {
     FklVarRefDef *const refs = fklVMvalueProtoVarRefs(pt);
 
     for (uint32_t i = 0; i < proc->ref_count; ++i) {
-        int64_t v = FKL_GET_FIX(refs[i].cidx);
+        int64_t v = FKL_VM_FIX(refs[i].cidx);
         FKL_ASSERT(v >= 0 && v <= UINT32_MAX);
         uint32_t cidx = (uint32_t)v;
         closure[i] = fetch_main_env_ref(exe, i, cidx, refs);
@@ -547,7 +547,7 @@ static inline void set_recover(FklVMrecoverArgs *re,
 FklVMcallResult fklVMcall0(FklRunVMcb cb, FklVM *exe, FklVMrecoverArgs *re) {
     FklVMvalue *callee = FKL_VM_GET_ARG(exe, exe, -1);
     FKL_ASSERT(fklIsCallable(callee));
-    int64_t v = FKL_GET_FIX(FKL_VM_GET_ARG(exe, exe, FKL_VM_BP_IDX));
+    int64_t v = FKL_VM_FIX(FKL_VM_GET_ARG(exe, exe, FKL_VM_BP_IDX));
     FKL_ASSERT(v >= 0 && v <= UINT32_MAX);
     set_recover(re, (uint32_t)v, re->bp - 1, exe->top_frame);
 
@@ -831,7 +831,7 @@ static inline void
 do_export_more(FklVM *vm, FklVMvalueVec *export_more_vec, FklVMvalueLib *plib) {
     if (export_more_vec->size <= 1)
         return;
-    int64_t export_idx = FKL_GET_FIX(export_more_vec->base[0]);
+    int64_t export_idx = FKL_VM_FIX(export_more_vec->base[0]);
     size_t vec_size = export_more_vec->size;
     FKL_ASSERT(export_idx < plib->count);
 
@@ -842,7 +842,7 @@ do_export_more(FklVM *vm, FklVMvalueVec *export_more_vec, FklVMvalueLib *plib) {
             from = fklVMvalueLib(v);
         } else if (FKL_IS_FIX(v)) {
             FKL_ASSERT(from != NULL);
-            int64_t v_idx = FKL_GET_FIX(v);
+            int64_t v_idx = FKL_VM_FIX(v);
             FKL_ASSERT(v_idx < from->count);
             FKL_ASSERT(export_idx < plib->count);
 
@@ -1408,7 +1408,7 @@ static inline FklVMvalue *get_compound_frame_code_obj(FklVMframe *frame) {
 
 static inline FklVMvalue *
 fetch_var_ref(FklVM *exe, const FklVarRefDef *c, FklVMframe *f) {
-    int64_t v = FKL_GET_FIX(c->cidx);
+    int64_t v = FKL_VM_FIX(c->cidx);
     FKL_ASSERT(v >= 0 && v <= UINT32_MAX);
     uint32_t cidx = (uint32_t)v;
     FklVMvalue **ref = f->ref;

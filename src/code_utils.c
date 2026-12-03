@@ -1723,7 +1723,7 @@ FklVMvalueCustomActCtx *fklCreateCgRmacroCustomAction(FklCgCtx *cg_ctx,
 }
 
 static int simple_action_nth_check(FklVMvalue *rest[], size_t rest_len) {
-    if (rest_len != 1 || !FKL_IS_FIX(rest[0]) || FKL_GET_FIX(rest[0]) < 0) {
+    if (rest_len != 1 || !FKL_IS_FIX(rest[0]) || FKL_VM_FIX(rest[0]) < 0) {
         return 1;
     }
 
@@ -1733,7 +1733,7 @@ static int simple_action_nth_check(FklVMvalue *rest[], size_t rest_len) {
 static inline uint64_t get_nth(FklVMvalue *vec) {
     FKL_ASSERT(FKL_IS_VEC(vec) && FKL_VM_VEC(vec)->size == 2);
     FKL_ASSERT(FKL_IS_FIX(FKL_VM_VEC(vec)->base[1]));
-    return FKL_GET_FIX(FKL_VM_VEC(vec)->base[1]);
+    return FKL_VM_FIX(FKL_VM_VEC(vec)->base[1]);
 }
 
 static void *simple_action_nth(FklProdActionArgs *action_ctx,
@@ -1750,9 +1750,9 @@ static void *simple_action_nth(FklProdActionArgs *action_ctx,
 static int simple_action_cons_check(FklVMvalue *rest[], size_t rest_len) {
     if (rest_len != 2                   //
             || !FKL_IS_FIX(rest[0])     //
-            || FKL_GET_FIX(rest[0]) < 0 //
+            || FKL_VM_FIX(rest[0]) < 0 //
             || !FKL_IS_FIX(rest[1])     //
-            || FKL_GET_FIX(rest[1]) < 0) {
+            || FKL_VM_FIX(rest[1]) < 0) {
         return 1;
     }
     return 0;
@@ -1762,8 +1762,8 @@ static inline void get_car_cdr(FklVMvalue *vec, uint64_t *car, uint64_t *cdr) {
     FKL_ASSERT(FKL_IS_VEC(vec) && FKL_VM_VEC(vec)->size == 3);
     FKL_ASSERT(FKL_IS_FIX(FKL_VM_VEC(vec)->base[1]));
     FKL_ASSERT(FKL_IS_FIX(FKL_VM_VEC(vec)->base[2]));
-    *car = FKL_GET_FIX(FKL_VM_VEC(vec)->base[1]);
-    *cdr = FKL_GET_FIX(FKL_VM_VEC(vec)->base[2]);
+    *car = FKL_VM_FIX(FKL_VM_VEC(vec)->base[1]);
+    *cdr = FKL_VM_FIX(FKL_VM_VEC(vec)->base[2]);
 }
 
 static void *simple_action_cons(FklProdActionArgs *c,
@@ -1793,8 +1793,8 @@ static void *simple_action_head(FklProdActionArgs *c,
 
     for (size_t i = 2; i < FKL_VM_VEC(vec)->size; i++) {
         FklVMvalue *c = FKL_VM_VEC(vec)->base[i];
-        FKL_ASSERT(FKL_IS_FIX(c) && FKL_GET_FIX(c) >= 0);
-        uint64_t idx = FKL_GET_FIX(c);
+        FKL_ASSERT(FKL_IS_FIX(c) && FKL_VM_FIX(c) >= 0);
+        uint64_t idx = FKL_VM_FIX(c);
         if (idx >= num)
             return NULL;
     }
@@ -1804,7 +1804,7 @@ static void *simple_action_head(FklProdActionArgs *c,
     FklVMvalue **pr = &r;
     for (size_t i = 2; i < FKL_VM_VEC(vec)->size; ++i) {
         FklVMvalue *c = FKL_VM_VEC(vec)->base[i];
-        uint64_t idx = FKL_GET_FIX(c);
+        uint64_t idx = FKL_VM_FIX(c);
 
         const FklAnalysisSymbol *s = &nodes[idx];
         *pr = fklVmMakePair1(ct->exe, s->ast);
@@ -1823,7 +1823,7 @@ static int simple_action_head_check(FklVMvalue *rest[], size_t rest_len) {
     }
 
     for (size_t i = 1; i < rest_len; i++)
-        if (!FKL_IS_FIX(rest[i]) || FKL_GET_FIX(rest[i]) < 0)
+        if (!FKL_IS_FIX(rest[i]) || FKL_VM_FIX(rest[i]) < 0)
             return 1;
 
     return 0;
@@ -1839,8 +1839,8 @@ static void *simple_action_list(FklProdActionArgs *c,
 
     for (size_t i = 1; i < FKL_VM_VEC(vec)->size; i++) {
         FklVMvalue *c = FKL_VM_VEC(vec)->base[i];
-        FKL_ASSERT(FKL_IS_FIX(c) && FKL_GET_FIX(c) >= 0);
-        uint64_t idx = FKL_GET_FIX(c);
+        FKL_ASSERT(FKL_IS_FIX(c) && FKL_VM_FIX(c) >= 0);
+        uint64_t idx = FKL_VM_FIX(c);
         if (idx >= num)
             return NULL;
     }
@@ -1849,7 +1849,7 @@ static void *simple_action_list(FklProdActionArgs *c,
     FklVMvalue **pr = &r;
     for (size_t i = 1; i < FKL_VM_VEC(vec)->size; ++i) {
         FklVMvalue *c = FKL_VM_VEC(vec)->base[i];
-        uint64_t idx = FKL_GET_FIX(c);
+        uint64_t idx = FKL_VM_FIX(c);
 
         const FklAnalysisSymbol *s = &nodes[idx];
         *pr = fklVmMakePair1(ct->exe, s->ast);
@@ -1867,7 +1867,7 @@ static int simple_action_list_check(FklVMvalue *rest[], size_t rest_len) {
     }
 
     for (size_t i = 0; i < rest_len; i++)
-        if (!FKL_IS_FIX(rest[i]) || FKL_GET_FIX(rest[i]) < 0)
+        if (!FKL_IS_FIX(rest[i]) || FKL_VM_FIX(rest[i]) < 0)
             return 1;
 
     return 0;
@@ -1966,8 +1966,8 @@ static inline void get_nth_start_end(FklVMvalue *v,
     FklVMvalue **rest = &FKL_VM_VEC(v)->base[1];
     size_t rest_len = FKL_VM_VEC(v)->size - 1;
 
-    FKL_ASSERT(FKL_IS_FIX(rest[0]) && FKL_GET_FIX(rest[0]) >= 0);
-    *nth = FKL_GET_FIX(rest[0]);
+    FKL_ASSERT(FKL_IS_FIX(rest[0]) && FKL_VM_FIX(rest[0]) >= 0);
+    *nth = FKL_VM_FIX(rest[0]);
 
     if (rest_len == 3) {
         FKL_ASSERT(FKL_IS_STR(rest[1])              //
@@ -2031,7 +2031,7 @@ static int simple_action_symbol_check(FklVMvalue *rest[], size_t rest_len) {
         return 1;
 
     if (!FKL_IS_FIX(rest[0]) //
-            || FKL_GET_FIX(rest[0]) < 0) {
+            || FKL_VM_FIX(rest[0]) < 0) {
         return 1;
     }
 
@@ -3399,7 +3399,7 @@ static inline int rmacro_prod_sym_to_gra_sym(const FklCgCtx *ctx,
 
     case FKL_TERM_COMP:
         out->type = FKL_TERM_COMP;
-        int64_t v = FKL_GET_FIX(in->v);
+        int64_t v = FKL_VM_FIX(in->v);
         FKL_ASSERT(v >= 0 && v <= UINT32_MAX);
         out->comp.len = (uint32_t)v;
         out->comp.parts = &out[1];

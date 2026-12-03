@@ -34,7 +34,7 @@ static void check_fix_value(int64_t i) {
     CHECK(((uintptr_t)v >> FKL_LT_HI16_SHIFT) == 0,
             "fix %" PRId64 " leaves the NaN-boxing high bits clear",
             i);
-    CHECK(FKL_GET_FIX(v) == i, "FKL_GET_FIX(%" PRId64 ")", i);
+    CHECK(FKL_VM_FIX(v) == i, "FKL_VM_FIX(%" PRId64 ")", i);
     CHECK(fklIsVMint(v), "fklIsVMint(%" PRId64 ")", i);
     CHECK(fklIsVMnumber(v), "fklIsVMnumber(%" PRId64 ")", i);
 }
@@ -105,7 +105,7 @@ int main(void) {
 
     CHECK(!FKL_IS_FIX(FKL_VM_NIL), "nil is not a fix-int");
     CHECK(!FKL_IS_FIX(FKL_MAKE_VM_CHR('A')), "char is not a fix-int");
-    CHECK(!FKL_IS_FIX(FKL_VM_TRUE) || FKL_GET_FIX(FKL_VM_TRUE) == 1,
+    CHECK(!FKL_IS_FIX(FKL_VM_TRUE) || FKL_VM_FIX(FKL_VM_TRUE) == 1,
             "the true value keeps its fix-int representation");
 
     /* --- f64 must never look like a fix-int ---------------------------- */

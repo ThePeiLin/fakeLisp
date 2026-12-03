@@ -73,7 +73,7 @@ void fklVMexecuteInstruction(FklVM *exe,
         }
         *pcur = last;
         exe->tp = bp - 1;
-        int64_t v = FKL_GET_FIX(exe->base[exe->tp]);
+        int64_t v = FKL_VM_FIX(exe->base[exe->tp]);
         FKL_ASSERT(v >= 0 && v <= UINT32_MAX);
         exe->bp = (uint32_t)v;
         FKL_VM_PUSH_VALUE(exe, pair);
@@ -84,7 +84,7 @@ void fklVMexecuteInstruction(FklVM *exe,
         FklVMvalueVec *vv = FKL_VM_VEC(vec);
         memcpy(vv->base, &exe->base[exe->bp], size * sizeof(FklVMvalue *));
         exe->tp = exe->bp - 1;
-        int64_t v = FKL_GET_FIX(exe->base[exe->tp]);
+        int64_t v = FKL_VM_FIX(exe->base[exe->tp]);
         FKL_ASSERT(v >= 0 && v <= UINT32_MAX);
         exe->bp = (uint32_t)v;
         FKL_VM_PUSH_VALUE(exe, vec);
@@ -110,7 +110,7 @@ void fklVMexecuteInstruction(FklVM *exe,
             fklVMhashTableSet(ht, key, value);
         }
         exe->tp = bp - 1;
-        int64_t v = FKL_GET_FIX(exe->base[exe->tp]);
+        int64_t v = FKL_VM_FIX(exe->base[exe->tp]);
         FKL_ASSERT(v >= 0 && v <= UINT32_MAX);
         exe->bp = (uint32_t)v;
         FKL_VM_PUSH_VALUE(exe, hash);

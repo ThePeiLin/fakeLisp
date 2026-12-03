@@ -396,7 +396,7 @@ static int fuv_loop_configure(FKL_CPROC_ARGL) {
         for (FklVMvalue **parg = arg_base + 2; parg < end; ++parg) {
             FklVMvalue *cur = *parg;
             if (FKL_IS_FIX(cur)) {
-                int64_t i = FKL_GET_FIX(cur);
+                int64_t i = FKL_VM_FIX(cur);
                 int r = uv_loop_configure(loop, UV_LOOP_BLOCK_SIGNAL, i);
                 CHECK_UV_RESULT(r, exe, ctx->dll);
             } else if (FKL_IS_SYM(cur)) {
@@ -1021,7 +1021,7 @@ static int fuv_signal_start(FKL_CPROC_ARGL) {
     FKL_CHECK_TYPE(signal_cb, fklIsCallable, exe);
     int signum = 0;
     if (FKL_IS_FIX(signum_obj)) {
-        signum = (int)FKL_GET_FIX(signum_obj);
+        signum = (int)FKL_VM_FIX(signum_obj);
     } else if (FKL_IS_SYM(signum_obj)) {
         signum = symbolToSignum(FKL_GET_SYM(signum_obj), FUV_DLL(ctx->dll));
     } else {
@@ -1050,7 +1050,7 @@ static int fuv_signal_start_oneshot(FKL_CPROC_ARGL) {
     FKL_CHECK_TYPE(signal_cb, fklIsCallable, exe);
     int signum = 0;
     if (FKL_IS_FIX(signum_obj)) {
-        signum = (int)FKL_GET_FIX(signum_obj);
+        signum = (int)FKL_VM_FIX(signum_obj);
     } else if (FKL_IS_SYM(signum_obj)) {
         signum = symbolToSignum(FKL_GET_SYM(signum_obj), FUV_DLL(ctx->dll));
     } else {
@@ -1133,7 +1133,7 @@ static int fuv_make_poll(FKL_CPROC_ARGL) {
     FKL_CHECK_TYPE(loop_obj, isFuvLoop, exe);
     int fd = 0;
     if (FKL_IS_FIX(fd_obj)) {
-        fd = (int)FKL_GET_FIX(fd_obj);
+        fd = (int)FKL_VM_FIX(fd_obj);
     } else if (fklIsVMvalueFp(fd_obj)) {
         fp_obj = fd_obj;
         fd = fklVMfpFileno(FKL_VM_FP(fp_obj));
@@ -1159,7 +1159,7 @@ static int fuv_make_socket_poll(FKL_CPROC_ARGL) {
     FklVMvalue *dll = ctx->dll;
     uv_poll_t *poll = createFuvPoll(exe, &retval, dll, loop_obj, NULL);
     FuvValueLoop *l = FUV_LOOP(loop_obj);
-    int r = uv_poll_init_socket(&l->loop, poll, FKL_GET_FIX(sock_obj));
+    int r = uv_poll_init_socket(&l->loop, poll, FKL_VM_FIX(sock_obj));
     CHECK_UV_RESULT_AND_CLEANUP_HANDLE(r, retval, loop_obj, exe, ctx->dll);
     FKL_CPROC_RETURN(exe, ctx, retval);
     return 0;
@@ -1710,7 +1710,7 @@ static inline FklBuiltinErrorType get_sockaddr_flags(FklVMvalue **parg,
                     return FKL_ERR_TOOFEWARG;
                 if (!FKL_IS_FIX(cur))
                     return FKL_ERR_INCORRECT_TYPE_VALUE;
-                port = (int)FKL_GET_FIX(cur);
+                port = (int)FKL_VM_FIX(cur);
                 *pport_obj = cur;
                 continue;
             }
@@ -1955,7 +1955,7 @@ static inline FklBuiltinErrorType get_process_options(
                     if (stream == FKL_VM_NIL)
                         containers[i].flags = UV_IGNORE;
                     else if (FKL_IS_FIX(stream)) {
-                        int fd = (int)FKL_GET_FIX(stream);
+                        int fd = (int)FKL_VM_FIX(stream);
                         containers[i].data.fd = fd;
                         containers[i].flags = UV_INHERIT_FD;
                     } else if (fklIsVMvalueFp(stream)) {
@@ -1995,7 +1995,7 @@ static inline FklBuiltinErrorType get_process_options(
                 if (!FKL_IS_FIX(cur))
                     return FKL_ERR_INCORRECT_TYPE_VALUE;
                 options->flags |= UV_PROCESS_SETUID;
-                options->uid = (uv_uid_t)FKL_GET_FIX(cur);
+                options->uid = (uv_uid_t)FKL_VM_FIX(cur);
                 continue;
             }
             if (cur == fpd->f_gid_sid) {
@@ -2005,7 +2005,7 @@ static inline FklBuiltinErrorType get_process_options(
                 if (!FKL_IS_FIX(cur))
                     return FKL_ERR_INCORRECT_TYPE_VALUE;
                 options->flags |= UV_PROCESS_SETUID;
-                options->gid = (uv_gid_t)FKL_GET_FIX(cur);
+                options->gid = (uv_gid_t)FKL_VM_FIX(cur);
                 continue;
             }
 
@@ -2132,7 +2132,7 @@ static int fuv_kill(FKL_CPROC_ARGL) {
     FKL_CHECK_TYPE(pid_obj, FKL_IS_FIX, exe);
     int signum = 0;
     if (FKL_IS_FIX(signum_obj)) {
-        signum = (int)FKL_GET_FIX(signum_obj);
+        signum = (int)FKL_VM_FIX(signum_obj);
     } else if (FKL_IS_SYM(signum_obj)) {
 
         signum = symbolToSignum(FKL_GET_SYM(signum_obj), FUV_DLL(ctx->dll));
@@ -2141,7 +2141,7 @@ static int fuv_kill(FKL_CPROC_ARGL) {
     }
     if (signum <= 0)
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INVALID_VALUE, exe);
-    int pid = (int)FKL_GET_FIX(pid_obj);
+    int pid = (int)FKL_VM_FIX(pid_obj);
     int r = uv_kill(pid, signum);
     CHECK_UV_RESULT(r, exe, ctx->dll);
     FKL_CPROC_RETURN(exe, ctx, FKL_VM_NIL);
@@ -2155,7 +2155,7 @@ static int fuv_process_kill(FKL_CPROC_ARGL) {
     FKL_CHECK_TYPE(process_obj, isFuvProcess, exe);
     int signum = 0;
     if (FKL_IS_FIX(signum_obj)) {
-        signum = (int)FKL_GET_FIX(signum_obj);
+        signum = (int)FKL_VM_FIX(signum_obj);
     } else if (FKL_IS_SYM(signum_obj)) {
         signum = symbolToSignum(FKL_GET_SYM(signum_obj), FUV_DLL(ctx->dll));
     } else {
@@ -2545,7 +2545,7 @@ static int fuv_stream_listen(FKL_CPROC_ARGL) {
     uv_stream_t *server = (uv_stream_t *)GET_HANDLE(handle);
 
     handle->data.callbacks[0] = cb_obj;
-    int backlog = (int)FKL_GET_FIX(backlog_obj);
+    int backlog = (int)FKL_VM_FIX(backlog_obj);
     int ret = uv_listen(server, backlog, fuv_connection_cb);
     CHECK_UV_RESULT(ret, exe, ctx->dll);
     FKL_CPROC_RETURN(exe, ctx, server_obj);
@@ -2641,7 +2641,7 @@ static int fuv_pipe_open(FKL_CPROC_ARGL) {
         handle->fp = fd_obj;
         ret = uv_pipe_open(pipe, fklVMfpFileno(FKL_VM_FP(fd_obj)));
     } else if (FKL_IS_FIX(fd_obj)) {
-        uv_file fd = (uv_file)FKL_GET_FIX(fd_obj);
+        uv_file fd = (uv_file)FKL_VM_FIX(fd_obj);
         ret = uv_pipe_open(pipe, fd);
     } else {
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INCORRECT_TYPE_VALUE, exe);
@@ -2800,7 +2800,7 @@ static int fuv_pipe_pending_instances(FKL_CPROC_ARGL) {
     FKL_CHECK_TYPE(count_obj, FKL_IS_FIX, exe);
     DECL_FUV_HANDLE_UD_AND_CHECK_CLOSED(handle, pipe_obj, exe, ctx->dll);
     uv_pipe_t *pipe = (uv_pipe_t *)GET_HANDLE(handle);
-    int count = (int)FKL_GET_FIX(count_obj);
+    int count = (int)FKL_VM_FIX(count_obj);
     uv_pipe_pending_instances(pipe, count);
     FKL_CPROC_RETURN(exe, ctx, pipe_obj);
     return 0;
@@ -2888,7 +2888,7 @@ static int fuv_tcp_keepalive(FKL_CPROC_ARGL) {
             FKL_RAISE_BUILTIN_ERROR(FKL_ERR_TOOFEWARG, exe);
         if (!FKL_IS_FIX(delay_obj))
             FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INCORRECT_TYPE_VALUE, exe);
-        delay = FKL_GET_FIX(delay_obj);
+        delay = FKL_VM_FIX(delay_obj);
     } else if (delay_obj) {
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_TOOMANYARG, exe);
     }
@@ -2989,7 +2989,7 @@ static int fuv_tcp_bind(FKL_CPROC_ARGL) {
     FKL_CHECK_TYPE(host_obj, FKL_IS_STR, exe);
     FKL_CHECK_TYPE(port_obj, FKL_IS_FIX, exe);
     DECL_FUV_HANDLE_UD_AND_CHECK_CLOSED(handle_ud, tcp_obj, exe, ctx->dll);
-    int port = (int)FKL_GET_FIX(port_obj);
+    int port = (int)FKL_VM_FIX(port_obj);
     const char *host = FKL_VM_STR(host_obj)->str;
     struct sockaddr_storage addr;
     if (uv_ip4_addr(host, port, (struct sockaddr_in *)&addr)
@@ -3016,7 +3016,7 @@ static int fuv_tcp_connect(FKL_CPROC_ARGL) {
     FKL_CHECK_TYPE(port_obj, FKL_IS_FIX, exe);
     if (cb_obj)
         FKL_CHECK_TYPE(cb_obj, fklIsCallable, exe);
-    int port = (int)FKL_GET_FIX(port_obj);
+    int port = (int)FKL_VM_FIX(port_obj);
     const char *host = FKL_VM_STR(host_obj)->str;
     struct sockaddr_storage addr;
     if (uv_ip4_addr(host, port, (struct sockaddr_in *)&addr)
@@ -3113,7 +3113,7 @@ static int fuv_make_tty(FKL_CPROC_ARGL) {
         fp_obj = fd_obj;
         fd = fklVMfpFileno(FKL_VM_FP(fd_obj));
     } else if (FKL_IS_FIX(fd_obj)) {
-        fd = (int)FKL_GET_FIX(fd_obj);
+        fd = (int)FKL_VM_FIX(fd_obj);
     } else {
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INCORRECT_TYPE_VALUE, exe);
     }
@@ -3242,7 +3242,7 @@ static int fuv_make_udp(FKL_CPROC_ARGL) {
                     if (!FKL_IS_FIX(cur))
                         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INCORRECT_TYPE_VALUE,
                                 exe);
-                    mmsg_num_msgs = FKL_GET_FIX(cur);
+                    mmsg_num_msgs = FKL_VM_FIX(cur);
                     if (mmsg_num_msgs < 0)
                         FKL_RAISE_BUILTIN_ERROR(
                                 FKL_ERR_NUMBER_SHOULD_NOT_BE_LT_0,
@@ -3314,7 +3314,7 @@ static int fuv_udp_multicast_ttl_set1(FKL_CPROC_ARGL) {
     FKL_CHECK_TYPE(ttl_obj, FKL_IS_FIX, exe);
     DECL_FUV_HANDLE_UD_AND_CHECK_CLOSED(udp_ud, udp_obj, exe, ctx->dll);
     uv_udp_t *udp = (uv_udp_t *)GET_HANDLE(udp_ud);
-    int ttl = (int)FKL_GET_FIX(ttl_obj);
+    int ttl = (int)FKL_VM_FIX(ttl_obj);
     int r = uv_udp_set_multicast_ttl(udp, ttl);
     CHECK_UV_RESULT(r, exe, ctx->dll);
     FKL_CPROC_RETURN(exe, ctx, udp_obj);
@@ -3364,7 +3364,7 @@ static int fuv_udp_ttl_set1(FKL_CPROC_ARGL) {
     FKL_CHECK_TYPE(ttl_obj, FKL_IS_FIX, exe);
     DECL_FUV_HANDLE_UD_AND_CHECK_CLOSED(udp_ud, udp_obj, exe, ctx->dll);
     uv_udp_t *udp = (uv_udp_t *)GET_HANDLE(udp_ud);
-    int ttl = (int)FKL_GET_FIX(ttl_obj);
+    int ttl = (int)FKL_VM_FIX(ttl_obj);
     int r = uv_udp_set_ttl(udp, ttl);
     CHECK_UV_RESULT(r, exe, ctx->dll);
     FKL_CPROC_RETURN(exe, ctx, udp_obj);
@@ -3389,7 +3389,7 @@ static inline struct sockaddr *setup_udp_addr(FklVM *exe,
         return NULL;
     }
     host = FKL_VM_STR(host_obj)->str;
-    port = (int)FKL_GET_FIX(port_obj);
+    port = (int)FKL_VM_FIX(port_obj);
     if (uv_ip4_addr(host, port, (struct sockaddr_in *)addr)
             && uv_ip6_addr(host, port, (struct sockaddr_in6 *)addr)) {
         *err_type = FKL_ERR_INVALID_VALUE;
@@ -3455,7 +3455,7 @@ static int fuv_udp_bind(FKL_CPROC_ARGL) {
     DECL_FUV_HANDLE_UD_AND_CHECK_CLOSED(udp_ud, udp_obj, exe, ctx->dll);
     struct sockaddr_storage addr;
     const char *host = FKL_VM_STR(host_obj)->str;
-    int port = (int)FKL_GET_FIX(port_obj);
+    int port = (int)FKL_VM_FIX(port_obj);
     if (uv_ip4_addr(host, port, (struct sockaddr_in *)&addr)
             && uv_ip6_addr(host, port, (struct sockaddr_in6 *)&addr))
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INVALID_VALUE, exe);
@@ -4179,7 +4179,7 @@ static int fuv_fs_poll_start(FKL_CPROC_ARGL) {
     FKL_CHECK_TYPE(path_obj, FKL_IS_STR, exe);
     FKL_CHECK_TYPE(interval_obj, FKL_IS_FIX, exe);
     FKL_CHECK_TYPE(cb_obj, fklIsCallable, exe);
-    int64_t interval = FKL_GET_FIX(interval_obj);
+    int64_t interval = FKL_VM_FIX(interval_obj);
     if (interval < 0)
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_NUMBER_SHOULD_NOT_BE_LT_0, exe);
 
@@ -4737,7 +4737,7 @@ static int fuv_fs_close(FKL_CPROC_ARGL) {
     FuvValueFsReq *req =
             createFuvFsReq(exe, &req_obj, ctx->dll, loop_obj, cb_obj, NULL);
 
-    uv_file fd = (uv_file)FKL_GET_FIX(fd_obj);
+    uv_file fd = (uv_file)FKL_VM_FIX(fd_obj);
     FS_CALL(exe, FUV_DLL(ctx->dll), uv_fs_close, l, req, req_obj, cb_obj, fd);
     return 0;
 }
@@ -4827,7 +4827,7 @@ static int fuv_fs_open(FKL_CPROC_ARGL) {
 
     int mode = 0;
     if (FKL_IS_FIX(mode_obj)) {
-        mode = (int)FKL_GET_FIX(mode_obj);
+        mode = (int)FKL_VM_FIX(mode_obj);
     } else if (mode_obj == FKL_VM_NIL) {
         mode = 0644;
     } else {
@@ -4904,7 +4904,7 @@ static int fuv_fs_read(FKL_CPROC_ARGL) {
             cb_obj,
             &(const FuvFsReqArgs){ .len = len });
 
-    uv_file fd = (uv_file)FKL_GET_FIX(fd_obj);
+    uv_file fd = (uv_file)FKL_VM_FIX(fd_obj);
     FuvValueDll *dll = FUV_DLL(ctx->dll);
     FS_CALL(exe,
             dll,
@@ -4993,7 +4993,7 @@ static int fuv_fs_write(FKL_CPROC_ARGL) {
             &(const FuvFsReqArgs){ .len = buf.index, .str = buf.buf });
     fklUninitStrBuf(&buf);
 
-    uv_file fd = (uv_file)FKL_GET_FIX(fd_obj);
+    uv_file fd = (uv_file)FKL_VM_FIX(fd_obj);
     FS_CALL(exe,
             FUV_DLL(ctx->dll),
             uv_fs_write,
@@ -5022,7 +5022,7 @@ static int fuv_fs_mkdir(FKL_CPROC_ARGL) {
 
     int mode = 0;
     if (FKL_IS_FIX(mode_obj)) {
-        mode = (int)FKL_GET_FIX(mode_obj);
+        mode = (int)FKL_VM_FIX(mode_obj);
     } else if (mode_obj == FKL_VM_NIL) {
         mode = 0755;
     } else {
@@ -5377,7 +5377,7 @@ static int fuv_fs_fstat(FKL_CPROC_ARGL) {
     FuvValueFsReq *req =
             createFuvFsReq(exe, &req_obj, ctx->dll, loop_obj, cb_obj, NULL);
 
-    uv_file fd = (uv_file)FKL_GET_FIX(fd_obj);
+    uv_file fd = (uv_file)FKL_VM_FIX(fd_obj);
     FS_CALL(exe, FUV_DLL(ctx->dll), uv_fs_fstat, l, req, req_obj, cb_obj, fd);
     return 0;
 }
@@ -5485,7 +5485,7 @@ static int fuv_fs_fsync(FKL_CPROC_ARGL) {
     FuvValueFsReq *req =
             createFuvFsReq(exe, &req_obj, ctx->dll, loop_obj, cb_obj, NULL);
 
-    uv_file fd = (uv_file)FKL_GET_FIX(fd_obj);
+    uv_file fd = (uv_file)FKL_VM_FIX(fd_obj);
     FS_CALL(exe, FUV_DLL(ctx->dll), uv_fs_fsync, l, req, req_obj, cb_obj, fd);
     return 0;
 }
@@ -5505,7 +5505,7 @@ static int fuv_fs_fdatasync(FKL_CPROC_ARGL) {
     FuvValueFsReq *req =
             createFuvFsReq(exe, &req_obj, ctx->dll, loop_obj, cb_obj, NULL);
 
-    uv_file fd = (uv_file)FKL_GET_FIX(fd_obj);
+    uv_file fd = (uv_file)FKL_VM_FIX(fd_obj);
     const FuvValueDll *d = FUV_DLL(ctx->dll);
     FS_CALL(exe, d, uv_fs_fdatasync, l, req, req_obj, cb_obj, fd);
     return 0;
@@ -5528,7 +5528,7 @@ static int fuv_fs_ftruncate(FKL_CPROC_ARGL) {
     FuvValueFsReq *req =
             createFuvFsReq(exe, &req_obj, ctx->dll, loop_obj, cb_obj, NULL);
 
-    uv_file fd = (uv_file)FKL_GET_FIX(fd_obj);
+    uv_file fd = (uv_file)FKL_VM_FIX(fd_obj);
     int64_t offset = fklVMgetInt(offset_obj);
     const FuvValueDll *d = FUV_DLL(ctx->dll);
     FS_CALL(exe, d, uv_fs_ftruncate, l, req, req_obj, cb_obj, fd, offset);
@@ -5629,8 +5629,8 @@ static int fuv_fs_sendfile(FKL_CPROC_ARGL) {
     FuvValueFsReq *req =
             createFuvFsReq(exe, &req_obj, ctx->dll, loop_obj, cb_obj, NULL);
 
-    uv_file out_fd = (uv_file)FKL_GET_FIX(out_fd_obj);
-    uv_file in_fd = (uv_file)FKL_GET_FIX(in_fd_obj);
+    uv_file out_fd = (uv_file)FKL_VM_FIX(out_fd_obj);
+    uv_file in_fd = (uv_file)FKL_VM_FIX(in_fd_obj);
     FS_CALL(exe,
             FUV_DLL(ctx->dll),
             uv_fs_sendfile,
@@ -5682,7 +5682,7 @@ static int fuv_fs_access(FKL_CPROC_ARGL) {
 
     int amode = 0;
     if (FKL_IS_FIX(mode_obj)) {
-        amode = (int)FKL_GET_FIX(mode_obj);
+        amode = (int)FKL_VM_FIX(mode_obj);
     } else if (FKL_IS_STR(mode_obj)) {
         amode = str_to_amode(FKL_VM_STR(mode_obj));
         if (amode < 0)
@@ -5729,7 +5729,7 @@ static int fuv_fs_chmod(FKL_CPROC_ARGL) {
 
     const char *path = FKL_VM_STR(path_obj)->str;
     const FuvValueDll *d = FUV_DLL(ctx->dll);
-    int mode = (int)FKL_GET_FIX(mode_obj);
+    int mode = (int)FKL_VM_FIX(mode_obj);
     FS_CALL(exe, d, uv_fs_chmod, l, req, req_obj, cb_obj, path, mode);
     return 0;
 }
@@ -5751,8 +5751,8 @@ static int fuv_fs_fchmod(FKL_CPROC_ARGL) {
     FuvValueFsReq *req =
             createFuvFsReq(exe, &req_obj, ctx->dll, loop_obj, cb_obj, NULL);
 
-    uv_file file = (uv_file)FKL_GET_FIX(fd_obj);
-    int mode = (int)FKL_GET_FIX(mode_obj);
+    uv_file file = (uv_file)FKL_VM_FIX(fd_obj);
+    int mode = (int)FKL_VM_FIX(mode_obj);
     const FuvValueDll *d = FUV_DLL(ctx->dll);
     FS_CALL(exe, d, uv_fs_fchmod, l, req, req_obj, cb_obj, file, mode);
     return 0;
@@ -5813,7 +5813,7 @@ static int fuv_fs_futime(FKL_CPROC_ARGL) {
     FuvValueFsReq *req =
             createFuvFsReq(exe, &req_obj, ctx->dll, loop_obj, cb_obj, NULL);
 
-    uv_file fd = (uv_file)FKL_GET_FIX(fd_obj);
+    uv_file fd = (uv_file)FKL_VM_FIX(fd_obj);
     FS_CALL(exe,
             FUV_DLL(ctx->dll),
             uv_fs_futime,
@@ -6038,8 +6038,8 @@ static int fuv_fs_chown(FKL_CPROC_ARGL) {
     FuvValueFsReq *req =
             createFuvFsReq(exe, &req_obj, ctx->dll, loop_obj, cb_obj, NULL);
 
-    uv_uid_t uid = (uv_uid_t)FKL_GET_FIX(uid_obj);
-    uv_gid_t gid = (uv_gid_t)FKL_GET_FIX(gid_obj);
+    uv_uid_t uid = (uv_uid_t)FKL_VM_FIX(uid_obj);
+    uv_gid_t gid = (uv_gid_t)FKL_VM_FIX(gid_obj);
     const char *path = FKL_VM_STR(path_obj)->str;
     const FuvValueDll *d = FUV_DLL(ctx->dll);
     FS_CALL(exe, d, uv_fs_chown, l, req, req_obj, cb_obj, path, uid, gid);
@@ -6067,9 +6067,9 @@ static int fuv_fs_fchown(FKL_CPROC_ARGL) {
     FuvValueFsReq *req =
             createFuvFsReq(exe, &req_obj, ctx->dll, loop_obj, cb_obj, NULL);
 
-    uv_uid_t uid = (uv_uid_t)FKL_GET_FIX(uid_obj);
-    uv_gid_t gid = (uv_gid_t)FKL_GET_FIX(gid_obj);
-    uv_file fd = (uv_file)FKL_GET_FIX(fd_obj);
+    uv_uid_t uid = (uv_uid_t)FKL_VM_FIX(uid_obj);
+    uv_gid_t gid = (uv_gid_t)FKL_VM_FIX(gid_obj);
+    uv_file fd = (uv_file)FKL_VM_FIX(fd_obj);
     const FuvValueDll *d = FUV_DLL(ctx->dll);
     FS_CALL(exe, d, uv_fs_fchown, l, req, req_obj, cb_obj, fd, uid, gid);
     return 0;
@@ -6096,8 +6096,8 @@ static int fuv_fs_lchown(FKL_CPROC_ARGL) {
     FuvValueFsReq *req =
             createFuvFsReq(exe, &req_obj, ctx->dll, loop_obj, cb_obj, NULL);
 
-    uv_uid_t uid = (uv_uid_t)FKL_GET_FIX(uid_obj);
-    uv_gid_t gid = (uv_gid_t)FKL_GET_FIX(gid_obj);
+    uv_uid_t uid = (uv_uid_t)FKL_VM_FIX(uid_obj);
+    uv_gid_t gid = (uv_gid_t)FKL_VM_FIX(gid_obj);
 
     const char *path = FKL_VM_STR(path_obj)->str;
     const FuvValueDll *d = FUV_DLL(ctx->dll);
@@ -6109,7 +6109,7 @@ static int fuv_guess_handle(FKL_CPROC_ARGL) {
     FKL_CPROC_CHECK_ARG_NUM(exe, argc, 1);
     FklVMvalue *fd_obj = FKL_CPROC_GET_ARG(exe, ctx, 0);
     FKL_CHECK_TYPE(fd_obj, FKL_IS_FIX, exe);
-    uv_file fd = (uv_file)FKL_GET_FIX(fd_obj);
+    uv_file fd = (uv_file)FKL_VM_FIX(fd_obj);
     uv_handle_type type_id = uv_guess_handle(fd);
     const char *name = uv_handle_type_name(type_id);
     FklVMvalue *r = FKL_VM_NIL;
@@ -6446,7 +6446,7 @@ static int fuv_if_indextoname(FKL_CPROC_ARGL) {
     FKL_CPROC_CHECK_ARG_NUM(exe, argc, 1);
     FklVMvalue *idx_obj = FKL_CPROC_GET_ARG(exe, ctx, 0);
     FKL_CHECK_TYPE(idx_obj, FKL_IS_FIX, exe);
-    int64_t idx = FKL_GET_FIX(idx_obj);
+    int64_t idx = FKL_VM_FIX(idx_obj);
     if (idx < 0)
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_NUMBER_SHOULD_NOT_BE_LT_0, exe);
     char buf[UV_IF_NAMESIZE];
@@ -6462,7 +6462,7 @@ static int fuv_if_indextoiid(FKL_CPROC_ARGL) {
     FKL_CPROC_CHECK_ARG_NUM(exe, argc, 1);
     FklVMvalue *idx_obj = FKL_CPROC_GET_ARG(exe, ctx, 0);
     FKL_CHECK_TYPE(idx_obj, FKL_IS_FIX, exe);
-    int64_t idx = FKL_GET_FIX(idx_obj);
+    int64_t idx = FKL_VM_FIX(idx_obj);
     if (idx < 0)
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_NUMBER_SHOULD_NOT_BE_LT_0, exe);
     char buf[UV_IF_NAMESIZE];
@@ -6750,7 +6750,7 @@ static int fuv_os_getpriority(FKL_CPROC_ARGL) {
     FKL_CPROC_CHECK_ARG_NUM(exe, argc, 1);
     FklVMvalue *pid_obj = FKL_CPROC_GET_ARG(exe, ctx, 0);
     FKL_CHECK_TYPE(pid_obj, FKL_IS_FIX, exe);
-    uv_pid_t pid = (uv_pid_t)FKL_GET_FIX(pid_obj);
+    uv_pid_t pid = (uv_pid_t)FKL_VM_FIX(pid_obj);
     int priority = 0;
     int r = uv_os_getpriority(pid, &priority);
     CHECK_UV_RESULT(r, exe, ctx->dll);
@@ -6775,10 +6775,10 @@ static int fuv_os_setpriority(FKL_CPROC_ARGL) {
     FklVMvalue *pid_obj = FKL_CPROC_GET_ARG(exe, ctx, 0);
     FklVMvalue *id = FKL_CPROC_GET_ARG(exe, ctx, 1);
     FKL_CHECK_TYPE(pid_obj, FKL_IS_FIX, exe);
-    uv_pid_t pid = (uv_pid_t)FKL_GET_FIX(pid_obj);
+    uv_pid_t pid = (uv_pid_t)FKL_VM_FIX(pid_obj);
     int priority = 0;
     if (FKL_IS_FIX(id)) {
-        priority = (int)FKL_GET_FIX(id);
+        priority = (int)FKL_VM_FIX(id);
     } else if (FKL_IS_SYM(id)) {
         if (sid_to_priority(id, FUV_DLL(ctx->dll), &priority)) {
             FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INVALID_VALUE, exe);
@@ -6923,7 +6923,7 @@ static int fuv_sleep(FKL_CPROC_ARGL) {
     FKL_CPROC_CHECK_ARG_NUM(exe, argc, 1);
     FklVMvalue *msec_obj = FKL_CPROC_GET_ARG(exe, ctx, 0);
     FKL_CHECK_TYPE(msec_obj, FKL_IS_FIX, exe);
-    int64_t msec = FKL_GET_FIX(msec_obj);
+    int64_t msec = FKL_VM_FIX(msec_obj);
     if (msec < 0)
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_NUMBER_SHOULD_NOT_BE_LT_0, exe);
     FKL_VM_UNLOCK_BLOCK(exe, flag) { uv_sleep((unsigned int)msec); }

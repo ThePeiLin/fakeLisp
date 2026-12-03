@@ -445,7 +445,7 @@ static void print_prod_sym(FklVM *vm,
         break;
 
     case FKL_TERM_COMP: {
-        size_t len = (size_t)FKL_GET_FIX(sym->v);
+        size_t len = (size_t)FKL_VM_FIX(sym->v);
         for (size_t i = 0; i < len; i++) {
             if (i)
                 SB_FMT("..");
@@ -466,7 +466,7 @@ static void print_reader_macro_prod_syms(FklVM *vm,
         print_prod_sym(vm, &prod->syms[i], &prod->syms[len], build);
 
         if (prod->syms[i].type == FKL_TERM_COMP) {
-            i += 1 + FKL_GET_FIX(prod->syms[i].v);
+            i += 1 + FKL_VM_FIX(prod->syms[i].v);
             if (i < len && prod->syms[i].type == FKL_TERM_IGNORE)
                 i++;
             else if (i < len)

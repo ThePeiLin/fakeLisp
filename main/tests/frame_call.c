@@ -308,11 +308,11 @@ int main(void) {
 
         CHECK(f == FKL_SLOT_TO_FRAME(&vm->base[at + 1]),
                 "setBpAt embeds the frame at at+1");
-        CHECK(FKL_GET_FIX(vm->base[at]) == (int64_t)prev_bp,
+        CHECK(FKL_VM_FIX(vm->base[at]) == (int64_t)prev_bp,
                 "setBpAt stores the explicit prev_bp (not exe->bp)");
         CHECK(vm->bp == at + 1, "setBpAt sets exe->bp to at+1");
         f->bp = at + 1;
-        CHECK(FKL_GET_FIX(FKL_VM_GET_ARG(vm, f, FKL_VM_BP_IDX))
+        CHECK(FKL_VM_FIX(FKL_VM_GET_ARG(vm, f, FKL_VM_BP_IDX))
                         == (int64_t)prev_bp,
                 "the stored prev_bp is reachable via FKL_VM_BP_IDX");
         CHECK(vm->base[at + 1 + FKL_VM_FRAME_SIZE] == arg0,
@@ -329,7 +329,7 @@ int main(void) {
 
         fklSetBpAt(vm, at, prev_bp);
 
-        CHECK(FKL_GET_FIX(vm->base[at]) == (int64_t)prev_bp,
+        CHECK(FKL_VM_FIX(vm->base[at]) == (int64_t)prev_bp,
                 "setBpAt without prep stores the explicit prev_bp");
         CHECK(vm->bp == at + 1, "setBpAt without prep sets bp to at+1");
         reset_vm(vm);

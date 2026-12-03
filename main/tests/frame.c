@@ -45,7 +45,7 @@ typedef struct {
 static int collect_fix_cb(FklVMforeachCtx *ctx_, FklVMvalue *v) {
     TraverseCtx *ctx = (TraverseCtx *)ctx_;
     if (ctx->len < 16)
-        ctx->items[ctx->len] = FKL_GET_FIX(v);
+        ctx->items[ctx->len] = FKL_VM_FIX(v);
     ++ctx->len;
     if (ctx->stop_after != 0 && ctx->len >= ctx->stop_after)
         return 1;
@@ -136,7 +136,7 @@ int main(void) {
         FklVMframe *f = fklPrepCall(vm, at, 0, NULL);
         f->bp = at;
         vm->base[at - 1] = FKL_MAKE_VM_FIX(42);
-        CHECK(FKL_GET_FIX(FKL_VM_GET_ARG(vm, f, FKL_VM_BP_IDX)) == 42,
+        CHECK(FKL_VM_FIX(FKL_VM_GET_ARG(vm, f, FKL_VM_BP_IDX)) == 42,
                 "BP_IDX reads the slot just below bp");
         clear_vm_stack(vm);
     }
@@ -150,7 +150,7 @@ int main(void) {
         fklSetBp(vm);
         CHECK(vm->tp == saved_tp + 1, "setBp pushes exactly one marker");
         CHECK(vm->bp == saved_tp + 1, "setBp moves bp past the marker");
-        CHECK(FKL_GET_FIX(vm->base[saved_tp]) == (int64_t)saved_bp,
+        CHECK(FKL_VM_FIX(vm->base[saved_tp]) == (int64_t)saved_bp,
                 "setBp stores the old bp");
         vm->bp = 0;
         clear_vm_stack(vm);
@@ -189,7 +189,7 @@ int main(void) {
         CHECK(f == FKL_SLOT_TO_FRAME(&vm->base[at + 1]),
                 "setBpAt embeds the frame at at+1");
         CHECK(vm->bp == at + 1, "setBpAt sets bp to the frame slot");
-        CHECK(FKL_GET_FIX(vm->base[at]) == (int64_t)old_bp,
+        CHECK(FKL_VM_FIX(vm->base[at]) == (int64_t)old_bp,
                 "setBpAt stores the old bp at slot at");
         CHECK(FKL_GET_TAG(vm->base[at + 1]) == FKL_TAG_SKIP,
                 "setBpAt writes the skip pointer into the frame");

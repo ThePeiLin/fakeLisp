@@ -1224,7 +1224,7 @@ FklVMvalue *fklProcessVMnumIdivResult(FklVM *exe,
 
 #define FKL_CPROC_RETURN(EXE, CTX, V)                                          \
     do {                                                                       \
-        (EXE)->bp = (uint32_t)FKL_GET_FIX(                                     \
+        (EXE)->bp = (uint32_t)FKL_VM_FIX(                                     \
                 FKL_CPROC_GET_ARG((EXE), (CTX), FKL_VM_BP_IDX));               \
         (EXE)->tp = FKL_VM_FRAME_OF(CTX)->bp;                                  \
         FKL_VM_GET_TOP_VALUE((EXE)) = (V);                                     \
@@ -2007,7 +2007,7 @@ HASH_P(EQUAL);
 
 #if FKL_IS_ARITHMETIC_RIGHT_SHIFT
 
-#define FKL_GET_FIX(P)                                                         \
+#define FKL_VM_FIX(P)                                                         \
     (((int64_t)(((uint64_t)(P)) << FKL_FIX_LSHIFT)) >> FKL_FIX_RSHIFT)
 
 #define FKL_MAKE_VM_FIX(I)                                                     \
@@ -2016,7 +2016,7 @@ HASH_P(EQUAL);
 
 #else
 
-#define FKL_GET_FIX(P)                                                         \
+#define FKL_VM_FIX(P)                                                         \
     (((int64_t)((uintptr_t)(P) >> FKL_UNUSED_BITS)) - FKL_FIX_INT_OFFSET)
 
 #define FKL_MAKE_VM_FIX(I)                                                     \
@@ -2153,11 +2153,11 @@ FKL_VM_CALL_WITH_1_VB_1BI(fklMulVMbigInt, fklMulBigInt);
 #undef FKL_VM_CALL_WITH_1_VB_1BI
 
 static FKL_ALWAYS_INLINE int64_t fklVMgetInt(const FklVMvalue *p) {
-    return FKL_IS_FIX(p) ? FKL_GET_FIX(p) : fklVMbigIntToI(FKL_VM_BI(p));
+    return FKL_IS_FIX(p) ? FKL_VM_FIX(p) : fklVMbigIntToI(FKL_VM_BI(p));
 }
 
 static FKL_ALWAYS_INLINE uint64_t fklVMgetUint(const FklVMvalue *p) {
-    return FKL_IS_FIX(p) ? (uint64_t)FKL_GET_FIX(p)
+    return FKL_IS_FIX(p) ? (uint64_t)FKL_VM_FIX(p)
                          : fklVMbigIntToU(FKL_VM_BI(p));
 }
 
@@ -2165,7 +2165,7 @@ static FKL_ALWAYS_INLINE int fklVMintegerCmpI(FklVMvalue *p, int64_t i) {
     if (FKL_IS_BIGINT(p)) {
         return fklVMbigIntCmpI(FKL_VM_BI(p), i);
     } else if (FKL_IS_FIX(p)) {
-        int64_t v = FKL_GET_FIX(p);
+        int64_t v = FKL_VM_FIX(p);
         if (v > i) {
             return 1;
         } else if (v < i) {
@@ -2183,7 +2183,7 @@ static FKL_ALWAYS_INLINE int fklVMintegerCmpU(FklVMvalue *p, uint64_t u) {
     if (FKL_IS_BIGINT(p)) {
         return fklVMbigIntCmpU(FKL_VM_BI(p), u);
     } else if (FKL_IS_FIX(p)) {
-        int64_t vv = FKL_GET_FIX(p);
+        int64_t vv = FKL_VM_FIX(p);
         if (vv < 0)
             return -1;
         uint64_t v = (uint64_t)vv;
@@ -2308,7 +2308,7 @@ static FKL_ALWAYS_INLINE int fklIsVMnumber(const FklVMvalue *p) {
 
 static FKL_ALWAYS_INLINE uintptr_t fklVMintegerHashv(const FklVMvalue *v) {
     if (FKL_IS_FIX(v))
-        return FKL_GET_FIX(v);
+        return FKL_VM_FIX(v);
     else
         return fklVMbigIntHash(FKL_VM_BI(v));
 }

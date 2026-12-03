@@ -137,7 +137,7 @@ static int math_abs(FKL_CPROC_ARGL) {
     if (FKL_IS_F64(obj)) {
         FKL_CPROC_RETURN(exe, ctx, fklVmMakeF64(exe, fabs(FKL_VM_F64(obj))));
     } else if (FKL_IS_FIX(obj)) {
-        int64_t i = fklAbs(FKL_GET_FIX(obj));
+        int64_t i = fklAbs(FKL_VM_FIX(obj));
         FKL_CPROC_RETURN(exe,
                 ctx,
                 i > FKL_FIX_INT_MAX ? fklVmMakeBigIntWithI64(exe, i)
@@ -156,7 +156,7 @@ static int math_odd_p(FKL_CPROC_ARGL) {
     FKL_CHECK_TYPE(val, fklIsVMint, exe);
     int r;
     if (FKL_IS_FIX(val))
-        r = FKL_GET_FIX(val) % 2;
+        r = FKL_VM_FIX(val) % 2;
     else
         r = fklIsVMbigIntOdd(FKL_VM_BI(val));
     FKL_CPROC_RETURN(exe, ctx, r ? FKL_VM_TRUE : FKL_VM_NIL);
@@ -169,7 +169,7 @@ static int math_even_p(FKL_CPROC_ARGL) {
     FKL_CHECK_TYPE(val, fklIsVMint, exe);
     int r;
     if (FKL_IS_FIX(val))
-        r = FKL_GET_FIX(val) % 2 == 0;
+        r = FKL_VM_FIX(val) % 2 == 0;
     else
         r = fklIsVMbigIntEven(FKL_VM_BI(val));
     FKL_CPROC_RETURN(exe, ctx, r ? FKL_VM_TRUE : FKL_VM_NIL);

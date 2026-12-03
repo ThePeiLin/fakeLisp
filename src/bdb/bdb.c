@@ -274,7 +274,7 @@ static inline void clear_var_ref(const DebugCtx *dctx, BdbWrapper const v) {
         FklSidScope key = { .sid = refs[i].sid, .scope = 1 };
         const FklSymDef *ref = fklSymDefHashMapGet(&glob_env->refs, &key);
 
-        uint64_t cidx = FKL_GET_FIX(refs[i].cidx);
+        uint64_t cidx = FKL_VM_FIX(refs[i].cidx);
 
         // 当前的引用是对内建变量的引用
         if (ref != NULL && cidx == FKL_VAR_REF_INVALID_CIDX)

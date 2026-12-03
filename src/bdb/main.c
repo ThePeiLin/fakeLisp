@@ -621,7 +621,7 @@ static int bdb_debug_ctx_set_list_src(FKL_CPROC_ARGL) {
     FKL_ASSERT(dctx != NULL);
 
     FKL_CHECK_TYPE(line_num_obj, FKL_IS_FIX, exe);
-    uint64_t line_num = FKL_GET_FIX(line_num_obj);
+    uint64_t line_num = FKL_VM_FIX(line_num_obj);
     if (line_num > 0 && line_num < dctx->curfile_lines->v.size)
         dctx->curlist_line = line_num;
     FKL_CPROC_RETURN(exe, ctx, dctx_obj);
@@ -639,7 +639,7 @@ static int bdb_debug_ctx_list_src(FKL_CPROC_ARGL) {
 
     if (line_num_obj) {
         FKL_CHECK_TYPE(line_num_obj, FKL_IS_FIX, exe);
-        uint64_t line_num = FKL_GET_FIX(line_num_obj);
+        uint64_t line_num = FKL_VM_FIX(line_num_obj);
         if (line_num <= 0 || line_num >= dctx->curfile_lines->v.size)
             FKL_CPROC_RETURN(exe, ctx, FKL_VM_NIL);
         else {
@@ -696,7 +696,7 @@ static int bdb_debug_ctx_list_file_src(FKL_CPROC_ARGL) {
 
     const FklString *filename = FKL_VM_STR(filename_obj);
     const FklStringVector *item = bdbGetSource(dctx, filename);
-    int64_t line_num = FKL_GET_FIX(line_num_obj);
+    int64_t line_num = FKL_VM_FIX(line_num_obj);
     if (line_num <= 0) {
         FKL_RAISE_BUILTIN_ERROR_FMT(FKL_ERR_NUMBER_SHOULD_NOT_BE_LT_0,
                 exe,
@@ -809,7 +809,7 @@ static int bdb_debug_ctx_set_until(FKL_CPROC_ARGL) {
                 BDB_STEP_TYPE_LINE);
     else {
         FKL_CHECK_TYPE(lineno_obj, FKL_IS_FIX, exe);
-        int64_t line = FKL_GET_FIX(lineno_obj);
+        int64_t line = FKL_VM_FIX(lineno_obj);
         if (line < ((int64_t)dctx->curline))
             FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INVALID_VALUE, exe);
         bdbSetStepUntil(dctx, line);
@@ -1107,9 +1107,9 @@ static int bdb_debug_ctx_switch_thread(FKL_CPROC_ARGL) {
     DebugCtx *dctx = as_dbg_ctx(obj)->v;
     FKL_ASSERT(dctx != NULL);
 
-    int64_t id = FKL_GET_FIX(id_obj);
+    int64_t id = FKL_VM_FIX(id_obj);
     if (id > 0 && id <= (int64_t)dctx->threads.size) {
-        bdbSwitchCurThread(dctx, (uint32_t)FKL_GET_FIX(id_obj));
+        bdbSwitchCurThread(dctx, (uint32_t)FKL_VM_FIX(id_obj));
         FKL_CPROC_RETURN(exe, ctx, FKL_VM_TRUE);
     } else {
         FKL_CPROC_RETURN(exe, ctx, FKL_VM_NIL);

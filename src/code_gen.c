@@ -7887,7 +7887,7 @@ static FklVMvalue *gen_push_literal_code(FklVM *exe,
         goto add_consts;
         break;
     case FKL_TAG_FIX: {
-        int64_t i = FKL_GET_FIX(node);
+        int64_t i = FKL_VM_FIX(node);
         if (i >= FKL_I24_MIN && i <= FKL_I24_MAX) {
             append_push_i24_ins(exe,
                     INS_APPEND_FRONT,

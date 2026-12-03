@@ -338,7 +338,7 @@ static inline void write_value_create_instructions(const FklVMvalue *v,
         write_value_create_op(MAKE_NIL, fp);
     } else if (FKL_IS_FIX(v)) {
         write_value_create_op(MAKE_FIX, fp);
-        int64_t i = FKL_GET_FIX(v);
+        int64_t i = FKL_VM_FIX(v);
         fwrite(&i, sizeof(i), 1, fp);
     } else if (FKL_IS_CHR(v)) {
         write_value_create_op(MAKE_CHR, fp);
@@ -3694,7 +3694,7 @@ static inline void fixup_proto_external_libs(FklVMvalueProto *p,
         if (!FKL_IS_FIX(idx_v))
             continue;
 
-        LibIdx idx = (LibIdx)FKL_GET_FIX(idx_v);
+        LibIdx idx = (LibIdx)FKL_VM_FIX(idx_v);
         FKL_ASSERT(idx < lib_vec->size);
         FklVMvalueCgLib *cg_lib = fklVMvalueCgLib(lib_vec->base[idx]);
         libs[j] = FKL_VM_VAL(cg_lib->lib);
@@ -3718,7 +3718,7 @@ static inline void fixup_re_export_cmds_external_libs(ReExportCmds *cmds,
         case FKL_RE_EXPORT_OP_IMPORT:
             if (!fklIsVMvalueLib(cmd->arg0))
                 break;
-            idx = (LibIdx)FKL_GET_FIX(fklVMvalueLib(cmd->arg0)->proc);
+            idx = (LibIdx)FKL_VM_FIX(fklVMvalueLib(cmd->arg0)->proc);
             FklVMvalueCgLib *cg_lib = fklVMvalueCgLib(lib_vec->base[idx]);
             cmd->arg0 = FKL_VM_VAL(cg_lib);
             break;
@@ -3740,7 +3740,7 @@ static inline void fixup_relocations_external_libs(const Fixup *fixup,
         FklVMvalue *idx_v = fklVMvalueLib(lib_v)->proc;
         FKL_ASSERT(FKL_IS_FIX(idx_v));
 
-        LibIdx idx = (LibIdx)FKL_GET_FIX(idx_v);
+        LibIdx idx = (LibIdx)FKL_VM_FIX(idx_v);
         FklVMvalueCgLib *cg_lib = fklVMvalueCgLib(lib_vec->base[idx]);
 
         reloc->lib = cg_lib;
@@ -3854,7 +3854,7 @@ static int execute_re_export_cmds(ReExportCmds *cmds,
 
         case FKL_RE_EXPORT_OP_PUSH_LIB: {
             FklVMvalue *idx_v = cmd->arg0;
-            int64_t idx = FKL_GET_FIX(idx_v);
+            int64_t idx = FKL_VM_FIX(idx_v);
             FKL_ASSERT(idx > 0);
             fklValueVectorPushBack2(&stack, FKL_VM_VAL(cur_lib));
             cur_lib = create_new_cg_lib1(vm, &cg_lib_vec, start_idx, idx);
@@ -3867,7 +3867,7 @@ static int execute_re_export_cmds(ReExportCmds *cmds,
 
             fklValueVectorInit(&missings, 0);
             if (FKL_IS_FIX(arg0)) {
-                int64_t idx = FKL_GET_FIX(cmd->arg0);
+                int64_t idx = FKL_VM_FIX(cmd->arg0);
                 FKL_ASSERT(idx > 0);
                 arg0 = get_cg_lib(&cg_lib_vec, start_idx, idx);
             }

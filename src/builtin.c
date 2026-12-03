@@ -867,7 +867,7 @@ static int builtin_make_symbol(FKL_CPROC_ARGL) {
     FKL_CPROC_CHECK_ARG_NUM(exe, argc, 1);
     FklVMvalue *name = FKL_CPROC_GET_ARG(exe, ctx, 0);
     FKL_CHECK_TYPE(name, FKL_IS_STR, exe);
-    FklVMvalue *r = fklCreateVMvalueSym(exe, FKL_VM_STR(name));
+    FklVMvalue *r = fklMakeVMsym(exe, FKL_VM_STR(name));
     FKL_CPROC_RETURN(exe, ctx, r);
     return 0;
 }

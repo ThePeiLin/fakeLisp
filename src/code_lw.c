@@ -494,7 +494,7 @@ static inline FklVMvalue *load_and_make_values(FILE *fp,
         if (interned) {
             r = fklVMaddSymbol(vm, s);
         } else {
-            r = fklCreateVMvalueSym(vm, s);
+            r = fklMakeVMsym(vm, s);
         }
         fklZfree(s);
 

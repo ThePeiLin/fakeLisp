@@ -1330,14 +1330,13 @@ static inline FklVMvalue *fklMakeVMstr1(FklVM *exe, const char *str) {
     return fklMakeVMstr2(exe, strlen(str), str);
 }
 
-FKL_API FklVMvalue *fklCreateVMvalueSym(FklVM *, const FklString *str);
+FKL_API FklVMvalue *fklMakeVMsym(FklVM *, const FklString *str);
 FKL_API
-FklVMvalue *fklCreateVMvalueSym2(FklVM *, size_t size, const char *str);
+FklVMvalue *fklMakeVMsym2(FklVM *, size_t size, const char *str);
 
 // TODO: rename it from FromCstr to Cstr
-static inline FklVMvalue *fklCreateVMvalueSymFromCstr(FklVM *exe,
-        const char *str) {
-    return fklCreateVMvalueSym2(exe, strlen(str), str);
+static inline FklVMvalue *fklMakeVMsym1(FklVM *exe, const char *str) {
+    return fklMakeVMsym2(exe, strlen(str), str);
 }
 
 FKL_API

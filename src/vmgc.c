@@ -582,7 +582,7 @@ typedef FklVMvalue *(*ValueCreator)(FklVM *vm, size_t len, const char *buf);
 
 static FklVMvalue *
 create_interned_symbol(FklVM *vm, size_t len, const char *buf) {
-    FklVMvalue *r = fklCreateVMvalueSym2(vm, len, buf);
+    FklVMvalue *r = fklMakeVMsym2(vm, len, buf);
     FKL_VM_SYM_INTERNED(r) = 1;
     return r;
 }

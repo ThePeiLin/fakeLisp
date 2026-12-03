@@ -1356,7 +1356,7 @@ FklVMvalue *fklMakeVMstr2(FklVM *exe, size_t size, const char *str) {
     return r;
 }
 
-FklVMvalue *fklCreateVMvalueSym(FklVM *exe, const FklString *s) {
+FklVMvalue *fklMakeVMsym(FklVM *exe, const FklString *s) {
     FklVMvalue *r = (FklVMvalue *)fklZcalloc(1,
             sizeof(FklVMvalueSym) + s->size * sizeof(s->str[0]));
     FKL_ASSERT(r);
@@ -1368,7 +1368,7 @@ FklVMvalue *fklCreateVMvalueSym(FklVM *exe, const FklString *s) {
     return r;
 }
 
-FklVMvalue *fklCreateVMvalueSym2(FklVM *exe, size_t size, const char *str) {
+FklVMvalue *fklMakeVMsym2(FklVM *exe, size_t size, const char *str) {
     FklVMvalue *r = (FklVMvalue *)fklZcalloc(1,
             sizeof(FklVMvalueSym) + size * sizeof(str[0]));
     FKL_ASSERT(r);

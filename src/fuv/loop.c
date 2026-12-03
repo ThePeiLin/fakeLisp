@@ -74,7 +74,7 @@ FklVMvalue *createFuvLoop(FklVM *vm, FklVMvalue *dll, int *err) {
     FklVMvalueType *tp = FUV_DLL(dll)->LoopType;
     FKL_ASSERT(tp->token == &FuvLoopMt);
 
-    FklVMvalue *v = fklCreateVMvalueUd(vm, tp);
+    FklVMvalue *v = fklVmMakeUd(vm, tp);
     FuvValueLoop *l = FUV_LOOP(v);
     l->data.mode = -1;
     l->data.is_closed = 0;
@@ -89,7 +89,7 @@ FklVMvalue *createFuvLoop(FklVM *vm, FklVMvalue *dll, int *err) {
 }
 
 FklVMvalueType *createFuvLoopType(FklVM *vm, FklVMvalue *dll) {
-    return fklCreateVMvalueType(vm, dll, &FuvLoopMt, &FuvLoopMt);
+    return fklVmMakeType(vm, dll, &FuvLoopMt, &FuvLoopMt);
 }
 
 void startErrorHandle(uv_loop_t *loop,

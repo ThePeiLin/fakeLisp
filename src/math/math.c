@@ -140,10 +140,10 @@ static int math_abs(FKL_CPROC_ARGL) {
         int64_t i = fklAbs(FKL_GET_FIX(obj));
         FKL_CPROC_RETURN(exe,
                 ctx,
-                i > FKL_FIX_INT_MAX ? fklCreateVMvalueBigIntWithI64(exe, i)
+                i > FKL_FIX_INT_MAX ? fklVmMakeBigIntWithI64(exe, i)
                                     : FKL_MAKE_VM_FIX(i));
     } else {
-        FklVMvalue *r = fklCreateVMvalueBigIntWithOther(exe, FKL_VM_BI(obj));
+        FklVMvalue *r = fklVmMakeBigIntWithOther(exe, FKL_VM_BI(obj));
         FKL_VM_BI(r)->num = fklAbs(FKL_VM_BI(r)->num);
         FKL_CPROC_RETURN(exe, ctx, r);
     }
@@ -466,7 +466,7 @@ FKL_DLL_EXPORT int _fklImportInit(FKL_IMPORT_DLL_INIT_FUNC_ARGS) {
         FklVMvalue *r = NULL;
         if (FKL_IS_CPROC(v)) {
             const FklVMvalueCproc *from = FKL_VM_CPROC(v);
-            r = fklCreateVMvalueCproc(exe, from->func, dll, from->name);
+            r = fklVmMakeCproc(exe, from->func, dll, from->name);
         } else if (FKL_IS_F64(v)) {
             r = fklVmMakeF64(exe, FKL_VM_F64(v));
         } else {

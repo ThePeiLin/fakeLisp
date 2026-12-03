@@ -112,7 +112,7 @@ create_uv_error(int err_id, FklVM *exe, const FuvValueDll *fpd) {
     default:
         id = fpd->UV_UNKNOWN_sid;
     }
-    return fklCreateVMvalueError(exe,
+    return fklVmMakeError(exe,
             id,
             fklVmMakeStr1(exe, uv_strerror(err_id)));
 #undef XX
@@ -151,7 +151,7 @@ raiseFuvError(FuvErrorType err, FklVM *exe, FklVMvalue *pd_obj) {
     }
 
     FklVMvalue *ev =
-            fklCreateVMvalueError(exe, sid, fklVmMakeStr1(exe, msg));
+            fklVmMakeError(exe, sid, fklVmMakeStr1(exe, msg));
     fklRaiseVMerror(ev, exe);
 }
 
@@ -1435,7 +1435,7 @@ static inline FklVMvalue *proto_num_to_symbol(int num, FklVM *exe) {
 static inline FklVMvalue *
 addrinfo_to_vmhash(FklVM *exe, struct addrinfo *info, const FuvValueDll *fpd) {
     char ip[INET6_ADDRSTRLEN];
-    FklVMvalue *v = fklCreateVMvalueHashEq(exe);
+    FklVMvalue *v = fklVmMakeHashEq(exe);
     FklVMvalueHash *ht = FKL_VM_HASH(v);
     const char *addr = NULL;
     int port = 0;
@@ -1750,7 +1750,7 @@ static inline FklVMvalue *host_service_to_hash(FklVM *exe,
         const char *hostname,
         const char *service,
         const FuvValueDll *fpd) {
-    FklVMvalue *hash = fklCreateVMvalueHashEq(exe);
+    FklVMvalue *hash = fklVmMakeHashEq(exe);
     FklVMvalueHash *ht = FKL_VM_HASH(hash);
     fklVMhashTableSet(ht,
             fpd->f_hostname_sid,
@@ -2930,7 +2930,7 @@ static inline FklVMvalue *parse_sockaddr_with_fpd(FklVM *exe,
         port = ntohs(addrin6->sin6_port);
     }
 
-    FklVMvalue *hash = fklCreateVMvalueHashEq(exe);
+    FklVMvalue *hash = fklVmMakeHashEq(exe);
     FklVMvalueHash *ht = FKL_VM_HASH(hash);
 
     fklVMhashTableSet(ht,
@@ -4017,7 +4017,7 @@ static int fuv_make_fs_poll(FKL_CPROC_ARGL) {
 static inline FklVMvalue *timespec_to_vmtable(FklVM *exe,
         const uv_timespec_t *spec,
         const FuvValueDll *fpd) {
-    FklVMvalue *hash = fklCreateVMvalueHashEq(exe);
+    FklVMvalue *hash = fklVmMakeHashEq(exe);
     FklVMvalueHash *ht = FKL_VM_HASH(hash);
 
     fklVMhashTableSet(ht, fpd->time_f_sec_sid, fklVmMakeInt(exe, spec->tv_sec));
@@ -4031,7 +4031,7 @@ static inline FklVMvalue *timespec_to_vmtable(FklVM *exe,
 
 static inline FklVMvalue *
 stat_to_vmtable(FklVM *exe, const uv_stat_t *stat, const FuvValueDll *fpd) {
-    FklVMvalue *hash = fklCreateVMvalueHashEq(exe);
+    FklVMvalue *hash = fklVmMakeHashEq(exe);
     FklVMvalueHash *ht = FKL_VM_HASH(hash);
 
     fklVMhashTableSet(ht,
@@ -4234,7 +4234,7 @@ static inline FklVMvalue *create_fs_uv_err(FklVM *exe,
                 uv_strerror(r),
                 req->path,
                 FKL_VM_STR(dest_path)->str);
-        err = fklCreateVMvalueError(exe,
+        err = fklVmMakeError(exe,
                 uvErrToSid(r, fpd),
                 fklVmMakeStr2(exe, buf.index, buf.buf));
         fklUninitStrBuf(&buf);
@@ -4242,7 +4242,7 @@ static inline FklVMvalue *create_fs_uv_err(FklVM *exe,
         FklStrBuf buf;
         fklInitStrBuf(&buf);
         fklStrBufPrintf(&buf, "%s: %s", uv_strerror(r), req->path);
-        err = fklCreateVMvalueError(exe,
+        err = fklVmMakeError(exe,
                 uvErrToSid(r, fpd),
                 fklVmMakeStr2(exe, buf.index, buf.buf));
         fklUninitStrBuf(&buf);
@@ -4253,7 +4253,7 @@ static inline FklVMvalue *create_fs_uv_err(FklVM *exe,
 
 static inline FklVMvalue *
 statfs_to_vmtable(FklVM *exe, uv_statfs_t *s, const FuvValueDll *fpd) {
-    FklVMvalue *hash = fklCreateVMvalueHashEq(exe);
+    FklVMvalue *hash = fklVmMakeHashEq(exe);
     FklVMvalueHash *ht = FKL_VM_HASH(hash);
 
     fklVMhashTableSet(ht,
@@ -4306,7 +4306,7 @@ static inline FklVMvalue *dirent_type_to_sid(uv_dirent_type_t type,
 
 static inline FklVMvalue *
 dirent_to_vmtable(FklVM *exe, uv_dirent_t *d, const FuvValueDll *fpd) {
-    FklVMvalue *hash = fklCreateVMvalueHashEq(exe);
+    FklVMvalue *hash = fklVmMakeHashEq(exe);
     FklVMvalueHash *ht = FKL_VM_HASH(hash);
 
     fklVMhashTableSet(ht,
@@ -6164,7 +6164,7 @@ static int fuv_uptime(FKL_CPROC_ARGL) {
 static inline FklVMvalue *timeval_to_vmtable(FklVM *exe,
         const uv_timeval_t *spec,
         const FuvValueDll *fpd) {
-    FklVMvalue *hash = fklCreateVMvalueHashEq(exe);
+    FklVMvalue *hash = fklVmMakeHashEq(exe);
     FklVMvalueHash *ht = FKL_VM_HASH(hash);
 
     fklVMhashTableSet(ht, fpd->time_f_sec_sid, fklVmMakeInt(exe, spec->tv_sec));
@@ -6178,7 +6178,7 @@ static inline FklVMvalue *timeval_to_vmtable(FklVM *exe,
 
 static inline FklVMvalue *
 rusage_to_vmtable(FklVM *exe, uv_rusage_t *r, FuvValueDll *fpd) {
-    FklVMvalue *hash = fklCreateVMvalueHashEq(exe);
+    FklVMvalue *hash = fklVmMakeHashEq(exe);
     FklVMvalueHash *ht = FKL_VM_HASH(hash);
 
     fklVMhashTableSet(ht,
@@ -6288,7 +6288,7 @@ static int fuv_available_parallelism(FKL_CPROC_ARGL) {
 
 static inline FklVMvalue *
 cpu_info_to_vmtable(FklVM *exe, uv_cpu_info_t *info, const FuvValueDll *fpd) {
-    FklVMvalue *hash = fklCreateVMvalueHashEq(exe);
+    FklVMvalue *hash = fklVmMakeHashEq(exe);
     FklVMvalueHash *ht = FKL_VM_HASH(hash);
     fklVMhashTableSet(ht,
             fpd->cpu_info_model_sid,
@@ -6298,7 +6298,7 @@ cpu_info_to_vmtable(FklVM *exe, uv_cpu_info_t *info, const FuvValueDll *fpd) {
             fpd->cpu_info_speed_sid,
             FKL_MAKE_VM_FIX(info->speed));
 
-    FklVMvalue *cpu_times = fklCreateVMvalueHashEq(exe);
+    FklVMvalue *cpu_times = fklVmMakeHashEq(exe);
     FklVMvalueHash *cht = FKL_VM_HASH(cpu_times);
 
     fklVMhashTableSet(cht,
@@ -6368,7 +6368,7 @@ static inline FklVMvalue *interface_addresses_to_vec(FklVM *exe,
     char netmask[INET6_ADDRSTRLEN];
     for (int i = 0; i < count; i++) {
         uv_interface_address_t *cur = &addresses[i];
-        FklVMvalue *hash = fklCreateVMvalueHashEq(exe);
+        FklVMvalue *hash = fklVmMakeHashEq(exe);
         vec->base[i] = hash;
         FklVMvalueHash *ht = FKL_VM_HASH(hash);
 
@@ -6526,7 +6526,7 @@ static int fuv_os_tmpdir(FKL_CPROC_ARGL) {
 
 static inline FklVMvalue *
 passwd_to_vmtable(FklVM *exe, uv_passwd_t *passwd, FuvValueDll *fpd) {
-    FklVMvalue *hash = fklCreateVMvalueHashEq(exe);
+    FklVMvalue *hash = fklVmMakeHashEq(exe);
     FklVMvalueHash *ht = FKL_VM_HASH(hash);
     fklVMhashTableSet(ht,
             fpd->passwd_username_sid,
@@ -6598,7 +6598,7 @@ static int fuv_hrtime(FKL_CPROC_ARGL) {
 static inline FklVMvalue *timespec64_to_vmtable(FklVM *exe,
         const uv_timespec64_t *spec,
         const FuvValueDll *fpd) {
-    FklVMvalue *hash = fklCreateVMvalueHashEq(exe);
+    FklVMvalue *hash = fklVmMakeHashEq(exe);
     FklVMvalueHash *ht = FKL_VM_HASH(hash);
 
     fklVMhashTableSet(ht, fpd->time_f_sec_sid, fklVmMakeInt(exe, spec->tv_sec));
@@ -6795,7 +6795,7 @@ static int fuv_os_setpriority(FKL_CPROC_ARGL) {
 static inline FklVMvalue *timeval64_to_vmtable(FklVM *exe,
         const uv_timeval64_t *spec,
         const FuvValueDll *fpd) {
-    FklVMvalue *hash = fklCreateVMvalueHashEq(exe);
+    FklVMvalue *hash = fklVmMakeHashEq(exe);
     FklVMvalueHash *ht = FKL_VM_HASH(hash);
 
     fklVMhashTableSet(ht, fpd->time_f_sec_sid, fklVmMakeInt(exe, spec->tv_sec));
@@ -6809,7 +6809,7 @@ static inline FklVMvalue *timeval64_to_vmtable(FklVM *exe,
 
 static inline FklVMvalue *
 utsname_to_vmtable(FklVM *exe, uv_utsname_t *buf, const FuvValueDll *fpd) {
-    FklVMvalue *hash = fklCreateVMvalueHashEq(exe);
+    FklVMvalue *hash = fklVmMakeHashEq(exe);
     FklVMvalueHash *ht = FKL_VM_HASH(hash);
 
     fklVMhashTableSet(ht,
@@ -6943,7 +6943,7 @@ static int fuv_metrics_idle_time(FKL_CPROC_ARGL) {
 
 static inline FklVMvalue *
 metrics_to_vmtable(FklVM *exe, uv_metrics_t *metrics, FuvValueDll *fpd) {
-    FklVMvalue *hash = fklCreateVMvalueHashEq(exe);
+    FklVMvalue *hash = fklVmMakeHashEq(exe);
     FklVMvalueHash *ht = FKL_VM_HASH(hash);
 
     fklVMhashTableSet(ht,
@@ -7283,7 +7283,7 @@ FKL_DLL_EXPORT int _fklImportInit(FKL_IMPORT_DLL_INIT_FUNC_ARGS) {
     for (size_t i = 0; i < EXPORT_NUM; i++) {
         FklVMcFunc func = exports_and_func[i].f;
         const char *name = exports_and_func[i].sym;
-        FklVMvalue *dlproc = fklCreateVMvalueCproc(exe, func, dll, name);
+        FklVMvalue *dlproc = fklVmMakeCproc(exe, func, dll, name);
         values[i] = dlproc;
     }
     return 0;

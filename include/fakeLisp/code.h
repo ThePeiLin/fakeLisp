@@ -147,16 +147,16 @@ typedef struct {
 
 FKL_API
 FKL_NODISCARD
-FklVMvalueProto *fklCreateVMvalueProto2(FklVM *exe, FklVMvalueCgEnv *env);
+FklVMvalueProto *fklVmMakeProto2(FklVM *exe, FklVMvalueCgEnv *env);
 
 FKL_API
 FKL_NODISCARD
-FklVMvalueProto *fklCreateVMvalueProto3(FklVM *exe,
+FklVMvalueProto *fklVmMakeProto3(FklVM *exe,
         FklVMvalueCgEnv *env,
         const FklResolveRefArgs *args);
 
 #define FKL_CREATE_VMVALUE_PROTO(EXE, ENV, ...)                                \
-    (fklCreateVMvalueProto3(EXE,                                               \
+    (fklVmMakeProto3(EXE,                                               \
             ENV,                                                               \
             &(const FklResolveRefArgs){ __VA_ARGS__ }))
 
@@ -673,7 +673,7 @@ FklVMvalue *fklSearchLibPath1(FklVM *vm,
         FklCgLibPathType pt,
         FklFileType *ft);
 
-FKL_API FklVMvalueCgLib *fklCreateVMvalueCgLib(FklVM *vm, FklVMvalue *rp_s);
+FKL_API FklVMvalueCgLib *fklVmMakeCgLib(FklVM *vm, FklVMvalue *rp_s);
 FKL_API int fklIsVMvalueCgLib(const FklVMvalue *v);
 
 static FKL_ALWAYS_INLINE FklVMvalueCgLib *fklVMvalueCgLib(const FklVMvalue *v) {
@@ -682,7 +682,7 @@ static FKL_ALWAYS_INLINE FklVMvalueCgLib *fklVMvalueCgLib(const FklVMvalue *v) {
 }
 
 FKL_API int fklIsVMvalueCgLibs(const FklVMvalue *v);
-FKL_API FklVMvalueCgLibs *fklCreateVMvalueCgLibs(FklVM *vm);
+FKL_API FklVMvalueCgLibs *fklVmMakeCgLibs(FklVM *vm);
 
 static FKL_ALWAYS_INLINE FklVMvalueCgLibs *fklVMvalueCgLibs(
         const FklVMvalue *v) {
@@ -762,7 +762,7 @@ static FKL_ALWAYS_INLINE FklVMvalue *fklCgAddSymbol(FklCgCtx *c,
     return fklVMaddSymbol(c->vm, s);
 }
 
-FKL_API FklVMvalueCgEnvWeakMap *fklCreateVMvalueCgEnvWeakMap(FklVM *vm);
+FKL_API FklVMvalueCgEnvWeakMap *fklVmMakeCgEnvWeakMap(FklVM *vm);
 
 FKL_API
 FklVMvalueCgEnv *fklVMvalueCgEnvWeakMapGet(const FklVMvalueCgEnvWeakMap *,
@@ -776,7 +776,7 @@ void fklVMvalueCgEnvWeakMapInsert(FklVMvalueCgEnvWeakMap *,
 FKL_API int fklIsVMvalueCgInfo(const FklVMvalue *v);
 
 FKL_API
-FklVMvalueCgInfo *fklCreateVMvalueCgInfo(FklCgCtx *ctx,
+FklVMvalueCgInfo *fklVmMakeCgInfo(FklCgCtx *ctx,
         FklVMvalueCgInfo *prev,
         const char *filename,
         const FklCgInfoArgs *args);
@@ -799,7 +799,7 @@ static FKL_ALWAYS_INLINE uint64_t fklCgGetCurline(const FklVMvalueCgInfo *info,
 FKL_API int fklIsVMvalueCgReExport(const FklVMvalue *v);
 
 FKL_API
-FklVMvalueCgReExport *fklCreateVMvalueCgReExport(FklVM *vm,
+FklVMvalueCgReExport *fklVmMakeCgReExport(FklVM *vm,
         FklVMvalueCgLib *lib,
         FklCgLibPathType pt,
         FklCgImportType type,
@@ -970,7 +970,7 @@ typedef struct {
 } FklCgEnvCreateArgs;
 
 FKL_API
-FklVMvalueCgEnv *fklCreateVMvalueCgEnv(const FklCgCtx *ctx,
+FklVMvalueCgEnv *fklVmMakeCgEnv(const FklCgCtx *ctx,
         const FklCgEnvCreateArgs *args);
 
 void fklInitGlobCgEnv(FklVMvalueCgEnv *env, FklCgCtx *ctx, int is_precompile);
@@ -1000,14 +1000,14 @@ void fklInitCgDllLib(const FklCgCtx *ctx,
         FklCgDllLibInitExportCb init);
 
 FKL_API
-FklVMvalueCgMacro *fklCreateVMvalueCgMacro(const FklCgCtx *c,
+FklVMvalueCgMacro *fklVmMakeCgMacro(const FklCgCtx *c,
         FklVMvalue *pattern,
         FklVMvalue *proc);
 
 FKL_API int fklIsVMvalueCgMacro(const FklVMvalue *v);
 FKL_API FklVMvalueCgMacro *fklVMvalueCgMacro(const FklVMvalue *r);
 
-FKL_API FklVMvalueCgMacroHashMap *fklCreateVMvalueCgMacroHashMap(FklVM *vm);
+FKL_API FklVMvalueCgMacroHashMap *fklVmMakeCgMacroHashMap(FklVM *vm);
 
 FKL_API
 FklValueHashMapElm *fklCgMacroHashMapGet(const FklVMvalueCgMacroHashMap *,
@@ -1019,12 +1019,12 @@ FklValueHashMapElm *fklCgMacroHashMapRef1(FklVMvalueCgMacroHashMap *,
 FKL_API void fklCgMacroHashMapDel(FklVMvalueCgMacroHashMap *map, FklVMvalue *s);
 
 FKL_API
-FklVMvalueCgRpl *fklCreateVMvalueCgRpl(const FklCgCtx *c, FklVMvalue *value);
+FklVMvalueCgRpl *fklVmMakeCgRpl(const FklCgCtx *c, FklVMvalue *value);
 
 FKL_API int fklIsVMvalueCgRpl(const FklVMvalue *v);
 FKL_API FklVMvalueCgRpl *fklVMvalueCgRpl(const FklVMvalue *r);
 
-FKL_API FklVMvalueCgRplHashMap *fklCreateVMvalueCgRplHashMap(FklVM *vm);
+FKL_API FklVMvalueCgRplHashMap *fklVmMakeCgRplHashMap(FklVM *vm);
 
 FKL_API
 FklVMvalueCgRpl *fklCgRplHashMapGet(const FklVMvalueCgRplHashMap *,
@@ -1039,7 +1039,7 @@ FKL_API
 FklVMvalueCgRpl *fklCgRplHashMapDel(FklVMvalueCgRplHashMap *, FklVMvalue *sym);
 
 FKL_API
-FklVMvalueCgRmacroProd *fklCreateVMvalueCgRmacroProd(FklVM *c,
+FklVMvalueCgRmacroProd *fklVmMakeCgRmacroProd(FklVM *c,
         FklVMvalue *left,
         FklVMvalue *action_type,
         FklVMvalue *action,
@@ -1049,7 +1049,7 @@ FklVMvalueCgRmacroProd *fklCreateVMvalueCgRmacroProd(FklVM *c,
 FKL_API int fklIsVMvalueCgRmacroProd(const FklVMvalue *v);
 FKL_API FklVMvalueCgRmacroProd *fklVMvalueCgRmacroProd(const FklVMvalue *r);
 
-FKL_API FklVMvalueCgRmacro *fklCreateVMvalueCgRmacro(FklVM *c, uint64_t len);
+FKL_API FklVMvalueCgRmacro *fklVmMakeCgRmacro(FklVM *c, uint64_t len);
 FKL_API int fklIsVMvalueCgRmacro(const FklVMvalue *v);
 FKL_API FklVMvalueCgRmacro *fklVMvalueCgRmacro(const FklVMvalue *r);
 
@@ -1063,7 +1063,7 @@ int fklExecuteCgRmacro(FklCgCtx *ctx,
 FKL_API const char *fklGetCgRmacroOpName(FklCgRmacroOpcode op);
 
 FKL_API
-FklVMvalueCgRmacroHashMap *fklCreateVMvalueCgRmacroHashMap(FklVM *vm);
+FklVMvalueCgRmacroHashMap *fklVmMakeCgRmacroHashMap(FklVM *vm);
 
 FKL_API
 FklValueHashMapElm *fklCgRmacroHashMapGet(const FklVMvalueCgRmacroHashMap *,
@@ -1077,14 +1077,14 @@ FKL_API
 FklVMvalueCgRmacro *fklCgRmacroHashMapDel(FklVMvalueCgRmacroHashMap *,
         const FklVMvalue *s);
 
-FKL_API FklVMvalueCgGrammer *fklCreateVMvalueCgGrammer(const FklCgCtx *c);
+FKL_API FklVMvalueCgGrammer *fklVmMakeCgGrammer(const FklCgCtx *c);
 FKL_API int fklIsVMvalueCgGrammer(const FklVMvalue *v);
 FKL_API FklVMvalueCgGrammer *fklVMvalueCgGrammer(const FklVMvalue *r);
 
 FKL_API int fklIsVMvalueCgMacroScope(const FklVMvalue *v);
 
 FKL_API
-FklVMvalueCgMacroScope *fklCreateVMvalueCgMacroScope(const FklCgCtx *c,
+FklVMvalueCgMacroScope *fklVmMakeCgMacroScope(const FklCgCtx *c,
         FklVMvalueCgMacroScope *prev);
 
 static inline void fklPushCgPmatchStorage(FklCgCtx *ctx, FklPmatchStorage *s) {
@@ -1116,10 +1116,10 @@ FKL_API
 int fklIsCgRmacroBuiltinActionValid(const FklCgCtx *ctx, const FklVMvalue *id);
 
 FKL_API
-FklVMvalueSimpleActCtx *fklCreateVMvalueSimpleActCtx(FklVM *v, FklVMvalue *act);
+FklVMvalueSimpleActCtx *fklVmMakeSimpleActCtx(FklVM *v, FklVMvalue *act);
 
 FKL_API
-FklVMvalueSimpleActCtx *fklCreateVMvalueSimpleActCtx1(const FklCgCtx *cg_ctx,
+FklVMvalueSimpleActCtx *fklVmMakeSimpleActCtx1(const FklCgCtx *cg_ctx,
         FklVMvalue *action_ast);
 
 FKL_API
@@ -1127,7 +1127,7 @@ FklVMvalueCustomActCtx *fklCreateCgRmacroCustomAction(FklCgCtx *cg_ctx,
         FklVMvalueCgRmacroProd *prod);
 
 FKL_API
-FklVMvalueCustomActCtx *fklCreateVMvalueCustomActCtx(FklVM *vm,
+FklVMvalueCustomActCtx *fklVmMakeCustomActCtx(FklVM *vm,
         size_t actual_len);
 
 FKL_API
@@ -1225,7 +1225,7 @@ static inline FklVMvalueCgInfo *fklMacroCompilePrepare(FklCgCtx *ctx,
         FklValueHashSet *symbol_set,
         FklVMvalueCgEnv **penv,
         uint64_t line) {
-    FklVMvalueCgInfo *macro_info = fklCreateVMvalueCgInfo(ctx,
+    FklVMvalueCgInfo *macro_info = fklVmMakeCgInfo(ctx,
             info,
             NULL,
             &(FklCgInfoArgs){
@@ -1233,7 +1233,7 @@ static inline FklVMvalueCgInfo *fklMacroCompilePrepare(FklCgCtx *ctx,
                 .macro_scope = macro_scope,
             });
 
-    FklVMvalueCgEnv *macro_main_env = fklCreateVMvalueCgEnv(ctx, //
+    FklVMvalueCgEnv *macro_main_env = fklVmMakeCgEnv(ctx, //
             &(const FklCgEnvCreateArgs){
                 .prev_env = macro_info->global_env,
                 .prev_ms = macro_scope,
@@ -1332,7 +1332,7 @@ FKL_VM_DEF_UD_STRUCT(FklVMvalueReExportCmds, {
 });
 
 FKL_API
-FklVMvalueReExportCmds *fklCreateVMvalueReExportCmds(FklVM *vm, uint64_t count);
+FklVMvalueReExportCmds *fklVmMakeReExportCmds(FklVM *vm, uint64_t count);
 
 FKL_API
 int fklIsVMvalueReExportCmds(const FklVMvalue *);
@@ -1377,7 +1377,7 @@ int fklPreCompileFixup(const FklPreCompileFixup *fixup,
 FKL_VM_DEF_UD_STRUCT(FklVMvaluePcFixup, { FklPreCompileFixup f; });
 
 FKL_API
-FklVMvaluePcFixup *fklCreateVMvaluePcFixup(FklVM *vm);
+FklVMvaluePcFixup *fklVmMakePcFixup(FklVM *vm);
 
 FKL_API
 int fklIsVMvaluePcFixup(const FklVMvalue *v);

@@ -128,7 +128,7 @@ static int ht_make_ht(FKL_CPROC_ARGL) {
     FklVMvalueType *tp = as_ht_dll(ctx->dll)->HtType;
     FKL_ASSERT(tp->token == &HtMt);
 
-    FklVMvalue *ud = fklCreateVMvalueUd(exe, tp);
+    FklVMvalue *ud = fklVmMakeUd(exe, tp);
     FklVMvalueHt *ht = as_ht(ud);
     ht->hash_func = hashv;
     ht->eq_func = equal;
@@ -453,7 +453,7 @@ static int ht_ht_ref7(FKL_CPROC_ARGL) {
         }
         fklVMrecover(exe, &re);
         if (r.v != FKL_VM_NIL) {
-            FKL_CPROC_RETURN(exe, ctx, fklCreateVMvalueBox(exe, (*node)->v));
+            FKL_CPROC_RETURN(exe, ctx, fklVmMakeBox(exe, (*node)->v));
             return 0;
             break;
         }
@@ -590,7 +590,7 @@ FKL_DLL_EXPORT FklVMvalue **_fklExportSymbolInit(FklVM *vm, uint32_t *num) {
 
 FKL_DLL_EXPORT int _fklImportInit(FKL_IMPORT_DLL_INIT_FUNC_ARGS) {
     FKL_ASSERT(count == EXPORT_NUM);
-    FklVMvalueType *t = fklCreateVMvalueType(exe, dll, &HtMt, &HtMt);
+    FklVMvalueType *t = fklVmMakeType(exe, dll, &HtMt, &HtMt);
     FklVMvalueHtDll *ht_dll = as_ht_dll(dll);
     ht_dll->HtType = t;
     for (size_t i = 0; i < EXPORT_NUM; i++) {
@@ -598,7 +598,7 @@ FKL_DLL_EXPORT int _fklImportInit(FKL_IMPORT_DLL_INIT_FUNC_ARGS) {
         const FklVMvalue *v = exports_and_func[i].v;
         if (FKL_IS_CPROC(v)) {
             const FklVMvalueCproc *from = FKL_VM_CPROC(v);
-            r = fklCreateVMvalueCproc(exe, from->func, dll, from->name);
+            r = fklVmMakeCproc(exe, from->func, dll, from->name);
         }
         FKL_ASSERT(r);
 

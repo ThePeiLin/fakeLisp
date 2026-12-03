@@ -41,11 +41,11 @@ int fklIsVMvalueProto(const FklVMvalue *v) {
     return FKL_IS_USERDATA(v) && FKL_VM_UD(v)->tp_->token == &ProtoType.mt;
 }
 
-FklVMvalueProto *fklCreateVMvalueProto(FklVM *exe, uint32_t val_count) {
+FklVMvalueProto *fklVmMakeProto(FklVM *exe, uint32_t val_count) {
     size_t extra_size = val_count * sizeof(FklVMvalue *);
 
     FklVMvalueProto *proto =
-            (FklVMvalueProto *)fklCreateVMvalueUd2(exe, &ProtoType, extra_size);
+            (FklVMvalueProto *)fklVmMakeUd2(exe, &ProtoType, extra_size);
 
     proto->total_val_count = val_count;
 

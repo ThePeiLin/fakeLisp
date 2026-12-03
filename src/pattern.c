@@ -64,9 +64,9 @@ int fklIsVMvalueSlot(const FklVMvalue *v) {
 }
 
 FklVMvalue *
-fklCreateVMvalueSlot(FklVM *vm, FklVMvalue *s, FklPmatchExpandType expand) {
+fklVmMakeSlot(FklVM *vm, FklVMvalue *s, FklPmatchExpandType expand) {
     FKL_ASSERT(FKL_IS_SYM(s));
-    FklVMvalueSlot *r = (FklVMvalueSlot *)fklCreateVMvalueUd(vm, &SlotType);
+    FklVMvalueSlot *r = (FklVMvalueSlot *)fklVmMakeUd(vm, &SlotType);
     r->s = s;
     r->expand = expand;
     return (FklVMvalue *)r;
@@ -334,21 +334,21 @@ static FKL_ALWAYS_INLINE FklVMvalue *do_ast_to_pattern(FklVM *vm,
             if (fklValueHashSetPut2(symbolTable, sym)) {
                 goto error;
             }
-            *c = fklCreateVMvalueSlot(vm, sym, FKL_PMATCH_EXPAND_NONE);
+            *c = fklVmMakeSlot(vm, sym, FKL_PMATCH_EXPAND_NONE);
             continue;
         } else if (is_pattern_slot(slotId, sym)) {
             sym = FKL_VM_CAR(FKL_VM_CDR(sym));
             if (fklValueHashSetPut2(symbolTable, sym)) {
                 goto error;
             }
-            *c = fklCreateVMvalueSlot(vm, sym, FKL_PMATCH_EXPAND_ONCE);
+            *c = fklVmMakeSlot(vm, sym, FKL_PMATCH_EXPAND_ONCE);
             continue;
         } else if (is_pattern_slot_expand_all(slotId, sym)) {
             sym = FKL_VM_CAR(FKL_VM_CDR(FKL_VM_CAR(FKL_VM_CDR(sym))));
             if (fklValueHashSetPut2(symbolTable, sym)) {
                 goto error;
             }
-            *c = fklCreateVMvalueSlot(vm, sym, FKL_PMATCH_EXPAND_ALL);
+            *c = fklVmMakeSlot(vm, sym, FKL_PMATCH_EXPAND_ALL);
             continue;
         } else {
             goto error;

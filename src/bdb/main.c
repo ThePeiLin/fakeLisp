@@ -70,7 +70,7 @@ static FklVMudMetaTable DebugCtxMt;
 static void init_bdb_public_data(FklVMvalue *dll, FklVM *exe) {
     bdbInitStaticTypes();
     FklVMvalueBdbDll *pd = as_bdb_dll(dll);
-    pd->BdbCtxType = fklCreateVMvalueType(exe, dll, &DebugCtxMt, &DebugCtxMt);
+    pd->BdbCtxType = fklVmMakeType(exe, dll, &DebugCtxMt, &DebugCtxMt);
     pd->done_sym = fklVMaddSymbolCstr(exe, "done");
     pd->err_sym = fklVMaddSymbolCstr(exe, "error");
 }
@@ -140,7 +140,7 @@ static int bdb_make_debug_ctx(FKL_CPROC_ARGL) {
     FklVMvalueType *tp = as_bdb_dll(ctx->dll)->BdbCtxType;
     FKL_ASSERT(tp->token == &DebugCtxMt);
 
-    FklVMvalue *ud = fklCreateVMvalueUd(exe, tp);
+    FklVMvalue *ud = fklVmMakeUd(exe, tp);
     FklVMvalueDebugCtx *dctx = as_dbg_ctx(ud);
 
     dctx->v = NULL;
@@ -1191,7 +1191,7 @@ FKL_DLL_EXPORT int _fklImportInit(FKL_IMPORT_DLL_INIT_FUNC_ARGS) {
         FklVMvalue *r = NULL;
         if (FKL_IS_CPROC(v)) {
             const FklVMvalueCproc *from = FKL_VM_CPROC(v);
-            r = fklCreateVMvalueCproc(exe, from->func, dll, from->name);
+            r = fklVmMakeCproc(exe, from->func, dll, from->name);
         }
 
         FKL_ASSERT(r);

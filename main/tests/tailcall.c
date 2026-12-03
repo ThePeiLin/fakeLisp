@@ -197,7 +197,7 @@ int main(void) {
         return 1;
     }
 
-    FklVMvalueCgInfo *info = fklCreateVMvalueCgInfo(&cg,
+    FklVMvalueCgInfo *info = fklVmMakeCgInfo(&cg,
             NULL,
             NULL,
             &(FklCgInfoArgs){
@@ -213,7 +213,7 @@ int main(void) {
         return 1;
     }
 
-    FklVMvalueProto *proto = fklCreateVMvalueProto2(&gc->gcvm, cg.main_env);
+    FklVMvalueProto *proto = fklVmMakeProto2(&gc->gcvm, cg.main_env);
     FklVM *vm = fklCreateVMwithByteCode(bc, gc, proto, 0);
     fklUninitCgCtx(&cg);
 

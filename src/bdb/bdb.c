@@ -430,7 +430,7 @@ static inline int init_debug_compile_and_init_vm(DebugCtx *dctx,
     fklInitCgCtx(ctx, desc, fklDupDir(rp), &gc->gcvm);
 
     fklChdir(ctx->main_file_real_path_dir);
-    FklVMvalueCgInfo *info = fklCreateVMvalueCgInfo(ctx,
+    FklVMvalueCgInfo *info = fklVmMakeCgInfo(ctx,
             NULL,
             rp,
             &(FklCgInfoArgs){
@@ -451,7 +451,7 @@ static inline int init_debug_compile_and_init_vm(DebugCtx *dctx,
         return 1;
     }
 
-    FklVMvalueProto *proto = fklCreateVMvalueProto2(&gc->gcvm, ctx->main_env);
+    FklVMvalueProto *proto = fklVmMakeProto2(&gc->gcvm, ctx->main_env);
     fklPrintUndefinedRef(ctx->main_env->prev, &gc->err_out);
 
     FklVM *vm = fklCreateVMwithByteCode2(bc, &dctx->gc, proto, 0);
@@ -537,7 +537,7 @@ DebugCtx *bdbMakeDbgCtx(FklVM *exe, const char *filename, FklVMvalue *argv) {
             dbg_codegen_ctx_extra_mark,
             NULL);
 
-    ctx->glob_env = fklCreateVMvalueCgEnv(&ctx->cg_ctx,
+    ctx->glob_env = fklVmMakeCgEnv(&ctx->cg_ctx,
             &(FklCgEnvCreateArgs){
                 .prev_env = NULL,
                 .prev_ms = NULL,
@@ -1099,7 +1099,7 @@ void bdbInitStaticTypes(void) {
 }
 
 FklVMvalueBpWrapper *bdbCreateBpWrapper(FklVM *vm, BdbBp *bp) {
-    FklVMvalueBpWrapper *r = (FklVMvalueBpWrapper *)fklCreateVMvalueUd(vm,
+    FklVMvalueBpWrapper *r = (FklVMvalueBpWrapper *)fklVmMakeUd(vm,
             &BreakpointWrapperType);
 
     r->bp = bp;

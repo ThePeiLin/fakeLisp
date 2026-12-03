@@ -55,7 +55,7 @@ compile_and_run(const char *filename, int argc, const char *const *argv) {
     fklInitCgCtx(&ctx, desc, fklDupDir(rp), &gc->gcvm);
 
     fklChdir(ctx.main_file_real_path_dir);
-    FklVMvalueCgInfo *info = fklCreateVMvalueCgInfo(&ctx,
+    FklVMvalueCgInfo *info = fklVmMakeCgInfo(&ctx,
             NULL,
             rp,
             &(FklCgInfoArgs){
@@ -75,7 +75,7 @@ compile_and_run(const char *filename, int argc, const char *const *argv) {
         return FKL_EXIT_FAILURE;
     }
 
-    FklVMvalueProto *proto = fklCreateVMvalueProto2(&gc->gcvm, ctx.main_env);
+    FklVMvalueProto *proto = fklVmMakeProto2(&gc->gcvm, ctx.main_env);
     fklPrintUndefinedRef(ctx.main_env->prev, &gc->err_out);
 
     FklVM *vm = fklCreateVMwithByteCode(bc, gc, proto, 0);
@@ -143,7 +143,7 @@ run_pre_compile(const char *filename, int argc, const char *const *argv) {
 
     fklInitCgCtx(&ctx, desc, fklDupDir(rp), &gc->gcvm);
 
-    FklVMvaluePcFixup *f = fklCreateVMvaluePcFixup(ctx.vm);
+    FklVMvaluePcFixup *f = fklVmMakePcFixup(ctx.vm);
 
     FklLoadPreCompileArgs args = {
         .ctx = &ctx,
@@ -171,7 +171,7 @@ run_pre_compile(const char *filename, int argc, const char *const *argv) {
 
     const FklPcDepVector *pendings = &f->f.pendings;
 
-    FklVMvalueCgInfo *main_info = fklCreateVMvalueCgInfo(&ctx,
+    FklVMvalueCgInfo *main_info = fklVmMakeCgInfo(&ctx,
             NULL,
             rp,
             &(FklCgInfoArgs){
@@ -180,14 +180,14 @@ run_pre_compile(const char *filename, int argc, const char *const *argv) {
                 .user_data = FKL_VM_VAL(f),
             });
 
-    FklVMvalueCgInfo *info1 = fklCreateVMvalueCgInfo(&ctx,
+    FklVMvalueCgInfo *info1 = fklVmMakeCgInfo(&ctx,
             main_info,
             rp,
             &(FklCgInfoArgs){
                 .is_lib = 1,
             });
 
-    FklVMvalueCgInfo *macro_info = fklCreateVMvalueCgInfo(&ctx,
+    FklVMvalueCgInfo *macro_info = fklVmMakeCgInfo(&ctx,
             main_info,
             rp,
             &(FklCgInfoArgs){
@@ -642,7 +642,7 @@ static int run_repl(const char *eval_expression, int8_t interactive) {
     FklStrBuilder builder = { 0 };
     fklInitStrBuilderFp(&builder, stderr, NULL);
 
-    FklVMvalueCgInfo *info = fklCreateVMvalueCgInfo(&ctx,
+    FklVMvalueCgInfo *info = fklVmMakeCgInfo(&ctx,
             NULL,
             NULL,
             &(FklCgInfoArgs){
@@ -1008,7 +1008,7 @@ execute_repl_compile_result(FklVM *exe, ReplCtx *fctx, FklVMvalue *main_bc) {
     fklValueTableClear(&fctx->main_env->konsts);
 
     fctx->main_env->child_proc_protos.size = 0;
-    FklVMvalue *main_proc = fklCreateVMvalueProc(exe, main_bc, pt);
+    FklVMvalue *main_proc = fklVmMakeProc(exe, main_bc, pt);
     fklInitMainProcRefs(exe, main_proc);
     fctx->main_proc = main_proc;
 
@@ -1301,7 +1301,7 @@ static inline void init_frame_to_repl_frame(FklVM *exe,
     c->exe = exe;
     c->main_proc = FKL_VM_NIL;
 
-    c->weak_var_refs = fklCreateVMvalueWeakHashEq(exe);
+    c->weak_var_refs = fklVmMakeWeakHashEq(exe);
     const FklBuiltinDesc *const desc = cg_ctx->builtins;
 
     FklVMvalue *stdin_ref = desc->stdin_get(desc->ctx, exe);

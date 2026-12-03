@@ -101,7 +101,7 @@ FKL_VM_DEF_UD_STRUCT(FklVMvalueProto, {
 });
 
 FKL_API int fklIsVMvalueProto(const FklVMvalue *v);
-FKL_API FklVMvalueProto *fklCreateVMvalueProto(FklVM *exe, uint32_t val_count);
+FKL_API FklVMvalueProto *fklVmMakeProto(FklVM *exe, uint32_t val_count);
 
 static FKL_ALWAYS_INLINE FklVMvalueProto *fklVMvalueProto(const FklVMvalue *v) {
     FKL_ASSERT(fklIsVMvalueProto(v));

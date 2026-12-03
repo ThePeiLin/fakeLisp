@@ -291,7 +291,7 @@ static inline void init_fuv_handle(FuvValueHandle *handle, FklVMvalue *loop) {
             int *err) {                                                        \
         FklVMvalueType *tp = FUV_DLL(dll)->handle_types[ENUM];                 \
         FKL_ASSERT(tp->token == &HandleMts[ENUM]);                             \
-        FklVMvalue *v = fklCreateVMvalueUd(vm, tp);                            \
+        FklVMvalue *v = fklVmMakeUd(vm, tp);                            \
         FuvValue##TYPE *handle = FKL_TYPE_CAST(FuvValue##TYPE *, v);           \
         FuvValueLoop *loop = FUV_LOOP(loop_obj);                               \
         init_fuv_handle(FUV_HANDLE(v), loop_obj);                              \
@@ -377,7 +377,7 @@ FklVMvalue *createFuvAsync(FklVM *vm,
         int *err) {
     FklVMvalueType *tp = FUV_DLL(dll)->handle_types[UV_ASYNC];
     FKL_ASSERT(tp->token == &HandleMts[UV_ASYNC]);
-    FklVMvalue *v = fklCreateVMvalueUd(vm, tp);
+    FklVMvalue *v = fklVmMakeUd(vm, tp);
     FuvValueAsync *handle = FKL_TYPE_CAST(FuvValueAsync *, v);
     FuvValueLoop *loop = FKL_TYPE_CAST(FuvValueLoop *, loop_obj);
     handle->extra = NULL;
@@ -406,7 +406,7 @@ uv_process_t *createFuvProcess(FklVM *vm,
     FklVMvalueType *tp = FUV_DLL(dll)->handle_types[UV_PROCESS];
     FKL_ASSERT(tp->token == &HandleMts[UV_PROCESS]);
 
-    FklVMvalue *v = fklCreateVMvalueUd(vm, tp);
+    FklVMvalue *v = fklVmMakeUd(vm, tp);
     FuvValueProcess *handle = FKL_TYPE_CAST(FuvValueProcess *, v);
     init_fuv_handle(FUV_HANDLE(v), loop_obj);
     handle->data.callbacks[0] = proc_obj;
@@ -437,7 +437,7 @@ FUV_HANDLE_P(isFuvPipe, UV_NAMED_PIPE);
             FklVMvalue *loop_obj) {                                            \
         FklVMvalueType *tp = FUV_DLL(dll)->handle_types[ENUM];                 \
         FKL_ASSERT(tp->token == &HandleMts[ENUM]);                             \
-        FklVMvalue *v = fklCreateVMvalueUd(vm, tp);                            \
+        FklVMvalue *v = fklVmMakeUd(vm, tp);                            \
         FuvValue##TYPE *handle = FKL_TYPE_CAST(FuvValue##TYPE *, v);           \
         init_fuv_handle(FUV_HANDLE(v), loop_obj);                              \
         *pr = v;                                                               \
@@ -459,7 +459,7 @@ uv_tty_t *createFuvTty(FklVM *vm,
         FklVMvalue *fp_obj) {
     FklVMvalueType *tp = FUV_DLL(dll)->handle_types[UV_TTY];
     FKL_ASSERT(tp->token == &HandleMts[UV_TTY]);
-    FklVMvalue *v = fklCreateVMvalueUd(vm, tp);
+    FklVMvalue *v = fklVmMakeUd(vm, tp);
     FuvValueTty *handle = FKL_TYPE_CAST(FuvValueTty *, v);
     init_fuv_handle(FUV_HANDLE(v), loop_obj);
     handle->fp = fp_obj;
@@ -477,7 +477,7 @@ uv_udp_t *createFuvUdp(FklVM *vm,
     FklVMvalueType *tp = FUV_DLL(dll)->handle_types[UV_UDP];
     FKL_ASSERT(tp->token == &HandleMts[UV_UDP]);
 
-    FklVMvalue *v = fklCreateVMvalueUd(vm, tp);
+    FklVMvalue *v = fklVmMakeUd(vm, tp);
     FuvValueUdp *handle = FKL_TYPE_CAST(FuvValueUdp *, v);
     init_fuv_handle(FUV_HANDLE(v), loop_obj);
     handle->mmsg_num_msgs = mmsg_num_msgs;
@@ -501,7 +501,7 @@ uv_poll_t *createFuvPoll(FklVM *vm,
     FklVMvalueType *tp = FUV_DLL(dll)->handle_types[UV_POLL];
     FKL_ASSERT(tp->token == &HandleMts[UV_POLL]);
 
-    FklVMvalue *v = fklCreateVMvalueUd(vm, tp);
+    FklVMvalue *v = fklVmMakeUd(vm, tp);
     FuvValuePoll *handle = FKL_TYPE_CAST(FuvValuePoll *, v);
     init_fuv_handle(FUV_HANDLE(v), loop_obj);
     handle->fp = fp_obj;
@@ -518,7 +518,7 @@ void fuvSetHandleTypes(FklVM *vm, FuvValueDll *fuv_dll) {
     for (size_t i = 0; i < UV_HANDLE_TYPE_MAX; ++i) {
         FklVMvalueType *tp = NULL;
         if (HandleMts[i].size != 0) {
-            tp = fklCreateVMvalueType(vm, dll, &HandleMts[i], &HandleMts[i]);
+            tp = fklVmMakeType(vm, dll, &HandleMts[i], &HandleMts[i]);
         }
         fuv_dll->handle_types[i] = tp;
     }

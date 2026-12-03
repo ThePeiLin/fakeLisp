@@ -38,9 +38,9 @@ static FklVMvalue *make_proc(FklVM *vm, uint32_t local_count) {
         FKL_MAKE_INS_I(FKL_OP_PUSH_NIL),
         FKL_MAKE_INS_I(FKL_OP_RET),
     };
-    FklVMvalueProto *pt = fklCreateVMvalueProto(vm, 0);
+    FklVMvalueProto *pt = fklVmMakeProto(vm, 0);
     pt->local_count = local_count;
-    return fklCreateVMvalueProc2(vm, code, 2, NULL, pt);
+    return fklVmMakeProc2(vm, code, 2, NULL, pt);
 }
 
 /* --- cproc --- */
@@ -97,10 +97,10 @@ int main(void) {
 
     FklVMvalue *proc = make_proc(vm, 2);
     FklVMvalue *cproc =
-            fklCreateVMvalueCproc(vm, test_cfunc, NULL, "test-cproc");
+            fklVmMakeCproc(vm, test_cfunc, NULL, "test-cproc");
     FklVMvalueType *udt =
-            fklCreateVMvalueType(vm, NULL, &g_ud_token, &TestUdMt);
-    FklVMvalue *ud = fklCreateVMvalueUd(vm, udt);
+            fklVmMakeType(vm, NULL, &g_ud_token, &TestUdMt);
+    FklVMvalue *ud = fklVmMakeUd(vm, udt);
 
     /* --- fklInitVMframe: compound frame fields --- */
     {

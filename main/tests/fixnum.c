@@ -276,27 +276,27 @@ int main(void) {
 
     /* --- explicit big-int creation ------------------------------------- */
     {
-        FklVMvalue *r = fklCreateVMvalueBigIntWithI64(vm, FKL_FIX_INT_MAX + 1);
+        FklVMvalue *r = fklVmMakeBigIntWithI64(vm, FKL_FIX_INT_MAX + 1);
         check_bigint(r, "bigint(FKL_FIX_INT_MAX + 1)");
         CHECK(fklVMbigIntToI(FKL_VM_BI(r)) == FKL_FIX_INT_MAX + 1,
                 "bigint(FKL_FIX_INT_MAX + 1) value");
 
-        r = fklCreateVMvalueBigIntWithI64(vm, FKL_FIX_INT_MIN - 1);
+        r = fklVmMakeBigIntWithI64(vm, FKL_FIX_INT_MIN - 1);
         check_bigint(r, "bigint(FKL_FIX_INT_MIN - 1)");
         CHECK(fklVMbigIntToI(FKL_VM_BI(r)) == FKL_FIX_INT_MIN - 1,
                 "bigint(FKL_FIX_INT_MIN - 1) value");
 
-        r = fklCreateVMvalueBigIntWithI64(vm, INT64_MAX);
+        r = fklVmMakeBigIntWithI64(vm, INT64_MAX);
         check_bigint(r, "bigint(INT64_MAX)");
         CHECK(fklVMbigIntToI(FKL_VM_BI(r)) == INT64_MAX,
                 "bigint(INT64_MAX) value");
 
-        r = fklCreateVMvalueBigIntWithI64(vm, INT64_MIN);
+        r = fklVmMakeBigIntWithI64(vm, INT64_MIN);
         check_bigint(r, "bigint(INT64_MIN)");
         CHECK(fklVMbigIntToI(FKL_VM_BI(r)) == INT64_MIN,
                 "bigint(INT64_MIN) value");
 
-        r = fklCreateVMvalueBigIntWithU64(vm, UINT64_MAX);
+        r = fklVmMakeBigIntWithU64(vm, UINT64_MAX);
         check_bigint(r, "bigint(UINT64_MAX)");
         CHECK(fklVMbigIntToU(FKL_VM_BI(r)) == UINT64_MAX,
                 "bigint(UINT64_MAX) value");

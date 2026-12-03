@@ -95,7 +95,7 @@ static FklVMvalue *strbuf_append(FklVM *v,
 static inline FklVMvalue *
 create_vmstrbuf(FklVM *exe, size_t capacity, const FklVMvalueType *tp) {
     FKL_ASSERT(tp->token == &StrBufMt);
-    FklVMvalue *r = fklCreateVMvalueUd(exe, tp);
+    FklVMvalue *r = fklVmMakeUd(exe, tp);
     fklInitStrBuf(&as_strbuf(r)->buf);
     fklStrBufReserve(&as_strbuf(r)->buf, capacity);
     return r;
@@ -104,7 +104,7 @@ create_vmstrbuf(FklVM *exe, size_t capacity, const FklVMvalueType *tp) {
 static inline FklVMvalue *
 create_vmstrbuf2(FklVM *exe, size_t size, const char *ptr, FklVMvalueType *tp) {
     FKL_ASSERT(tp->token == &StrBufMt);
-    FklVMvalue *r = fklCreateVMvalueUd(exe, tp);
+    FklVMvalue *r = fklVmMakeUd(exe, tp);
     FklStrBuf *buf = &as_strbuf(r)->buf;
     fklInitStrBuf(buf);
     fklStrBufReserve(buf, size);
@@ -573,7 +573,7 @@ FKL_DLL_EXPORT FklVMvalue **_fklExportSymbolInit(FklVM *vm, uint32_t *num) {
 
 FKL_DLL_EXPORT int _fklImportInit(FKL_IMPORT_DLL_INIT_FUNC_ARGS) {
     FKL_ASSERT(count == EXPORT_NUM);
-    FklVMvalueType *t = fklCreateVMvalueType(exe, dll, &StrBufMt, &StrBufMt);
+    FklVMvalueType *t = fklVmMakeType(exe, dll, &StrBufMt, &StrBufMt);
     FklVMvalueBufDll *buf_dll = as_buf_dll(dll);
     buf_dll->BufType = t;
     for (size_t i = 0; i < EXPORT_NUM; i++) {
@@ -581,7 +581,7 @@ FKL_DLL_EXPORT int _fklImportInit(FKL_IMPORT_DLL_INIT_FUNC_ARGS) {
         const FklVMvalue *v = exports_and_func[i].v;
         if (FKL_IS_CPROC(v)) {
             const FklVMvalueCproc *from = FKL_VM_CPROC(v);
-            r = fklCreateVMvalueCproc(exe, from->func, dll, from->name);
+            r = fklVmMakeCproc(exe, from->func, dll, from->name);
         }
         FKL_ASSERT(r);
 

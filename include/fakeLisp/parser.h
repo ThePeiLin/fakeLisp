@@ -68,7 +68,7 @@ FKL_API
 FklVMvalue *fklCreateAst2(FklVM *, size_t len, const char *, FklVMvalueLnt *ln);
 
 FKL_API int fklIsVMvalueLnt(const FklVMvalue *v);
-FKL_API FklVMvalueLnt *fklCreateVMvalueLnt(FklVM *v);
+FKL_API FklVMvalueLnt *fklVmMakeLnt(FklVM *v);
 
 FKL_API
 void fklVMvalueLntPut(FklVMvalueLnt *ht, const FklVMvalue *v, uint64_t line);

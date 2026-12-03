@@ -110,7 +110,7 @@ static FklVMvalue *_dvec_append(FklVM *vm,
 static inline FklVMvalue *
 create_dvec(FklVM *exe, size_t size, const FklVMvalueType *tp) {
     FKL_ASSERT(tp->token == &DvecMt);
-    FklVMvalue *r = fklCreateVMvalueUd(exe, tp);
+    FklVMvalue *r = fklVmMakeUd(exe, tp);
     FklValueVector *v = &as_dvec(r)->vec;
     fklValueVectorInit(v, size);
     v->size = size;
@@ -120,7 +120,7 @@ create_dvec(FklVM *exe, size_t size, const FklVMvalueType *tp) {
 static inline FklVMvalue *
 create_dvec_with_capacity(FklVM *exe, size_t capacity, FklVMvalueType *tp) {
     FKL_ASSERT(tp->token == &DvecMt);
-    FklVMvalue *r = fklCreateVMvalueUd(exe, tp);
+    FklVMvalue *r = fklVmMakeUd(exe, tp);
     fklValueVectorInit(&as_dvec(r)->vec, capacity);
     return r;
 }
@@ -130,7 +130,7 @@ static inline FklVMvalue *create_dvec2(FklVM *exe,
         FklVMvalue *const *ptr,
         FklVMvalueType *tp) {
     FKL_ASSERT(tp->token == &DvecMt);
-    FklVMvalue *r = fklCreateVMvalueUd(exe, tp);
+    FklVMvalue *r = fklVmMakeUd(exe, tp);
     FklValueVector *v = &as_dvec(r)->vec;
     fklValueVectorInit(v, size);
     v->size = size;
@@ -535,7 +535,7 @@ static int export_dvec_pop7(FKL_CPROC_ARGL) {
     if (v->size)
         FKL_CPROC_RETURN(exe,
                 ctx,
-                fklCreateVMvalueBox(exe, v->base[--v->size]));
+                fklVmMakeBox(exe, v->base[--v->size]));
     else
         FKL_CPROC_RETURN(exe, ctx, FKL_VM_NIL);
     return 0;
@@ -838,7 +838,7 @@ FKL_DLL_EXPORT FklVMvalue **_fklExportSymbolInit(FklVM *vm, uint32_t *num) {
 
 FKL_DLL_EXPORT int _fklImportInit(FKL_IMPORT_DLL_INIT_FUNC_ARGS) {
     FKL_ASSERT(count == EXPORT_NUM);
-    FklVMvalueType *t = fklCreateVMvalueType(exe, dll, &DvecMt, &DvecMt);
+    FklVMvalueType *t = fklVmMakeType(exe, dll, &DvecMt, &DvecMt);
     FklVMvalueDvecDll *dvec_dll = as_dvec_dll(dll);
     dvec_dll->DvecType = t;
     for (size_t i = 0; i < EXPORT_NUM; i++) {
@@ -846,7 +846,7 @@ FKL_DLL_EXPORT int _fklImportInit(FKL_IMPORT_DLL_INIT_FUNC_ARGS) {
         const FklVMvalue *v = exports_and_func[i].v;
         if (FKL_IS_CPROC(v)) {
             const FklVMvalueCproc *from = FKL_VM_CPROC(v);
-            r = fklCreateVMvalueCproc(exe, from->func, dll, from->name);
+            r = fklVmMakeCproc(exe, from->func, dll, from->name);
         }
         FKL_ASSERT(r);
 

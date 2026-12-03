@@ -372,8 +372,8 @@ FklVMvalueType LntType = FKL_VM_TYPE_STATIC_INIT(LntType,
             .update_weak_ref = lnt_ud_update_weak_ref,
         });
 
-FklVMvalueLnt *fklCreateVMvalueLnt(FklVM *vm) {
-    FklVMvalueLnt *r = (FklVMvalueLnt *)fklCreateVMvalueUd(vm, &LntType);
+FklVMvalueLnt *fklVmMakeLnt(FklVM *vm) {
+    FklVMvalueLnt *r = (FklVMvalueLnt *)fklVmMakeUd(vm, &LntType);
 
     fklLineNumHashMapInit(&r->ht);
     return r;

@@ -1306,7 +1306,7 @@ FklVMvalue *fklProcessVMnumAddk(FklVM *exe, FklVMvalue *arg, int8_t k) {
     if (FKL_IS_FIX(arg)) {
         int64_t i = FKL_GET_FIX(arg) + k;
         if (i > FKL_FIX_INT_MAX || i < FKL_FIX_INT_MIN)
-            return fklCreateVMvalueBigIntWithI64(exe, i);
+            return fklVmMakeBigIntWithI64(exe, i);
         else
             return FKL_MAKE_VM_FIX(i);
     } else if (FKL_IS_BIGINT(arg)) {
@@ -1330,7 +1330,7 @@ fklProcessVMnumAddResult(FklVM *exe, int64_t r64, double rd, FklBigInt *bi) {
     else {
         fklAddBigIntI(bi, r64);
         if (fklIsBigIntGtLtFix(bi))
-            r = fklCreateVMvalueBigInt2(exe, bi);
+            r = fklVmMakeBigInt2(exe, bi);
         else
             r = FKL_MAKE_VM_FIX(fklBigIntToI(bi));
     }
@@ -1355,7 +1355,7 @@ FklVMvalue *fklProcessVMnumSubResult(FklVM *exe,
         bi->num = -bi->num;
         fklSubBigIntI(bi, r64);
         if (fklIsBigIntGtLtFix(bi))
-            r = fklCreateVMvalueBigInt2(exe, bi);
+            r = fklVmMakeBigInt2(exe, bi);
         else
             r = FKL_MAKE_VM_FIX(fklBigIntToI(bi));
     } else {
@@ -1363,7 +1363,7 @@ FklVMvalue *fklProcessVMnumSubResult(FklVM *exe,
         if (fklIsFixAddOverflow(p64, -r64)) {
             fklAddBigIntI(bi, p64);
             fklSubBigIntI(bi, r64);
-            r = fklCreateVMvalueBigInt2(exe, bi);
+            r = fklVmMakeBigInt2(exe, bi);
         } else
             r = FKL_MAKE_VM_FIX(p64 - r64);
     }
@@ -1378,7 +1378,7 @@ FklVMvalue *fklProcessVMnumNeg(FklVM *exe, FklVMvalue *prev) {
     else if (FKL_IS_FIX(prev)) {
         int64_t p64 = -FKL_GET_FIX(prev);
         if (p64 > FKL_FIX_INT_MAX)
-            r = fklCreateVMvalueBigIntWithI64(exe, p64);
+            r = fklVmMakeBigIntWithI64(exe, p64);
         else
             r = FKL_MAKE_VM_FIX(p64);
     } else {
@@ -1391,7 +1391,7 @@ FklVMvalue *fklProcessVMnumNeg(FklVM *exe, FklVMvalue *prev) {
         };
 
         if (fklIsBigIntGtLtFix(&bi))
-            r = fklCreateVMvalueBigInt2(exe, &bi);
+            r = fklVmMakeBigInt2(exe, &bi);
         else
             r = FKL_MAKE_VM_FIX(fklBigIntToI(&bi));
     }
@@ -1409,7 +1409,7 @@ fklProcessVMnumMulResult(FklVM *exe, int64_t r64, double rd, FklBigInt *bi) {
         INIT_DEFAULT_BIGINT_1(bi);
         fklMulBigIntI(bi, r64);
         if (fklIsBigIntGtLtFix(bi))
-            r = fklCreateVMvalueBigInt2(exe, bi);
+            r = fklVmMakeBigInt2(exe, bi);
         else
             r = FKL_MAKE_VM_FIX(fklBigIntToI(bi));
     }
@@ -1433,7 +1433,7 @@ FklVMvalue *fklProcessVMnumIdivResult(FklVM *exe,
             fklDivBigInt(&t, bi);
         fklDivBigIntI(&t, r64);
         if (fklIsBigIntGtLtFix(&t))
-            r = fklCreateVMvalueBigInt2(exe, &t);
+            r = fklVmMakeBigInt2(exe, &t);
         else
             r = FKL_MAKE_VM_FIX(fklBigIntToI(&t));
     } else
@@ -1474,7 +1474,7 @@ FklVMvalue *fklProcessVMnumDivResult(FklVM *exe,
             fklDivBigInt(&t, bi);
         fklDivBigIntI(&t, r64);
         if (fklIsBigIntGtLtFix(&t))
-            r = fklCreateVMvalueBigInt2(exe, &t);
+            r = fklVmMakeBigInt2(exe, &t);
         else
             r = FKL_MAKE_VM_FIX(fklBigIntToI(&t));
     } else
@@ -1545,7 +1545,7 @@ FklVMvalue *fklProcessVMnumMod(FklVM *exe, FklVMvalue *fir, FklVMvalue *sec) {
             fklRemBigIntI(&rem, si);
         }
         if (fklIsBigIntGtLtFix(&rem))
-            r = fklCreateVMvalueBigInt2(exe, &rem);
+            r = fklVmMakeBigInt2(exe, &rem);
         else
             r = FKL_MAKE_VM_FIX(fklBigIntToI(&rem));
         fklUninitBigInt(&rem);

@@ -59,7 +59,7 @@ create_uv_error(int err_id, FklVM *exe, FklVMvalueSyncDll *pd) {
     }
 
     FklVMvalue *msg = fklVmMakeStr1(exe, uv_strerror(err_id));
-    return fklCreateVMvalueError(exe, id, msg);
+    return fklVmMakeError(exe, id, msg);
 #undef XX
 }
 
@@ -111,7 +111,7 @@ static int sync_mutex_p(FKL_CPROC_ARGL) { PREDICATE(IS_MUTEX(val)); }
 static int sync_make_mutex(FKL_CPROC_ARGL) {
     FKL_CPROC_CHECK_ARG_NUM(exe, argc, 0);
     FklVMvalueType *tp = as_sync_dll(ctx->dll)->MutexType;
-    FklVMvalue *ud = fklCreateVMvalueUd(exe, tp);
+    FklVMvalue *ud = fklVmMakeUd(exe, tp);
     uv_mutex_t *mutex = &as_mutex(ud)->l;
     int r = uv_mutex_init(mutex);
     CHECK_UV_RESULT(r, exe, ctx->dll);
@@ -181,7 +181,7 @@ static int sync_cond_p(FKL_CPROC_ARGL) { PREDICATE(IS_COND(val)); }
 static int sync_make_cond(FKL_CPROC_ARGL) {
     FKL_CPROC_CHECK_ARG_NUM(exe, argc, 0);
     FklVMvalueType *tp = as_sync_dll(ctx->dll)->CondType;
-    FklVMvalue *ud = fklCreateVMvalueUd(exe, tp);
+    FklVMvalue *ud = fklVmMakeUd(exe, tp);
     int r = uv_cond_init(&as_cond(ud)->c);
     CHECK_UV_RESULT(r, exe, ctx->dll);
     FKL_CPROC_RETURN(exe, ctx, ud);
@@ -267,7 +267,7 @@ static int sync_rwlock_p(FKL_CPROC_ARGL) { PREDICATE(IS_RWLOCK(val)); }
 static int sync_make_rwlock(FKL_CPROC_ARGL) {
     FKL_CPROC_CHECK_ARG_NUM(exe, argc, 0);
     FklVMvalueType *tp = as_sync_dll(ctx->dll)->RwlockType;
-    FklVMvalue *ud = fklCreateVMvalueUd(exe, tp);
+    FklVMvalue *ud = fklVmMakeUd(exe, tp);
     int r = uv_rwlock_init(&as_rwlock(ud)->l);
     CHECK_UV_RESULT(r, exe, ctx->dll);
     FKL_CPROC_RETURN(exe, ctx, ud);
@@ -371,7 +371,7 @@ static int sync_make_sem(FKL_CPROC_ARGL) {
     if (fklIsVMnumberLt0(value_obj))
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_NUMBER_SHOULD_NOT_BE_LT_0, exe);
     FklVMvalueType *tp = as_sync_dll(ctx->dll)->SemType;
-    FklVMvalue *ud = fklCreateVMvalueUd(exe, tp);
+    FklVMvalue *ud = fklVmMakeUd(exe, tp);
     uint64_t v = fklVMgetUint(value_obj);
     int r = uv_sem_init(&as_sem(ud)->s, (unsigned int)v);
     CHECK_UV_RESULT(r, exe, ctx->dll);
@@ -444,7 +444,7 @@ static int sync_make_barrier(FKL_CPROC_ARGL) {
     if (fklIsVMnumberLt0(count_obj))
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_NUMBER_SHOULD_NOT_BE_LT_0, exe);
     FklVMvalueType *tp = as_sync_dll(ctx->dll)->BarrierType;
-    FklVMvalue *ud = fklCreateVMvalueUd(exe, tp);
+    FklVMvalue *ud = fklVmMakeUd(exe, tp);
     uint64_t v = fklVMgetUint(count_obj);
     int r = uv_barrier_init(&as_barrier(ud)->b, (unsigned int)v);
     CHECK_UV_RESULT(r, exe, ctx->dll);
@@ -504,11 +504,11 @@ static const size_t EXPORT_NUM =
 
 static inline void init_sync_public_data(FklVMvalue *dll, FklVM *vm) {
     FklVMvalueSyncDll *pd = as_sync_dll(dll);
-    pd->MutexType = fklCreateVMvalueType(vm, dll, &MutexMt, &MutexMt);
-    pd->RwlockType = fklCreateVMvalueType(vm, dll, &RwlockMt, &RwlockMt);
-    pd->CondType = fklCreateVMvalueType(vm, dll, &CondMt, &CondMt);
-    pd->SemType = fklCreateVMvalueType(vm, dll, &SemMt, &SemMt);
-    pd->BarrierType = fklCreateVMvalueType(vm, dll, &BarrierMt, &BarrierMt);
+    pd->MutexType = fklVmMakeType(vm, dll, &MutexMt, &MutexMt);
+    pd->RwlockType = fklVmMakeType(vm, dll, &RwlockMt, &RwlockMt);
+    pd->CondType = fklVmMakeType(vm, dll, &CondMt, &CondMt);
+    pd->SemType = fklVmMakeType(vm, dll, &SemMt, &SemMt);
+    pd->BarrierType = fklVmMakeType(vm, dll, &BarrierMt, &BarrierMt);
 
 #define XX(code, _) pd->uv_err_sid_##code = fklVMaddSymbolCstr(vm, "UV_" #code);
     UV_ERRNO_MAP(XX);
@@ -533,7 +533,7 @@ FKL_DLL_EXPORT int _fklImportInit(FKL_IMPORT_DLL_INIT_FUNC_ARGS) {
     for (size_t i = 0; i < EXPORT_NUM; i++) {
         FklVMcFunc func = exports_and_func[i].f;
         const char *name = exports_and_func[i].sym;
-        FklVMvalue *cproc = fklCreateVMvalueCproc(exe, func, dll, name);
+        FklVMvalue *cproc = fklVmMakeCproc(exe, func, dll, name);
         values[i] = cproc;
     }
     return 0;

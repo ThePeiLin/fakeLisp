@@ -26,7 +26,7 @@ int isFuvDir(const FklVMvalue *v) {
 FklVMvalue *
 createFuvDir(FklVM *vm, const FuvValueDll *dll, uv_fs_t *req, size_t nentries) {
     FklVMvalueType *tp = dll->DirType;
-    FklVMvalue *v = fklCreateVMvalueUd(vm, tp);
+    FklVMvalue *v = fklVmMakeUd(vm, tp);
 
     FuvValueDir *dir_ud = FUV_DIR(v);
     dir_ud->dir = req->ptr;
@@ -42,7 +42,7 @@ createFuvDir(FklVM *vm, const FuvValueDll *dll, uv_fs_t *req, size_t nentries) {
 }
 
 FklVMvalueType *createFuvDirType(FklVM *vm, FklVMvalue *dll) {
-    return fklCreateVMvalueType(vm, dll, &FuvDirMt, &FuvDirMt);
+    return fklVmMakeType(vm, dll, &FuvDirMt, &FuvDirMt);
 }
 
 int isFuvDirUsing(FklVMvalue *dir) { return FUV_DIR(dir)->req != NULL; }

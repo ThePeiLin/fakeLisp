@@ -36,7 +36,7 @@ static inline FklVMvalueCgEnv *init_codegen_info_impl(DebugCtx *ctx,
     // 防止 eval 创建的 proto 不会被清理
     env->child_proc_protos.size = proto->child_proto_count;
 
-    FklVMvalueCgEnv *new_env = fklCreateVMvalueCgEnv(&ctx->cg_ctx,
+    FklVMvalueCgEnv *new_env = fklVmMakeCgEnv(&ctx->cg_ctx,
             &(const FklCgEnvCreateArgs){
                 .prev_env = env,
                 .prev_ms = NULL,
@@ -46,7 +46,7 @@ static inline FklVMvalueCgEnv *init_codegen_info_impl(DebugCtx *ctx,
                 .line = 1,
             });
     new_env->is_debugging = 1;
-    ctx->eval_info = fklCreateVMvalueCgInfo(&ctx->cg_ctx, NULL, NULL, NULL);
+    ctx->eval_info = fklVmMakeCgInfo(&ctx->cg_ctx, NULL, NULL, NULL);
 
     *penv = env;
     ctx->eval_env = new_env;
@@ -111,8 +111,8 @@ static inline FklVMvalueProc *compile_eval_expression(DebugCtx *ctx,
             *err = BDB_EVAL_ERR_IMPORT;
             return NULL;
         }
-        FklVMvalueProto *proto = fklCreateVMvalueProto2(vm, exp_env);
-        FklVMvalue *proc = fklCreateVMvalueProc(vm, code, proto);
+        FklVMvalueProto *proto = fklVmMakeProto2(vm, exp_env);
+        FklVMvalue *proc = fklVmMakeProc(vm, code, proto);
         ret = FKL_VM_PROC(proc);
 
         // 设置对内建符号的引用
@@ -247,7 +247,7 @@ BdbWrapper bdbCallEvalProc(DebugCtx *ctx,
             ctx->backtrace_list = v;
         }
     } else {
-        ret = bdbWrap(fklCreateVMvalueBox(reached_thread, r.v));
+        ret = bdbWrap(fklVmMakeBox(reached_thread, r.v));
     }
 
     fklVMrecover(reached_thread, &recover_args);

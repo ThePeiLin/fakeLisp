@@ -40,7 +40,7 @@ static inline int pre_compile(const char *main_file_name,
     const char *main_dir = ctx.main_file_real_path_dir;
     fklChdir(main_dir);
 
-    FklVMvalueCgInfo *info = fklCreateVMvalueCgInfo(&ctx,
+    FklVMvalueCgInfo *info = fklVmMakeCgInfo(&ctx,
             NULL,
             rp,
             &(FklCgInfoArgs){
@@ -60,9 +60,9 @@ static inline int pre_compile(const char *main_file_name,
         goto pre_compile_exit;
     }
 
-    FklVMvalueProto *proto = fklCreateVMvalueProto2(&gc->gcvm, ctx.main_env);
+    FklVMvalueProto *proto = fklVmMakeProto2(&gc->gcvm, ctx.main_env);
     fklPrintUndefinedRef(ctx.main_env->prev, &gc->err_out);
-    FklVMvalue *proc = fklCreateVMvalueProc(&gc->gcvm, co, proto);
+    FklVMvalue *proc = fklVmMakeProc(&gc->gcvm, co, proto);
 
     outputname = (char *)fklZmalloc(sizeof(char) * (strlen(rp) + 2));
 
@@ -129,7 +129,7 @@ static inline int compile(const char *filename,
     fklInitCgCtx(&ctx, desc, fklDupDir(rp), &gc->gcvm);
 
     fklChdir(ctx.main_file_real_path_dir);
-    FklVMvalueCgInfo *info = fklCreateVMvalueCgInfo(&ctx,
+    FklVMvalueCgInfo *info = fklVmMakeCgInfo(&ctx,
             NULL,
             rp,
             &(FklCgInfoArgs){
@@ -150,7 +150,7 @@ static inline int compile(const char *filename,
         goto compile_exit;
     }
 
-    FklVMvalueProto *proto = fklCreateVMvalueProto2(&gc->gcvm, ctx.main_env);
+    FklVMvalueProto *proto = fklVmMakeProto2(&gc->gcvm, ctx.main_env);
     fklPrintUndefinedRef(ctx.main_env->prev, &gc->err_out);
     (void)proto;
 
@@ -166,8 +166,8 @@ static inline int compile(const char *filename,
     }
     fklZfree(rp);
 
-    FklVMvalueProto *pt = fklCreateVMvalueProto2(&gc->gcvm, ctx.main_env);
-    FklVMvalue *proc = fklCreateVMvalueProc(&gc->gcvm, co, pt);
+    FklVMvalueProto *pt = fklVmMakeProto2(&gc->gcvm, ctx.main_env);
+    FklVMvalue *proc = fklVmMakeProc(&gc->gcvm, co, pt);
     vm = fklCreateVM(proc, gc);
 
     FKL_ASSERT(vm->top_frame->type == FKL_FRAME_COMPOUND);

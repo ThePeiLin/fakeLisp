@@ -63,7 +63,7 @@ FklVMvalue *fklVMvalueHeaderWildcard(void);
 
 FKL_API
 FklVMvalue *
-fklCreateVMvalueSlot(FklVM *, FklVMvalue *s, FklPmatchExpandType expand);
+fklVmMakeSlot(FklVM *, FklVMvalue *s, FklPmatchExpandType expand);
 
 FKL_API
 int fklIsVMvalueSlot(const FklVMvalue *s);

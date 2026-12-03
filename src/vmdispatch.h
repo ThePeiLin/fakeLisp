@@ -56,8 +56,8 @@ void fklVMexecuteInstruction(FklVM *exe,
         break;
     case FKL_OP_PUSH_BOX:
         FKL_VM_PUSH_VALUE(exe,
-                sA(ins) ? fklCreateVMvalueBox(exe, FKL_VM_POP_TOP_VALUE(exe))
-                        : fklCreateVMvalueBoxNil(exe));
+                sA(ins) ? fklVmMakeBox(exe, FKL_VM_POP_TOP_VALUE(exe))
+                        : fklVmMakeBoxNil(exe));
         break;
     case FKL_OP_PUSH_LIST_0: {
         FklVMvalue *last = FKL_VM_POP_TOP_VALUE(exe);
@@ -91,13 +91,13 @@ void fklVMexecuteInstruction(FklVM *exe,
     } break;
     case FKL_OP_PUSH_HASHEQ_0: {
         FklVMvalue *hash;
-        hash = fklCreateVMvalueHashEq(exe);
+        hash = fklVmMakeHashEq(exe);
         goto push_hash_0;
     case FKL_OP_PUSH_HASHEQV_0:
-        hash = fklCreateVMvalueHashEqv(exe);
+        hash = fklVmMakeHashEqv(exe);
         goto push_hash_0;
     case FKL_OP_PUSH_HASHEQUAL_0:
-        hash = fklCreateVMvalueHashEqual(exe);
+        hash = fklVmMakeHashEqual(exe);
         uint32_t bp;
     push_hash_0:
         bp = exe->bp;
@@ -126,7 +126,7 @@ void fklVMexecuteInstruction(FklVM *exe,
     case FKL_OP_MAKE_PROC: {
         size = uC(ins);
         FklVMvalueProto *proto = fklVMvalueProto(FKL_VM_GET_TOP_VALUE(exe));
-        FklVMvalue *proc = fklCreateVMvalueProc3(exe, frame, size, proto);
+        FklVMvalue *proc = fklVmMakeProc3(exe, frame, size, proto);
         FKL_VM_GET_TOP_VALUE(exe) = proc;
         frame->pc += size;
     } break;
@@ -515,7 +515,7 @@ void fklVMexecuteInstruction(FklVM *exe,
             FklVMvalue *a = FKL_VM_POP_TOP_VALUE(exe);
             if (FKL_IS_BIGINT(a)) {
                 FKL_VM_PUSH_VALUE(exe,
-                        fklCreateVMvalueBigIntWithOther(exe, FKL_VM_BI(a)));
+                        fklVmMakeBigIntWithOther(exe, FKL_VM_BI(a)));
             } else if (FKL_IS_F64(a)) {
                 FKL_VM_PUSH_VALUE(exe, fklVmMakeF64(exe, FKL_VM_F64(a)));
             } else if (FKL_IS_FIX(a)) {
@@ -594,7 +594,7 @@ void fklVMexecuteInstruction(FklVM *exe,
             FklVMvalue *a = FKL_VM_POP_TOP_VALUE(exe);
             if (FKL_IS_BIGINT(a))
                 FKL_VM_PUSH_VALUE(exe,
-                        fklCreateVMvalueBigIntWithOther(exe, FKL_VM_BI(a)));
+                        fklVmMakeBigIntWithOther(exe, FKL_VM_BI(a)));
             else if (FKL_IS_F64(a))
                 FKL_VM_PUSH_VALUE(exe, fklVmMakeF64(exe, FKL_VM_F64(a)));
             else if (FKL_IS_FIX(a))

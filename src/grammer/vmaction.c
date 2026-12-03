@@ -187,7 +187,7 @@ static inline void *prod_action_dec_integer(FklProdActionArgs *args,
     const FklString *str = FKL_VM_STR((FklVMvalue *)nodes[0].ast);
     int64_t i = strtoll(str->str, NULL, 10);
     if (i > FKL_FIX_INT_MAX || i < FKL_FIX_INT_MIN)
-        return fklCreateVMvalueBigIntWithDecString(exe, str);
+        return fklVmMakeBigIntWithDecString(exe, str);
     else
         return FKL_MAKE_VM_FIX(i);
 }
@@ -202,7 +202,7 @@ static inline void *prod_action_hex_integer(FklProdActionArgs *args,
     const FklString *str = FKL_VM_STR((FklVMvalue *)nodes[0].ast);
     int64_t i = strtoll(str->str, NULL, 16);
     if (i > FKL_FIX_INT_MAX || i < FKL_FIX_INT_MIN)
-        return fklCreateVMvalueBigIntWithHexString(exe, str);
+        return fklVmMakeBigIntWithHexString(exe, str);
     else
         return FKL_MAKE_VM_FIX(i);
 }
@@ -217,7 +217,7 @@ static inline void *prod_action_oct_integer(FklProdActionArgs *args,
     const FklString *str = FKL_VM_STR((FklVMvalue *)nodes[0].ast);
     int64_t i = strtoll(str->str, NULL, 8);
     if (i > FKL_FIX_INT_MAX || i < FKL_FIX_INT_MIN)
-        return fklCreateVMvalueBigIntWithOctString(exe, str);
+        return fklVmMakeBigIntWithOctString(exe, str);
     else
         return FKL_MAKE_VM_FIX(i);
 }
@@ -251,7 +251,7 @@ static inline void *prod_action_box(FklProdActionArgs *args,
         size_t line) {
     const FklVMparseCtx *c = (const FklVMparseCtx *)ctx;
     FklVM *exe = c->exe;
-    FklVMvalue *r = fklCreateVMvalueBox(exe, nodes[1].ast);
+    FklVMvalue *r = fklVmMakeBox(exe, nodes[1].ast);
     put_line_number(c, r, line);
     return r;
 }
@@ -383,7 +383,7 @@ static inline void *prod_action_hasheq(FklProdActionArgs *args,
     FklVM *exe = c->exe;
 
     FklVMvalue *list = nodes[1].ast;
-    FklVMvalue *r = fklCreateVMvalueHashEq(exe);
+    FklVMvalue *r = fklVmMakeHashEq(exe);
     for (; FKL_IS_PAIR(list); list = FKL_VM_CDR(list)) {
         FklVMvalue *key_value = FKL_VM_CAR(list);
         fklVMhashTableSet(FKL_VM_HASH(r),
@@ -403,7 +403,7 @@ static inline void *prod_action_hasheqv(FklProdActionArgs *args,
     FklVM *exe = c->exe;
 
     FklVMvalue *list = nodes[1].ast;
-    FklVMvalue *r = fklCreateVMvalueHashEqv(exe);
+    FklVMvalue *r = fklVmMakeHashEqv(exe);
     for (; FKL_IS_PAIR(list); list = FKL_VM_CDR(list)) {
         FklVMvalue *key_value = FKL_VM_CAR(list);
         fklVMhashTableSet(FKL_VM_HASH(r),
@@ -423,7 +423,7 @@ static inline void *prod_action_hashequal(FklProdActionArgs *args,
     FklVM *exe = c->exe;
 
     FklVMvalue *list = nodes[1].ast;
-    FklVMvalue *r = fklCreateVMvalueHashEqual(exe);
+    FklVMvalue *r = fklVmMakeHashEqual(exe);
     for (; FKL_IS_PAIR(list); list = FKL_VM_CDR(list)) {
         FklVMvalue *key_value = FKL_VM_CAR(list);
         fklVMhashTableSet(FKL_VM_HASH(r),

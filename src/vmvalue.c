@@ -109,7 +109,7 @@ FklVMvalue *fklCopyVMlist(FklVM *vm, const FklVMvalue *obj) {
 static inline FklVMvalue *obj_copy(FklVM *vm, const FklVMvalue *obj) {
     switch (obj->type_) {
     case FKL_TYPE_BIGINT:
-        return fklCreateVMvalueBigIntWithOther(vm, FKL_VM_BI(obj));
+        return fklVmMakeBigIntWithOther(vm, FKL_VM_BI(obj));
         break;
 
     case FKL_TYPE_STR:
@@ -130,7 +130,7 @@ static inline FklVMvalue *obj_copy(FklVM *vm, const FklVMvalue *obj) {
         break;
 
     case FKL_TYPE_BOX:
-        return fklCreateVMvalueBox(vm, FKL_VM_BOX(obj));
+        return fklVmMakeBox(vm, FKL_VM_BOX(obj));
         break;
 
     case FKL_TYPE_USERDATA: {
@@ -142,7 +142,7 @@ static inline FklVMvalue *obj_copy(FklVM *vm, const FklVMvalue *obj) {
 
     case FKL_TYPE_HASHTABLE: {
         FklVMvalueHash *ht = FKL_VM_HASH(obj);
-        FklVMvalue *r = fklCreateVMvalueHashEq(vm);
+        FklVMvalue *r = fklVmMakeHashEq(vm);
         FklVMvalueHash *nht = FKL_VM_HASH(r);
         nht->eq_type = ht->eq_type;
         for (FklValueHashMapNode *list = ht->ht.first; list;
@@ -1273,7 +1273,7 @@ fklVmMakeVec2(FklVM *exe, size_t size, FklVMvalue *const *ptr) {
     return r;
 }
 
-FklVMvalue *fklCreateVMvalueBox(FklVM *exe, FklVMvalue *b) {
+FklVMvalue *fklVmMakeBox(FklVM *exe, FklVMvalue *b) {
     FklVMvalue *r = NEW_OBJ(FklVMvalueBox);
     FKL_ASSERT(r);
     r->type_ = FKL_TYPE_BOX;
@@ -1282,7 +1282,7 @@ FklVMvalue *fklCreateVMvalueBox(FklVM *exe, FklVMvalue *b) {
     return r;
 }
 
-FklVMvalue *fklCreateVMvalueBoxNil(FklVM *exe) {
+FklVMvalue *fklVmMakeBoxNil(FklVM *exe) {
     FklVMvalue *r = NEW_OBJ(FklVMvalueBox);
     FKL_ASSERT(r);
     r->type_ = FKL_TYPE_BOX;
@@ -1468,22 +1468,22 @@ FklVMvalueType ErrorType = FKL_VM_TYPE_STATIC_INIT(ErrorType,
         });
 
 FklVMvalue *
-fklCreateVMvalueError(FklVM *exe, FklVMvalue *type, FklVMvalue *message) {
+fklVmMakeError(FklVM *exe, FklVMvalue *type, FklVMvalue *message) {
     FKL_ASSERT(FKL_IS_SYM(type) && FKL_IS_STR(message));
-    FklVMvalue *r = fklCreateVMvalueUd(exe, &ErrorType);
+    FklVMvalue *r = fklVmMakeUd(exe, &ErrorType);
     FklVMvalueError *err = FKL_VM_ERR(r);
     err->type = type;
     err->message = message;
     return r;
 }
 
-FklVMvalue *fklCreateVMvalueError2(FklVM *exe,
+FklVMvalue *fklVmMakeError2(FklVM *exe,
         FklVMvalue *type,
         const char *fmt,
         size_t count,
         FklVMvalue *values[]) {
     FklVMvalue *msg = fklVMformatToString(exe, fmt, count, values);
-    FklVMvalue *r = fklCreateVMvalueError(exe, type, msg);
+    FklVMvalue *r = fklVmMakeError(exe, type, msg);
     return r;
 }
 
@@ -1535,9 +1535,9 @@ FKL_VM_TYPE_ATTR FklVMvalueType ChanlType = FKL_VM_TYPE_STATIC_INIT(ChanlType,
             .atomic = _chanl_userdata_atomic,
         });
 
-FklVMvalue *fklCreateVMvalueChanl(FklVM *exe, uint32_t qsize) {
+FklVMvalue *fklVmMakeChanl(FklVM *exe, uint32_t qsize) {
     size_t extra_size = qsize * sizeof(FklVMvalue *);
-    FklVMvalue *r = fklCreateVMvalueUd2(exe, &ChanlType, extra_size);
+    FklVMvalue *r = fklVmMakeUd2(exe, &ChanlType, extra_size);
     FklVMvalueChanl *ch = FKL_VM_CHANL(r);
     ch->qsize = qsize;
     uv_mutex_init(&ch->lock);
@@ -1582,8 +1582,8 @@ void fklInitVMvalueFp(FklVMvalueFp *vfp, FILE *fp, FklVMfpRW rw) {
     *vfp = VM_FP_STATIC_INIT(fp, rw);
 }
 
-FklVMvalue *fklCreateVMvalueFp(FklVM *exe, FILE *fp, FklVMfpRW rw) {
-    FklVMvalue *r = fklCreateVMvalueUd(exe, &FpType);
+FklVMvalue *fklVmMakeFp(FklVM *exe, FILE *fp, FklVMfpRW rw) {
+    FklVMvalue *r = fklVmMakeUd(exe, &FpType);
     FklVMvalueFp *vfp = FKL_VM_FP(r);
     vfp->fp = fp;
     vfp->rw = rw;
@@ -1595,13 +1595,13 @@ int fklIsVMvalueFp(const FklVMvalue *v) {
 }
 
 FklVMvalue *
-fklCreateVMvalueBigIntWithString(FklVM *exe, const FklString *str, int base) {
+fklVmMakeBigIntWithString(FklVM *exe, const FklString *str, int base) {
     if (base == 10)
-        return fklCreateVMvalueBigIntWithDecString(exe, str);
+        return fklVmMakeBigIntWithDecString(exe, str);
     else if (base == 16)
-        return fklCreateVMvalueBigIntWithHexString(exe, str);
+        return fklVmMakeBigIntWithHexString(exe, str);
     else
-        return fklCreateVMvalueBigIntWithOctString(exe, str);
+        return fklVmMakeBigIntWithOctString(exe, str);
 }
 
 typedef struct {
@@ -1611,7 +1611,7 @@ typedef struct {
 
 static FklBigIntDigit *vmbigint_alloc_cb(void *ptr, size_t size) {
     VMbigIntInitCtx *ctx = (VMbigIntInitCtx *)ptr;
-    ctx->bi = fklCreateVMvalueBigInt(ctx->exe, size);
+    ctx->bi = fklVmMakeBigInt(ctx->exe, size);
     return FKL_VM_BI(ctx->bi)->digits;
 }
 
@@ -1626,7 +1626,7 @@ static const FklBigIntInitWithCharBufMethodTable
             .num = vmbigint_num_cb,
         };
 
-FklVMvalue *fklCreateVMvalueBigIntWithDecString(FklVM *exe,
+FklVMvalue *fklVmMakeBigIntWithDecString(FklVM *exe,
         const FklString *str) {
     VMbigIntInitCtx ctx = {
         .exe = exe,
@@ -1639,7 +1639,7 @@ FklVMvalue *fklCreateVMvalueBigIntWithDecString(FklVM *exe,
     return ctx.bi;
 }
 
-FklVMvalue *fklCreateVMvalueBigIntWithHexString(FklVM *exe,
+FklVMvalue *fklVmMakeBigIntWithHexString(FklVM *exe,
         const FklString *str) {
     VMbigIntInitCtx ctx = {
         .exe = exe,
@@ -1652,7 +1652,7 @@ FklVMvalue *fklCreateVMvalueBigIntWithHexString(FklVM *exe,
     return ctx.bi;
 }
 
-FklVMvalue *fklCreateVMvalueBigIntWithOctString(FklVM *exe,
+FklVMvalue *fklVmMakeBigIntWithOctString(FklVM *exe,
         const FklString *str) {
     VMbigIntInitCtx ctx = {
         .exe = exe,
@@ -1665,7 +1665,7 @@ FklVMvalue *fklCreateVMvalueBigIntWithOctString(FklVM *exe,
     return ctx.bi;
 }
 
-FklVMvalue *fklCreateVMvalueBigInt(FklVM *exe, size_t size) {
+FklVMvalue *fklVmMakeBigInt(FklVM *exe, size_t size) {
     FklVMvalue *r = (FklVMvalue *)fklZcalloc(1,
             sizeof(FklVMvalueBigInt) + size * sizeof(FklBigIntDigit));
     FKL_ASSERT(r);
@@ -1676,9 +1676,9 @@ FklVMvalue *fklCreateVMvalueBigInt(FklVM *exe, size_t size) {
     return r;
 }
 
-FklVMvalue *fklCreateVMvalueBigInt2(FklVM *exe, const FklBigInt *bi) {
+FklVMvalue *fklVmMakeBigInt2(FklVM *exe, const FklBigInt *bi) {
     FKL_ASSERT(fklIsBigIntGtLtFix(bi));
-    FklVMvalue *r = fklCreateVMvalueBigInt(exe, fklAbs(bi->num));
+    FklVMvalue *r = fklVmMakeBigInt(exe, fklAbs(bi->num));
     FklVMvalueBigInt *b = FKL_VM_BI(r);
     FklBigInt t = {
         .digits = b->digits,
@@ -1692,9 +1692,9 @@ FklVMvalue *fklCreateVMvalueBigInt2(FklVM *exe, const FklBigInt *bi) {
 }
 
 FklVMvalue *
-fklCreateVMvalueBigInt3(FklVM *exe, const FklBigInt *bi, size_t size) {
+fklVmMakeBigInt3(FklVM *exe, const FklBigInt *bi, size_t size) {
     FKL_ASSERT(size >= (size_t)fklAbs(bi->num));
-    FklVMvalue *r = fklCreateVMvalueBigInt(exe, fklAbs(bi->num));
+    FklVMvalue *r = fklVmMakeBigInt(exe, fklAbs(bi->num));
     FklVMvalueBigInt *b = FKL_VM_BI(r);
     FklBigInt t = {
         .digits = b->digits,
@@ -1708,7 +1708,7 @@ fklCreateVMvalueBigInt3(FklVM *exe, const FklBigInt *bi, size_t size) {
     return r;
 }
 
-FklVMvalue *fklCreateVMvalueBigIntWithI64(FklVM *exe, int64_t i) {
+FklVMvalue *fklVmMakeBigIntWithI64(FklVM *exe, int64_t i) {
     FklBigIntDigit digits[FKL_MAX_INT64_DIGITS_COUNT];
     FklBigInt bi = {
         .digits = digits,
@@ -1718,10 +1718,10 @@ FklVMvalue *fklCreateVMvalueBigIntWithI64(FklVM *exe, int64_t i) {
     };
     fklSetBigIntI(&bi, i);
     FKL_ASSERT(fklIsBigIntGtLtFix(&bi));
-    return fklCreateVMvalueBigInt2(exe, &bi);
+    return fklVmMakeBigInt2(exe, &bi);
 }
 
-FklVMvalue *fklCreateVMvalueBigIntWithU64(FklVM *exe, uint64_t u) {
+FklVMvalue *fklVmMakeBigIntWithU64(FklVM *exe, uint64_t u) {
     FklBigIntDigit digits[FKL_MAX_INT64_DIGITS_COUNT];
     FklBigInt bi = {
         .digits = digits,
@@ -1731,10 +1731,10 @@ FklVMvalue *fklCreateVMvalueBigIntWithU64(FklVM *exe, uint64_t u) {
     };
     fklSetBigIntU(&bi, u);
     FKL_ASSERT(fklIsBigIntGtLtFix(&bi));
-    return fklCreateVMvalueBigInt2(exe, &bi);
+    return fklVmMakeBigInt2(exe, &bi);
 }
 
-FklVMvalue *fklCreateVMvalueBigIntWithF64(FklVM *exe, double d) {
+FklVMvalue *fklVmMakeBigIntWithF64(FklVM *exe, double d) {
     FklBigIntDigit digits[FKL_MAX_INT64_DIGITS_COUNT];
     FklBigInt bi = {
         .digits = digits,
@@ -1744,12 +1744,12 @@ FklVMvalue *fklCreateVMvalueBigIntWithF64(FklVM *exe, double d) {
     };
     fklSetBigIntD(&bi, d);
     FKL_ASSERT(fklIsBigIntGtLtFix(&bi));
-    return fklCreateVMvalueBigInt2(exe, &bi);
+    return fklVmMakeBigInt2(exe, &bi);
 }
 
 FklVMvalue *fklVMbigIntAddI(FklVM *exe, const FklVMvalueBigInt *a, int64_t b) {
     FklVMvalue *r =
-            fklCreateVMvalueBigIntWithOther2(exe, a, fklAbs(a->num) + 1);
+            fklVmMakeBigIntWithOther2(exe, a, fklAbs(a->num) + 1);
     FklVMvalueBigInt *a0 = FKL_VM_BI(r);
     FklBigInt a1 = {
         .digits = a0->digits,
@@ -1765,7 +1765,7 @@ FklVMvalue *fklVMbigIntAddI(FklVM *exe, const FklVMvalueBigInt *a, int64_t b) {
 
 FklVMvalue *fklVMbigIntSubI(FklVM *exe, const FklVMvalueBigInt *a, int64_t b) {
     FklVMvalue *r =
-            fklCreateVMvalueBigIntWithOther2(exe, a, fklAbs(a->num) + 1);
+            fklVmMakeBigIntWithOther2(exe, a, fklAbs(a->num) + 1);
     FklVMvalueBigInt *a0 = FKL_VM_BI(r);
     FklBigInt a1 = {
         .digits = a0->digits,
@@ -1779,7 +1779,7 @@ FklVMvalue *fklVMbigIntSubI(FklVM *exe, const FklVMvalueBigInt *a, int64_t b) {
     return r;
 }
 
-FklVMvalue *fklCreateVMvalueProc2(FklVM *exe,
+FklVMvalue *fklVmMakeProc2(FklVM *exe,
         const FklIns *spc,
         uint64_t cpc,
         FklVMvalue *bcl,
@@ -1804,12 +1804,12 @@ FklVMvalue *fklCreateVMvalueProc2(FklVM *exe,
 }
 
 FklVMvalue *
-fklCreateVMvalueProc(FklVM *exe, FklVMvalue *codeObj, FklVMvalueProto *pt) {
+fklVmMakeProc(FklVM *exe, FklVMvalue *codeObj, FklVMvalueProto *pt) {
     FklByteCode *bc = &FKL_VM_CO(codeObj)->bc;
-    return fklCreateVMvalueProc2(exe, bc->code, bc->len, codeObj, pt);
+    return fklVmMakeProc2(exe, bc->code, bc->len, codeObj, pt);
 }
 
-FklVMvalue *fklCreateVMvalueHash(FklVM *exe, FklHashTableEqType type) {
+FklVMvalue *fklVmMakeHash(FklVM *exe, FklHashTableEqType type) {
     FklVMvalue *r = NEW_OBJ(FklVMvalueHash);
     FKL_ASSERT(r);
     r->type_ = FKL_TYPE_HASHTABLE;
@@ -1819,7 +1819,7 @@ FklVMvalue *fklCreateVMvalueHash(FklVM *exe, FklHashTableEqType type) {
     return r;
 }
 
-FklVMvalue *fklCreateVMvalueHashEq(FklVM *exe) {
+FklVMvalue *fklVmMakeHashEq(FklVM *exe) {
     FklVMvalue *r = NEW_OBJ(FklVMvalueHash);
     FKL_ASSERT(r);
     r->type_ = FKL_TYPE_HASHTABLE;
@@ -1829,7 +1829,7 @@ FklVMvalue *fklCreateVMvalueHashEq(FklVM *exe) {
     return r;
 }
 
-FklVMvalue *fklCreateVMvalueHashEqv(FklVM *exe) {
+FklVMvalue *fklVmMakeHashEqv(FklVM *exe) {
     FklVMvalue *r = NEW_OBJ(FklVMvalueHash);
     FKL_ASSERT(r);
     r->type_ = FKL_TYPE_HASHTABLE;
@@ -1839,7 +1839,7 @@ FklVMvalue *fklCreateVMvalueHashEqv(FklVM *exe) {
     return r;
 }
 
-FklVMvalue *fklCreateVMvalueHashEqual(FklVM *exe) {
+FklVMvalue *fklVmMakeHashEqual(FklVM *exe) {
     FklVMvalue *r = NEW_OBJ(FklVMvalueHash);
     FKL_ASSERT(r);
     r->type_ = FKL_TYPE_HASHTABLE;
@@ -1879,18 +1879,18 @@ FKL_VM_TYPE_ATTR FklVMvalueType CodeObjType =
                     .finalize = _code_obj_userdata_finalize,
                 });
 
-FklVMvalue *fklCreateVMvalueCodeObj1(FklVM *exe) {
-    FklVMvalue *r = fklCreateVMvalueUd(exe, &CodeObjType);
+FklVMvalue *fklVmMakeCodeObj1(FklVM *exe) {
+    FklVMvalue *r = fklVmMakeUd(exe, &CodeObjType);
     fklInitByteCodelnt(FKL_VM_CO(r), 0);
     return r;
 }
 
-FklVMvalue *fklCreateVMvalueCodeObjExt(FklVM *exe,
+FklVMvalue *fklVmMakeCodeObjExt(FklVM *exe,
         FklIns ins,
         FklVMvalue *fid,
         size_t line,
         uint32_t scope) {
-    FklVMvalue *r = fklCreateVMvalueCodeObj1(exe);
+    FklVMvalue *r = fklVmMakeCodeObj1(exe);
     fklInitByteCodelnt(FKL_VM_CO(r), 1);
     fklInitSingleInsBcl(FKL_VM_CO(r), ins, fid, line, scope);
     return r;
@@ -1945,7 +1945,7 @@ FklVMvalueType DllType = FKL_VM_TYPE_STATIC_INIT(DllType,
         });
 
 FklVMvalue *
-fklCreateVMvalueDll(FklVM *exe, FklVMvalue *rp_v, FklVMvalue **errorStr) {
+fklVmMakeDll(FklVM *exe, FklVMvalue *rp_v, FklVMvalue **errorStr) {
     FKL_ASSERT(FKL_IS_SYM(rp_v));
     const char *rp = FKL_VM_SYM(rp_v)->str;
     uv_lib_t lib;
@@ -1964,9 +1964,9 @@ fklCreateVMvalueDll(FklVM *exe, FklVMvalue *rp_v, FklVMvalue **errorStr) {
 
     FklVMvalue *r = NULL;
     if (state_desc == NULL) {
-        r = fklCreateVMvalueUd(exe, &DllType);
+        r = fklVmMakeUd(exe, &DllType);
     } else {
-        r = fklCreateVMvalueUdSized(exe, &DllType, state_desc->size);
+        r = fklVmMakeUdSized(exe, &DllType, state_desc->size);
     }
 
     FklVMvalueDll *dll = FKL_VM_DLL(r);
@@ -1981,7 +1981,7 @@ int fklIsVMvalueDll(const FklVMvalue *v) {
     return FKL_IS_USERDATA(v) && FKL_VM_UD(v)->tp_->token == &DllType.mt;
 }
 
-FklVMvalue *fklCreateVMvalueCproc(FklVM *exe,
+FklVMvalue *fklVmMakeCproc(FklVM *exe,
         FklVMcFunc func,
         FklVMvalue *dll,
         const char *name) {
@@ -1996,7 +1996,7 @@ FklVMvalue *fklCreateVMvalueCproc(FklVM *exe,
     return r;
 }
 
-FklVMvalue *fklCreateVMvalueUd(FklVM *exe, const FklVMvalueType *t) {
+FklVMvalue *fklVmMakeUd(FklVM *exe, const FklVMvalueType *t) {
     FklVMvalue *r = (FklVMvalue *)fklZcalloc(1, t->mt.size);
     FKL_ASSERT(r);
     r->type_ = FKL_TYPE_USERDATA;
@@ -2007,7 +2007,7 @@ FklVMvalue *fklCreateVMvalueUd(FklVM *exe, const FklVMvalueType *t) {
 }
 
 FklVMvalue *
-fklCreateVMvalueUd2(FklVM *exe, const FklVMvalueType *t, size_t extra_size) {
+fklVmMakeUd2(FklVM *exe, const FklVMvalueType *t, size_t extra_size) {
     FklVMvalue *r = (FklVMvalue *)fklZcalloc(1, t->mt.size + extra_size);
     FKL_ASSERT(r);
     r->type_ = FKL_TYPE_USERDATA;
@@ -2017,7 +2017,7 @@ fklCreateVMvalueUd2(FklVM *exe, const FklVMvalueType *t, size_t extra_size) {
     return r;
 }
 
-FklVMvalue *fklCreateVMvalueUdSized(FklVM *exe,
+FklVMvalue *fklVmMakeUdSized(FklVM *exe,
         const FklVMvalueType *t,
         size_t actual_size) {
     if (actual_size < t->mt.size) {
@@ -2244,14 +2244,14 @@ int fklIsVMvalueLib(const FklVMvalue *v) {
 }
 
 FklVMvalueLib *
-fklCreateVMvalueLib(FklVM *exe, FklVMvalue *name, const FklVMvalueVec *names) {
+fklVmMakeLib(FklVM *exe, FklVMvalue *name, const FklVMvalueVec *names) {
     FKL_ASSERT(FKL_IS_SYM(name));
     FklVMvalueLib *r = NULL;
     size_t const count = names->size;
     size_t const total_count = count << 1;
     size_t extra_size = total_count * sizeof(r->values[0]);
 
-    r = (FklVMvalueLib *)fklCreateVMvalueUd2(exe, &LibType, extra_size);
+    r = (FklVMvalueLib *)fklVmMakeUd2(exe, &LibType, extra_size);
     uv_mutex_init_recursive(&r->lock);
     r->name = name;
     r->count = (uint32_t)count;
@@ -2329,14 +2329,14 @@ int fklIsVMvalueWeakHashEq(const FklVMvalue *v) {
     return FKL_IS_USERDATA(v) && FKL_VM_UD(v)->tp_->token == &WeakHashEqType.mt;
 }
 
-FklVMvalueWeakHashEq *fklCreateVMvalueWeakHashEq(FklVM *vm) {
-    return fklCreateVMvalueWeakHashEq2(vm, FKL_WEAK_MAP_V);
+FklVMvalueWeakHashEq *fklVmMakeWeakHashEq(FklVM *vm) {
+    return fklVmMakeWeakHashEq2(vm, FKL_WEAK_MAP_V);
 }
 
-FklVMvalueWeakHashEq *fklCreateVMvalueWeakHashEq2(FklVM *vm,
+FklVMvalueWeakHashEq *fklVmMakeWeakHashEq2(FklVM *vm,
         FklWeakMapMode weak_mode) {
     FklVMvalueWeakHashEq *r =
-            (FklVMvalueWeakHashEq *)fklCreateVMvalueUd(vm, &WeakHashEqType);
+            (FklVMvalueWeakHashEq *)fklVmMakeUd(vm, &WeakHashEqType);
 
     r->weak_mode = weak_mode;
     fklValueEqHashMapInit(&r->ht);
@@ -2397,7 +2397,7 @@ FklVMvalueType ObarrayType = FKL_VM_TYPE_STATIC_INIT(ObarrayType,
 
 FklVMvalueObarray *fklVmMakeObarray(FklVM *vm) {
     FklVMvalueObarray *obarray =
-            (FklVMvalueObarray *)fklCreateVMvalueUd(vm, &ObarrayType);
+            (FklVMvalueObarray *)fklVmMakeUd(vm, &ObarrayType);
     uv_mutex_init(&obarray->lock);
     fklStrValueHashMapInit(&obarray->map);
 
@@ -2434,11 +2434,11 @@ FklVMvalueType FklVMtypeType = {
     .mt.prin1 = fklVMtypePrint,
 };
 
-FklVMvalueType *fklCreateVMvalueType(FklVM *vm,
+FklVMvalueType *fklVmMakeType(FklVM *vm,
         FklVMvalue *dll,
         const void *token,
         const FklVMudMetaTable *mt) {
-    FklVMvalue *v = fklCreateVMvalueUd(vm, &FklVMtypeType);
+    FklVMvalue *v = fklVmMakeUd(vm, &FklVMtypeType);
     FklVMvalueType *t = FKL_VM_TYPE(v);
     t->dll = dll;
     t->token = token;

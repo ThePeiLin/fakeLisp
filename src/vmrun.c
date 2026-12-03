@@ -122,7 +122,7 @@ static inline int call_cproc(FklVM *exe, FklVMframe *f, FklVMvalue *cproc) {
 }
 
 static inline void B_dummy(FklVM *exe, const FklIns *ins) {
-    FklVMvalue *err = fklCreateVMvalueError(exe,
+    FklVMvalue *err = fklVmMakeError(exe,
             exe->gc->builtinErrorTypeId[FKL_ERR_INVALIDACCESS],
             fklVmMakeStr1(exe, "reach invalid opcode: `dummy`"));
     fklRaiseVMerror(err, exe);
@@ -234,7 +234,7 @@ FklVM *fklCreateVMwithByteCode(FklVMvalue *co,
     vm_stack_init(exe);
     if (co != NULL) {
         FklByteCodelnt *bcl = FKL_VM_CO(co);
-        FklVMvalue *proc = fklCreateVMvalueProc2(exe,
+        FklVMvalue *proc = fklVmMakeProc2(exe,
                 bcl->bc.code + spc,
                 bcl->bc.len - spc,
                 co,
@@ -272,7 +272,7 @@ FklVM *fklCreateVMwithByteCode2(FklVMvalue *co,
     vm_stack_init(exe);
     if (co != NULL) {
         FklByteCodelnt *bcl = FKL_VM_CO(co);
-        FklVMvalue *proc = fklCreateVMvalueProc2(exe,
+        FklVMvalue *proc = fklVmMakeProc2(exe,
                 bcl->bc.code + spc,
                 bcl->bc.len - spc,
                 co,
@@ -789,7 +789,7 @@ static inline void load_dll(FklVM *exe, FklVMvalueLib *l) {
     FklVMvalue *dll;
     FklImportDllInitFunc initFunc = NULL;
     if (FKL_IS_SYM(l->proc)) {
-        dll = fklCreateVMvalueDll(exe, l->proc, &error_msg);
+        dll = fklVmMakeDll(exe, l->proc, &error_msg);
     } else {
         dll = l->proc;
     }
@@ -1019,7 +1019,7 @@ static void vm_thread_cb(void *arg) {
         do_vm_atexit(exe);
         if (exe->chan) {
             FklVMvalue *v = FKL_VM_GET_TOP_VALUE(exe);
-            FklVMvalue *resultBox = fklCreateVMvalueBox(exe, v);
+            FklVMvalue *resultBox = fklVmMakeBox(exe, v);
             fklChanlSend(FKL_VM_CHANL(exe->chan), resultBox, exe);
             exe->chan = NULL;
         }
@@ -1268,7 +1268,7 @@ void fklVMidleLoop(FklVMgc *gc) {
                 if (exe->chan) {
                     exe->state = FKL_VM_EXIT;
                     fklChanlSend(FKL_VM_CHANL(exe->chan),
-                            fklCreateVMvalueError(exe,
+                            fklVmMakeError(exe,
                                     gc->builtinErrorTypeId[FKL_ERR_THREADERROR],
                                     fklVmMakeStr1(exe,
                                             "Failed to create thread")),
@@ -1447,12 +1447,12 @@ uint32_t fklVMfetchVarRef(FklVM *exe, FklVMvalueProc *proc, FklVMframe *f) {
     return fetch_var_refs(exe, proc, f);
 }
 
-FklVMvalue *fklCreateVMvalueProc3(FklVM *exe,
+FklVMvalue *fklVmMakeProc3(FklVM *exe,
         FklVMframe *f,
         size_t cpc,
         FklVMvalueProto *pt) {
     FklVMvalue *co = get_compound_frame_code_obj(f);
-    FklVMvalue *r = fklCreateVMvalueProc2(exe, f->pc, cpc, co, pt);
+    FklVMvalue *r = fklVmMakeProc2(exe, f->pc, cpc, co, pt);
 
     uint32_t count = pt->ref_count;
     FklVMvalueProc *proc = FKL_VM_PROC(r);
@@ -1573,7 +1573,7 @@ FklVM *fklCreateThreadVM(FklVMvalue *callee,
     exe->gc = prev->gc;
     exe->prev = exe;
     exe->next = exe;
-    exe->chan = fklCreateVMvalueChanl(exe, 1);
+    exe->chan = fklVmMakeChanl(exe, 1);
     vm_stack_init(exe);
     exe->state = FKL_VM_READY;
     memcpy(exe->rand_state, prev->rand_state, sizeof(uint64_t[4]));

@@ -205,7 +205,7 @@ FklVMvalueType LibPlaceholderType = FKL_VM_TYPE_STATIC_INIT(LibPlaceholderType,
         });
 
 static inline FklVMvalue *create_lib_placeholder(FklVM *vm, LibIdx idx) {
-    FklVMvalue *v = fklCreateVMvalueUd(vm, &LibPlaceholderType);
+    FklVMvalue *v = fklVmMakeUd(vm, &LibPlaceholderType);
     LibPlaceholder *p = (LibPlaceholder *)v;
     p->idx = idx;
     return v;
@@ -462,7 +462,7 @@ static inline FklVMvalue *load_and_make_values(FILE *fp,
         int64_t num = 0;
         fread(&num, sizeof(num), 1, fp);
         size_t len = fklAbs(num);
-        FklVMvalue *bi = fklCreateVMvalueBigInt(vm, len);
+        FklVMvalue *bi = fklVmMakeBigInt(vm, len);
         FklVMvalueBigInt *v = FKL_VM_BI(bi);
         v->num = num;
         fread(v->digits, len * sizeof(*(v->digits)), 1, fp);
@@ -514,7 +514,7 @@ static inline FklVMvalue *load_and_make_values(FILE *fp,
         FklVMvalue *s = load_value_id(fp, args);
         int8_t need_expand = 0;
         fread(&need_expand, sizeof(need_expand), 1, fp);
-        return fklCreateVMvalueSlot(vm, s, need_expand);
+        return fklVmMakeSlot(vm, s, need_expand);
     } break;
 
     case MAKE_HEADER_WILDCARD:
@@ -547,7 +547,7 @@ static inline FklVMvalue *load_and_make_values(FILE *fp,
 
     case CREATE_BOX: {
         // 防止循环引用找不到被引用的对象
-        FklVMvalue *r = fklCreateVMvalueBoxNil(vm);
+        FklVMvalue *r = fklVmMakeBoxNil(vm);
         args->values[self_id - 1] = r;
         FKL_VM_BOX(r) = load_value_id(fp, args);
 
@@ -557,7 +557,7 @@ static inline FklVMvalue *load_and_make_values(FILE *fp,
     case CREATE_HASHTABLE: {
         uint8_t eq_type = 0;
         fread(&eq_type, sizeof(eq_type), 1, fp);
-        FklVMvalue *r = fklCreateVMvalueHash(vm, eq_type);
+        FklVMvalue *r = fklVmMakeHash(vm, eq_type);
 
         args->values[self_id - 1] = r;
         uint32_t count = 0;
@@ -613,7 +613,7 @@ static inline FklVMvalueProto *load_prototype(FILE *fp,
         FklValueVector *ph_vec) {
     TotalValCount total_val_count = 0;
     fread(&total_val_count, sizeof(total_val_count), 1, fp);
-    FklVMvalueProto *pt = fklCreateVMvalueProto(values->vm, total_val_count);
+    FklVMvalueProto *pt = fklVmMakeProto(values->vm, total_val_count);
 
     fread(&pt->local_count, sizeof(pt->local_count), 1, fp);
     fread(&pt->ref_count, sizeof(pt->ref_count), 1, fp);
@@ -1172,7 +1172,7 @@ static inline LoadVMLibRes load_vm_lib(FILE *fp,
     fread(&mod_type, sizeof(mod_type), 1, fp);
 
     LoadVMLibRes r = { .rp = name, .mod_type = mod_type };
-    FklVMvalueLib *lib = fklCreateVMvalueLib(vm, name, FKL_VM_VEC(names));
+    FklVMvalueLib *lib = fklVmMakeLib(vm, name, FKL_VM_VEC(names));
 
     switch ((FklLibRefType)mod_type) {
     default:
@@ -1592,14 +1592,14 @@ static FklVMvalueProc *load_proc(FILE *fp,
         const FklLoadProtoArgs *protos) {
     FklVM *vm = values->vm;
     FklPair *p = load_proto_id(fp, protos);
-    FklVMvalue *bcl = fklCreateVMvalueCodeObj1(vm);
+    FklVMvalue *bcl = fklVmMakeCodeObj1(vm);
 
     int r = load_bc_lnt(fp, values, FKL_VM_CO(bcl));
     FKL_ASSERT(r == 0);
     (void)r;
 
     FklVMvalueProto *pt = fklVMvalueProto(p->car);
-    FklVMvalue *proc = fklCreateVMvalueProc(vm, bcl, pt);
+    FklVMvalue *proc = fklVmMakeProc(vm, bcl, pt);
     fklInitMainProcRefs(vm, proc);
 
     p->cdr = proc;
@@ -2538,7 +2538,7 @@ static inline FklVMvalue *load_prod_action(FILE *fp,
         break;
     case FKL_CG_PROD_ACT_CTX_TYPE_SIMPLE: {
         FklVMvalue *act = load_value_id(fp, values);
-        FklVMvalueSimpleActCtx *s = fklCreateVMvalueSimpleActCtx1(ctx, act);
+        FklVMvalueSimpleActCtx *s = fklVmMakeSimpleActCtx1(ctx, act);
         FKL_ASSERT(s != NULL);
         v = FKL_VM_VAL(s);
         break;
@@ -2546,7 +2546,7 @@ static inline FklVMvalue *load_prod_action(FILE *fp,
     case FKL_CG_PROD_ACT_CTX_TYPE_CUSTOM: {
         MacroCount len = 0;
         fread(&len, sizeof(len), 1, fp);
-        FklVMvalueCustomActCtx *c = fklCreateVMvalueCustomActCtx(ctx->vm, len);
+        FklVMvalueCustomActCtx *c = fklVmMakeCustomActCtx(ctx->vm, len);
 
         for (size_t i = 0; i < len; ++i) {
             c->dollars[i] = load_value_id(fp, values);
@@ -2575,7 +2575,7 @@ static inline FklVMvalueCgRmacroProd *load_rmacro_prod(FILE *fp,
 
     MacroCount len = 0;
     fread(&len, sizeof(len), 1, fp);
-    FklVMvalueCgRmacroProd *p = fklCreateVMvalueCgRmacroProd(ctx->vm,
+    FklVMvalueCgRmacroProd *p = fklVmMakeCgRmacroProd(ctx->vm,
             left,
             action_type,
             action,
@@ -2625,7 +2625,7 @@ static inline FklVMvalueCgRmacro *load_rmacro(FILE *fp,
         const FklLoadProtoArgs *const protos) {
     MacroCount count = 0;
     fread(&count, sizeof(count), 1, fp);
-    FklVMvalueCgRmacro *g = fklCreateVMvalueCgRmacro(ctx->vm, count);
+    FklVMvalueCgRmacro *g = fklVmMakeCgRmacro(ctx->vm, count);
     for (size_t i = 0; i < count; ++i) {
         FklCgRmacroCmd *cmd = &g->cmds[i];
         load_rmacro_cmd(cmd, fp, ctx, values, protos);
@@ -2639,7 +2639,7 @@ static inline FklVMvalueCgRmacroHashMap *load_rmacros(FILE *fp,
         const FklLoadValueArgs *const values,
         const FklLoadProtoArgs *protos) {
     FklVM *vm = ctx->vm;
-    FklVMvalueCgRmacroHashMap *ht = fklCreateVMvalueCgRmacroHashMap(vm);
+    FklVMvalueCgRmacroHashMap *ht = fklVmMakeCgRmacroHashMap(vm);
     MacroCount count = 0;
     fread(&count, sizeof(count), 1, fp);
     for (; count > 0; --count) {
@@ -2727,7 +2727,7 @@ static ReExportCmds *load_re_export_cmds(FILE *fp,
         FklValueVector *ph_vec) {
     MacroCount len = 0;
     fread(&len, sizeof(len), 1, fp);
-    ReExportCmds *cmds = fklCreateVMvalueReExportCmds(values->vm, len);
+    ReExportCmds *cmds = fklVmMakeReExportCmds(values->vm, len);
     for (MacroCount i = 0; i < len; ++i) {
         FklReExportCmd *cmd = &cmds->cmds[i];
         load_re_export_cmd(cmd, fp, values, deps, ph_vec);
@@ -2746,7 +2746,7 @@ static inline void load_macros_with_same_header(FklCgCtx *ctx,
     for (uint64_t j = 0; j < count; ++j) {
         FklVMvalue *pat = load_value_id(fp, values);
         FklVMvalue *proc = FKL_VM_VAL(load_proc(fp, values, protos));
-        FklVMvalueCgMacro *cur = fklCreateVMvalueCgMacro(ctx, pat, proc);
+        FklVMvalueCgMacro *cur = fklVmMakeCgMacro(ctx, pat, proc);
         FklVMvalue *pair = fklVmMakePair(ctx->vm, FKL_VM_VAL(cur), *pr);
 
         *pr = pair;
@@ -2759,7 +2759,7 @@ static inline FklVMvalueCgMacroHashMap *load_compiler_macros(FklCgCtx *ctx,
         const FklLoadValueArgs *const values,
         const FklLoadProtoArgs *const protos) {
     FklVM *vm = ctx->vm;
-    FklVMvalueCgMacroHashMap *macro_table = fklCreateVMvalueCgMacroHashMap(vm);
+    FklVMvalueCgMacroHashMap *macro_table = fklVmMakeCgMacroHashMap(vm);
     MacroCount count = 0;
     fread(&count, sizeof(count), 1, fp);
     for (uint64_t i = 0; i < count; ++i) {
@@ -2777,14 +2777,14 @@ static inline FklVMvalueCgRplHashMap *load_replacements(FklCgCtx *ctx,
         FILE *fp,
         const FklLoadValueArgs *const values) {
     FklVM *vm = ctx->vm;
-    FklVMvalueCgRplHashMap *ht = fklCreateVMvalueCgRplHashMap(vm);
+    FklVMvalueCgRplHashMap *ht = fklVmMakeCgRplHashMap(vm);
     MacroCount count = 0;
     fread(&count, sizeof(count), 1, fp);
     for (uint32_t i = 0; i < count; i++) {
         FklVMvalue *id = load_value_id(fp, values);
         FklVMvalue *v = load_value_id(fp, values);
 
-        FklVMvalueCgRpl *rpl = fklCreateVMvalueCgRpl(ctx, v);
+        FklVMvalueCgRpl *rpl = fklVmMakeCgRpl(ctx, v);
         fklCgRplHashMapSet(ht, id, rpl);
     }
     return ht;
@@ -2846,7 +2846,7 @@ static inline void load_pre_compile(FILE *fp,
 
     FklVMvalueProc *proc = load_proc(fp, values, protos);
     FklVMvalueVec *names = fklCreateCgNamesVec(values->vm, &cg_lib->exports);
-    FklVMvalueLib *lib = fklCreateVMvalueLib(values->vm, name, names);
+    FklVMvalueLib *lib = fklVmMakeLib(values->vm, name, names);
     lib->proc = FKL_VM_VAL(proc);
     cg_lib->lib = lib;
 
@@ -3608,7 +3608,7 @@ fklLoadPreCompile(FILE *fp, const char *rp, FklLoadPreCompileArgs *const args) {
     fixup_proto_lib_refs(&protos, &libs);
 
     FklVMvalue *rp_s = fklVMaddSymbolCstr(ctx->vm, rp);
-    FklCgLib *lib = fklCreateVMvalueCgLib(ctx->vm, rp_s);
+    FklCgLib *lib = fklVmMakeCgLib(ctx->vm, rp_s);
     load_pre_compile(fp, &values, &protos, &deps, lib, args, &ph_vec);
 
     ReExportCmds *cmds = fklVMvalueReExportCmds(lib->re_exports);
@@ -3756,21 +3756,21 @@ static inline FklCgLib *create_new_cg_lib1(FklVM *vm,
     fklValueVectorResize2(cg_lib_vec, target, NULL);
     FklVMvalue **pv = &cg_lib_vec->base[target - 1];
 
-    FklCgLib *l = fklCreateVMvalueCgLib(vm, FKL_MAKE_VM_FIX(idx));
+    FklCgLib *l = fklVmMakeCgLib(vm, FKL_MAKE_VM_FIX(idx));
     *pv = FKL_VM_VAL(l);
     fklCgExportSidIdxHashMapInit(&l->exports);
-    l->macros = fklCreateVMvalueCgMacroHashMap(vm);
-    l->replacements = fklCreateVMvalueCgRplHashMap(vm);
-    l->rmacros = fklCreateVMvalueCgRmacroHashMap(vm);
+    l->macros = fklVmMakeCgMacroHashMap(vm);
+    l->replacements = fklVmMakeCgRplHashMap(vm);
+    l->rmacros = fklVmMakeCgRmacroHashMap(vm);
     return l;
 }
 
 static inline FklCgLib *create_new_cg_lib(FklVM *vm) {
-    FklCgLib *l = fklCreateVMvalueCgLib(vm, FKL_MAKE_VM_FIX(0));
+    FklCgLib *l = fklVmMakeCgLib(vm, FKL_MAKE_VM_FIX(0));
     fklCgExportSidIdxHashMapInit(&l->exports);
-    l->macros = fklCreateVMvalueCgMacroHashMap(vm);
-    l->replacements = fklCreateVMvalueCgRplHashMap(vm);
-    l->rmacros = fklCreateVMvalueCgRmacroHashMap(vm);
+    l->macros = fklVmMakeCgMacroHashMap(vm);
+    l->replacements = fklVmMakeCgRplHashMap(vm);
+    l->rmacros = fklVmMakeCgRmacroHashMap(vm);
     return l;
 }
 
@@ -4114,7 +4114,7 @@ int fklPreCompileFixup(const Fixup *fixup,
     FKL_ASSERT(pt->konsts_count > 0);
 
     FklVMvalueVec *names = fklCreateCgNamesVec(vm, &cg_lib->exports);
-    FklVMvalueLib *new_lib = fklCreateVMvalueLib(vm, old_lib->name, names);
+    FklVMvalueLib *new_lib = fklVmMakeLib(vm, old_lib->name, names);
     replace_from_lib(&cg_lib->exports, old_lib, new_lib);
 
     new_lib->proc = FKL_VM_VAL(proc);
@@ -4177,8 +4177,8 @@ alignas(8) static const FklVMvalueType FixupType = FKL_VM_TYPE_STATIC_INIT(
             .finalize = fixup_finalize,
         });
 
-FklVMvaluePcFixup *fklCreateVMvaluePcFixup(FklVM *vm) {
-    FklVMvalue *v = fklCreateVMvalueUd(vm, &FixupType);
+FklVMvaluePcFixup *fklVmMakePcFixup(FklVM *vm) {
+    FklVMvalue *v = fklVmMakeUd(vm, &FixupType);
     FklVMvaluePcFixup *f = fklVMvaluePcFixup(v);
     fklPreCompileFixupInit(&f->f);
     return f;
@@ -4214,11 +4214,11 @@ int fklIsVMvalueReExportCmds(const FklVMvalue *v) {
     return FKL_IS_USERDATA(v) && FKL_VM_UD(v)->tp_->token == &ReExportType.mt;
 }
 
-FklVMvalueReExportCmds *fklCreateVMvalueReExportCmds(FklVM *vm,
+FklVMvalueReExportCmds *fklVmMakeReExportCmds(FklVM *vm,
         uint64_t count) {
     size_t extra_size = count * sizeof(FklReExportCmd);
 
-    FklVMvalue *v = fklCreateVMvalueUd2(vm, &ReExportType, extra_size);
+    FklVMvalue *v = fklVmMakeUd2(vm, &ReExportType, extra_size);
     FklVMvalueReExportCmds *re_export = (FklVMvalueReExportCmds *)v;
     re_export->count = count;
     return re_export;

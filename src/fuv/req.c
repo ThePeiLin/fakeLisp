@@ -228,7 +228,7 @@ FUV_REQ_P(isFuvGetaddrinfo, UV_GETADDRINFO);
             FklVMvalue *callback) {                                            \
         FklVMvalueType *tp = FUV_DLL(dll)->req_types[ENUM];                    \
         FKL_ASSERT(tp->token == &ReqMts[ENUM]);                                \
-        FklVMvalue *v = fklCreateVMvalueUd(vm, tp);                            \
+        FklVMvalue *v = fklVmMakeUd(vm, tp);                            \
         FuvValue##TYPE *req = FKL_TYPE_CAST(FuvValue##TYPE *, v);              \
         init_fuv_req(FUV_REQ(v), loop, callback);                              \
         *ret = v;                                                              \
@@ -252,7 +252,7 @@ uv_write_t *createFuvWrite(FklVM *exe,
     FklVMvalueType *tp = FUV_DLL(dll)->req_types[UV_WRITE];
     FKL_ASSERT(tp->token == &ReqMts[UV_WRITE]);
 
-    FklVMvalue *v = fklCreateVMvalueUd2(exe, tp, count * sizeof(FklVMvalue *));
+    FklVMvalue *v = fklVmMakeUd2(exe, tp, count * sizeof(FklVMvalue *));
     FuvValueWrite *req = FKL_TYPE_CAST(FuvValueWrite *, v);
     init_fuv_req(FUV_REQ(v), loop, callback);
     *ret = v;
@@ -278,7 +278,7 @@ uv_udp_send_t *createFuvUdpSend(FklVM *exe,
     FklVMvalueType *tp = FUV_DLL(dll)->req_types[UV_UDP_SEND];
     FKL_ASSERT(tp->token == &ReqMts[UV_UDP_SEND]);
 
-    FklVMvalue *v = fklCreateVMvalueUd2(exe, tp, count * sizeof(FklVMvalue *));
+    FklVMvalue *v = fklVmMakeUd2(exe, tp, count * sizeof(FklVMvalue *));
     FuvValueUdpSend *req = FKL_TYPE_CAST(FuvValueUdpSend *, v);
     init_fuv_req(FUV_REQ(v), loop, callback);
     *ret = v;
@@ -301,7 +301,7 @@ FuvValueFsReq *createFuvFsReq(FklVM *exe,
     FklVMvalueType *tp = FUV_DLL(dll)->req_types[UV_FS];
     FKL_ASSERT(tp->token == &ReqMts[UV_FS]);
 
-    FklVMvalue *v = fklCreateVMvalueUd2(exe, tp, len * sizeof(char));
+    FklVMvalue *v = fklVmMakeUd2(exe, tp, len * sizeof(char));
     FuvValueFsReq *req = FKL_TYPE_CAST(FuvValueFsReq *, v);
     init_fuv_req(FUV_REQ(v), loop, callback);
     req->buf = uv_buf_init(req->base, (unsigned int)len);
@@ -325,7 +325,7 @@ FuvValueRandom *createFuvRandom(FklVM *exe,
     FklVMvalueType *tp = FUV_DLL(dll)->req_types[UV_RANDOM];
     FKL_ASSERT(tp->token == &ReqMts[UV_RANDOM]);
 
-    FklVMvalue *v = fklCreateVMvalueUd2(exe, tp, len * sizeof(uint8_t));
+    FklVMvalue *v = fklVmMakeUd2(exe, tp, len * sizeof(uint8_t));
     FuvValueRandom *req = FKL_TYPE_CAST(FuvValueRandom *, v);
     init_fuv_req(FUV_REQ(v), loop, callback);
     *ret = v;
@@ -337,7 +337,7 @@ void fuvSetReqTypes(FklVM *vm, FuvValueDll *fuv_dll) {
     for (size_t i = 0; i < UV_REQ_TYPE_MAX; ++i) {
         FklVMvalueType *tp = NULL;
         if (ReqMts[i].size != 0) {
-            tp = fklCreateVMvalueType(vm, dll, &ReqMts[i], &ReqMts[i]);
+            tp = fklVmMakeType(vm, dll, &ReqMts[i], &ReqMts[i]);
         }
         fuv_dll->req_types[i] = tp;
     }

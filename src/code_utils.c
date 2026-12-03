@@ -33,13 +33,13 @@ static inline FklVMvalue *codegen_create_hash(FklVMparseCtx *c,
     FklVMvalue *r = NULL;
     switch (eq_type) {
     case FKL_HASH_EQ:
-        r = fklCreateVMvalueHashEq(c->exe);
+        r = fklVmMakeHashEq(c->exe);
         break;
     case FKL_HASH_EQV:
-        r = fklCreateVMvalueHashEqv(c->exe);
+        r = fklVmMakeHashEqv(c->exe);
         break;
     case FKL_HASH_EQUAL:
-        r = fklCreateVMvalueHashEqual(c->exe);
+        r = fklVmMakeHashEqual(c->exe);
         break;
     }
     fklPutLineNumber(c->ln, r, line);
@@ -691,7 +691,7 @@ static FklVMvalueLib *create_script_lib(FklVM *vm,
     }
 
     FklVMvalueVec *names = fklCreateCgNamesVec(vm, &clib->exports);
-    FklVMvalueLib *l = fklCreateVMvalueLib(vm, name, names);
+    FklVMvalueLib *l = fklVmMakeLib(vm, name, names);
     l->proc = FKL_VM_VAL(proc);
     clib->lib = l;
     return l;
@@ -710,7 +710,7 @@ static FklVMvalueLib *create_dll_lib(FklVM *vm,
     }
 
     FklVMvalueVec *names = fklCreateCgNamesVec(vm, &clib->exports);
-    FklVMvalueLib *l = fklCreateVMvalueLib(vm, name, names);
+    FklVMvalueLib *l = fklVmMakeLib(vm, name, names);
     l->proc = rp;
     clib->lib = l;
     return l;
@@ -1160,16 +1160,16 @@ FKL_VM_TYPE_ATTR FklVMvalueType MacroScopeType =
                     .finalize = macro_scope_finalize,
                 });
 
-FklVMvalueCgMacroScope *fklCreateVMvalueCgMacroScope(const FklCgCtx *c,
+FklVMvalueCgMacroScope *fklVmMakeCgMacroScope(const FklCgCtx *c,
         FklVMvalueCgMacroScope *prev) {
     FKL_ASSERT(prev == NULL //
                || fklIsVMvalueCgMacroScope((FklVMvalue *)prev));
     FklVMvalueCgMacroScope *r =
-            (FklVMvalueCgMacroScope *)fklCreateVMvalueUd(c->vm,
+            (FklVMvalueCgMacroScope *)fklVmMakeUd(c->vm,
                     &MacroScopeType);
 
-    r->macros = fklCreateVMvalueCgMacroHashMap(c->vm);
-    r->replacements = fklCreateVMvalueCgRplHashMap(c->vm);
+    r->macros = fklVmMakeCgMacroHashMap(c->vm);
+    r->replacements = fklVmMakeCgRplHashMap(c->vm);
     r->prev = prev;
     return r;
 }
@@ -1307,7 +1307,7 @@ static inline void insert_proto_to_parent(FklVMvalueCgEnv *env) {
     fklValueVectorPushBack2(child_proc_protos, FKL_VM_NIL);
 }
 
-FklVMvalueCgEnv *fklCreateVMvalueCgEnv(const FklCgCtx *c,
+FklVMvalueCgEnv *fklVmMakeCgEnv(const FklCgCtx *c,
         const FklCgEnvCreateArgs *args) {
     FKL_ASSERT(args);
     FklVMvalueCgEnv *prev_env = args->prev_env;
@@ -1316,7 +1316,7 @@ FklVMvalueCgEnv *fklCreateVMvalueCgEnv(const FklCgCtx *c,
     FKL_ASSERT((prev_ms == NULL
                 || fklIsVMvalueCgMacroScope((FklVMvalue *)prev_ms)));
 
-    FklVMvalueCgEnv *r = (FklVMvalueCgEnv *)fklCreateVMvalueUd(c->vm, &EnvType);
+    FklVMvalueCgEnv *r = (FklVMvalueCgEnv *)fklVmMakeUd(c->vm, &EnvType);
 
     r->filename = args->filename;
     r->name = args->name;
@@ -1333,7 +1333,7 @@ FklVMvalueCgEnv *fklCreateVMvalueCgEnv(const FklCgCtx *c,
     fklUnboundVectorInit(&r->uref, 8);
     fklPredefHashMapInit(&r->pdef);
     fklPreDefRefVectorInit(&r->ref_pdef, 8);
-    r->macros = fklCreateVMvalueCgMacroScope(c, prev_ms);
+    r->macros = fklVmMakeCgMacroScope(c, prev_ms);
     fklInitValueTable(&r->konsts);
     fklValueVectorInit(&r->child_proc_protos, 4);
     fklCgUsedLibHashMapInit(&r->used_libraries);
@@ -1464,7 +1464,7 @@ void fklInitGlobCgEnv(FklVMvalueCgEnv *env, FklCgCtx *ctx, int is_precompile) {
         env->proto_id = FKL_PRE_COMPILE_TOP_ENV_PROTO_ID;
 }
 
-FklVMvalueCgInfo *fklCreateVMvalueCgInfo(FklCgCtx *ctx,
+FklVMvalueCgInfo *fklVmMakeCgInfo(FklCgCtx *ctx,
         FklVMvalueCgInfo *prev,
         const char *filename,
         const FklCgInfoArgs *args) {
@@ -1480,10 +1480,10 @@ FklVMvalueCgInfo *fklCreateVMvalueCgInfo(FklCgCtx *ctx,
 
     if (((is_main && is_debugging) || is_precompile)
             && FKL_IS_NIL(ctx->proto_env_map))
-        ctx->proto_env_map = fklCreateVMvalueCgEnvWeakMap(ctx->vm);
+        ctx->proto_env_map = fklVmMakeCgEnvWeakMap(ctx->vm);
 
     FklVMvalueCgInfo *r =
-            (FklVMvalueCgInfo *)fklCreateVMvalueUd(ctx->vm, &InfoType);
+            (FklVMvalueCgInfo *)fklVmMakeUd(ctx->vm, &InfoType);
 
     FklVMvalueCgLibs *libs = args && args->libraries ? args->libraries
                            : is_macro                ? ctx->macro_libraries
@@ -1528,9 +1528,9 @@ FklVMvalueCgInfo *fklCreateVMvalueCgInfo(FklCgCtx *ctx,
     r->is_precompile |= prev && !prev->is_macro && prev->is_precompile;
 
     FklVM *vm = ctx->vm;
-    r->export_macros = is_lib ? fklCreateVMvalueCgMacroHashMap(vm) : NULL;
-    r->export_replacement = is_lib ? fklCreateVMvalueCgRplHashMap(vm) : NULL;
-    r->export_rmacros = is_lib ? fklCreateVMvalueCgRmacroHashMap(vm) : NULL;
+    r->export_macros = is_lib ? fklVmMakeCgMacroHashMap(vm) : NULL;
+    r->export_replacement = is_lib ? fklVmMakeCgRplHashMap(vm) : NULL;
+    r->export_rmacros = is_lib ? fklVmMakeCgRmacroHashMap(vm) : NULL;
     if (is_lib) {
         fklCgExportSidIdxHashMapInit(&r->exports);
     } else {
@@ -1550,7 +1550,7 @@ FklVMvalueCgInfo *fklCreateVMvalueCgInfo(FklCgCtx *ctx,
     if (prev && !is_macro) {
         r->global_env = prev->global_env;
     } else {
-        r->global_env = fklCreateVMvalueCgEnv(ctx,
+        r->global_env = fklVmMakeCgEnv(ctx,
                 &(FklCgEnvCreateArgs){
                     .prev_env = NULL,
                     .prev_ms = is_macro ? args->macro_scope : NULL,
@@ -1567,7 +1567,7 @@ FklVMvalueCgInfo *fklCreateVMvalueCgInfo(FklCgCtx *ctx,
     if (is_main) {
         FklVMvalueCgMacroScope *macros = r->global_env->macros;
 
-        main_env = fklCreateVMvalueCgEnv(ctx,
+        main_env = fklVmMakeCgEnv(ctx,
                 &(FklCgEnvCreateArgs){
                     .prev_env = r->global_env,
                     .prev_ms = macros,
@@ -1691,9 +1691,9 @@ static inline size_t compute_prod_actual_len(
     return prod->len - delim_len;
 }
 
-FklVMvalueCustomActCtx *fklCreateVMvalueCustomActCtx(FklVM *vm, size_t len) {
+FklVMvalueCustomActCtx *fklVmMakeCustomActCtx(FklVM *vm, size_t len) {
     FklVMvalueCustomActCtx *v;
-    FklVMvalue *vv = fklCreateVMvalueUd2(vm,
+    FklVMvalue *vv = fklVmMakeUd2(vm,
             &CustomActCtxType,
             len * sizeof(v->dollars[0]));
 
@@ -1706,7 +1706,7 @@ FklVMvalueCustomActCtx *fklCreateCgRmacroCustomAction(FklCgCtx *cg_ctx,
     size_t actual_len = compute_prod_actual_len(prod);
 
     FklVMvalueCustomActCtx *v;
-    v = fklCreateVMvalueCustomActCtx(cg_ctx->vm, actual_len);
+    v = fklVmMakeCustomActCtx(cg_ctx->vm, actual_len);
 
     v->actual_len = actual_len;
 
@@ -1883,7 +1883,7 @@ static inline void *simple_action_box(FklProdActionArgs *action_ctx,
     if (nth >= num)
         return NULL;
     FklVMparseCtx *c = ctx;
-    FklVMvalue *box = fklCreateVMvalueBox(c->exe, nodes[nth].ast);
+    FklVMvalue *box = fklVmMakeBox(c->exe, nodes[nth].ast);
     fklPutLineNumber(c->ln, box, line);
     return box;
 }
@@ -2337,7 +2337,7 @@ static inline void *builtin_prod_action_box(FklProdActionArgs *action_ctx,
     if (num < 2)
         return NULL;
     FklVMparseCtx *c = ctx;
-    FklVMvalue *box = fklCreateVMvalueBox(c->exe, nodes[1].ast);
+    FklVMvalue *box = fklVmMakeBox(c->exe, nodes[1].ast);
     fklPutLineNumber(c->ln, box, line);
     return box;
 }
@@ -2569,17 +2569,17 @@ FKL_VM_TYPE_ATTR FklVMvalueType SimpleActCtxType =
                     .princ = simple_action_ctx_ud_as_print,
                 });
 
-FklVMvalueSimpleActCtx *fklCreateVMvalueSimpleActCtx(FklVM *vm,
+FklVMvalueSimpleActCtx *fklVmMakeSimpleActCtx(FklVM *vm,
         FklVMvalue *act) {
     FKL_ASSERT(FKL_IS_VEC(act));
-    FklVMvalue *vv = fklCreateVMvalueUd(vm, &SimpleActCtxType);
+    FklVMvalue *vv = fklVmMakeUd(vm, &SimpleActCtxType);
 
     FklVMvalueSimpleActCtx *v = (FklVMvalueSimpleActCtx *)vv;
     v->vec = act;
     return v;
 }
 
-FklVMvalueSimpleActCtx *fklCreateVMvalueSimpleActCtx1(const FklCgCtx *cg_ctx,
+FklVMvalueSimpleActCtx *fklVmMakeSimpleActCtx1(const FklCgCtx *cg_ctx,
         FklVMvalue *act) {
     FklVM *vm = cg_ctx->vm;
     FklVMvalue *sym = FKL_VM_VEC(act)->base[0];
@@ -2591,7 +2591,7 @@ FklVMvalueSimpleActCtx *fklCreateVMvalueSimpleActCtx1(const FklCgCtx *cg_ctx,
     FklVMvalue **rest = &FKL_VM_VEC(act)->base[1];
     size_t rest_len = FKL_VM_VEC(act)->size - 1;
 
-    FklVMvalueSimpleActCtx *v = fklCreateVMvalueSimpleActCtx(vm, act);
+    FklVMvalueSimpleActCtx *v = fklVmMakeSimpleActCtx(vm, act);
 
     int r = mt->check(rest, rest_len);
     if (r != 0) {
@@ -2652,8 +2652,8 @@ int fklIsVMvalueCgLibs(const FklVMvalue *v) {
     return FKL_IS_USERDATA(v) && FKL_VM_UD(v)->tp_->token == &CgLibsType.mt;
 }
 
-FklVMvalueCgLibs *fklCreateVMvalueCgLibs(FklVM *vm) {
-    FklVMvalue *v = fklCreateVMvalueUd(vm, &CgLibsType);
+FklVMvalueCgLibs *fklVmMakeCgLibs(FklVM *vm) {
+    FklVMvalue *v = fklVmMakeUd(vm, &CgLibsType);
     FklVMvalueCgLibs *r = fklVMvalueCgLibs(v);
     fklCgLibHashMapInit(&r->ht);
     return r;
@@ -2746,7 +2746,7 @@ FklVMvalueCgLib *fklVMvalueCgLibsAdd1(FklVM *vm,
     }
     FKL_ASSERT(e != NULL);
 
-    *e = fklCreateVMvalueCgLib(vm, rp_s);
+    *e = fklVmMakeCgLib(vm, rp_s);
 
     return *e;
 }
@@ -2798,7 +2798,7 @@ const char *fklCgLibRp(const FklVMvalueCgLib *c) {
     return FKL_VM_SYM(c->rp)->str;
 }
 
-FklVMvalueProto *fklCreateVMvalueProto3(FklVM *exe,
+FklVMvalueProto *fklVmMakeProto3(FklVM *exe,
         FklVMvalueCgEnv *env,
         const FklResolveRefArgs *args) {
     FKL_ASSERT(env->pdef.count == 0);
@@ -2830,7 +2830,7 @@ FklVMvalueProto *fklCreateVMvalueProto3(FklVM *exe,
                              + child_proto_count                          //
                              + used_libraries_count;
 
-    FklVMvalueProto *proto = fklCreateVMvalueProto(exe, total_val_count);
+    FklVMvalueProto *proto = fklVmMakeProto(exe, total_val_count);
 
     proto->name = env->name;
     proto->file = env->filename;
@@ -2910,12 +2910,12 @@ FklVMvalueProto *fklCreateVMvalueProto3(FklVM *exe,
     return proto;
 }
 
-FklVMvalueProto *fklCreateVMvalueProto2(FklVM *exe, FklVMvalueCgEnv *env) {
-    return fklCreateVMvalueProto3(exe, env, NULL);
+FklVMvalueProto *fklVmMakeProto2(FklVM *exe, FklVMvalueCgEnv *env) {
+    return fklVmMakeProto3(exe, env, NULL);
 }
 
-FklVMvalueCgEnvWeakMap *fklCreateVMvalueCgEnvWeakMap(FklVM *vm) {
-    FklVMvalueWeakHashEq *m = fklCreateVMvalueWeakHashEq2(vm, FKL_WEAK_MAP_K);
+FklVMvalueCgEnvWeakMap *fklVmMakeCgEnvWeakMap(FklVM *vm) {
+    FklVMvalueWeakHashEq *m = fklVmMakeWeakHashEq2(vm, FKL_WEAK_MAP_K);
     return (FklVMvalueCgEnvWeakMap *)m;
 }
 
@@ -3022,19 +3022,19 @@ FKL_VM_TYPE_ATTR FklVMvalueType MacroType = FKL_VM_TYPE_STATIC_INIT(MacroType,
             .atomic = macro_atomic,
         });
 
-FklVMvalueCgMacro *fklCreateVMvalueCgMacro(const FklCgCtx *c,
+FklVMvalueCgMacro *fklVmMakeCgMacro(const FklCgCtx *c,
         FklVMvalue *pattern,
         FklVMvalue *proc) {
     FKL_ASSERT(FKL_IS_PROC(proc));
     FklVMvalueCgMacro *r =
-            (FklVMvalueCgMacro *)fklCreateVMvalueUd(c->vm, &MacroType);
+            (FklVMvalueCgMacro *)fklVmMakeUd(c->vm, &MacroType);
     r->pattern = pattern;
     r->proc = proc;
     return r;
 }
 
-FklVMvalueCgMacroHashMap *fklCreateVMvalueCgMacroHashMap(FklVM *vm) {
-    return FKL_VM_HASH(fklCreateVMvalueHashEq(vm));
+FklVMvalueCgMacroHashMap *fklVmMakeCgMacroHashMap(FklVM *vm) {
+    return FKL_VM_HASH(fklVmMakeHashEq(vm));
 }
 
 FklValueHashMapElm *fklCgMacroHashMapGet(const FklVMvalueCgMacroHashMap *map,
@@ -3081,14 +3081,14 @@ FKL_VM_TYPE_ATTR FklVMvalueType RplType = FKL_VM_TYPE_STATIC_INIT(RplType,
             .atomic = rpl_atomic,
         });
 
-FklVMvalueCgRpl *fklCreateVMvalueCgRpl(const FklCgCtx *c, FklVMvalue *value) {
-    FklVMvalueCgRpl *r = (FklVMvalueCgRpl *)fklCreateVMvalueUd(c->vm, &RplType);
+FklVMvalueCgRpl *fklVmMakeCgRpl(const FklCgCtx *c, FklVMvalue *value) {
+    FklVMvalueCgRpl *r = (FklVMvalueCgRpl *)fklVmMakeUd(c->vm, &RplType);
     r->value = value;
     return r;
 }
 
-FklVMvalueCgRplHashMap *fklCreateVMvalueCgRplHashMap(FklVM *vm) {
-    return FKL_VM_HASH(fklCreateVMvalueHashEq(vm));
+FklVMvalueCgRplHashMap *fklVmMakeCgRplHashMap(FklVM *vm) {
+    return FKL_VM_HASH(fklVmMakeHashEq(vm));
 }
 
 FklVMvalueCgRpl *fklCgRplHashMapGet(const FklVMvalueCgRplHashMap *map,
@@ -3144,10 +3144,10 @@ FKL_VM_TYPE_ATTR FklVMvalueType RmacroType = FKL_VM_TYPE_STATIC_INIT(RmacroType,
             .atomic = reader_macro_atomic,
         });
 
-FklVMvalueCgRmacro *fklCreateVMvalueCgRmacro(FklVM *vm, uint64_t len) {
+FklVMvalueCgRmacro *fklVmMakeCgRmacro(FklVM *vm, uint64_t len) {
     size_t cmds_size = len * sizeof(FklCgRmacroCmd);
     FklVMvalue *v = NULL;
-    v = fklCreateVMvalueUd2(vm, &RmacroType, cmds_size);
+    v = fklVmMakeUd2(vm, &RmacroType, cmds_size);
     FklVMvalueCgRmacro *r = as_reader_macro(v);
     r->len = len;
     return r;
@@ -3193,15 +3193,15 @@ FKL_VM_TYPE_ATTR FklVMvalueType GrammerType =
                     .finalize = grammer_finalize,
                 });
 
-FklVMvalueCgGrammer *fklCreateVMvalueCgGrammer(const FklCgCtx *c) {
+FklVMvalueCgGrammer *fklVmMakeCgGrammer(const FklCgCtx *c) {
     FklVMvalueCgGrammer *r =
-            (FklVMvalueCgGrammer *)fklCreateVMvalueUd(c->vm, &GrammerType);
+            (FklVMvalueCgGrammer *)fklVmMakeUd(c->vm, &GrammerType);
     fklInitEmptyGrammer(&r->g, c->vm);
     return r;
 }
 
-FklVMvalueCgRmacroHashMap *fklCreateVMvalueCgRmacroHashMap(FklVM *vm) {
-    return FKL_VM_HASH(fklCreateVMvalueHashEq(vm));
+FklVMvalueCgRmacroHashMap *fklVmMakeCgRmacroHashMap(FklVM *vm) {
+    return FKL_VM_HASH(fklVmMakeHashEq(vm));
 }
 
 FklValueHashMapElm *fklCgRmacroHashMapGet(const FklVMvalueCgRmacroHashMap *map,
@@ -3260,14 +3260,14 @@ FKL_VM_TYPE_ATTR FklVMvalueType RmacroProdType =
                     .atomic = prod_atomic,
                 });
 
-FklVMvalueCgRmacroProd *fklCreateVMvalueCgRmacroProd(FklVM *vm,
+FklVMvalueCgRmacroProd *fklVmMakeCgRmacroProd(FklVM *vm,
         FklVMvalue *left,
         FklVMvalue *action_type,
         FklVMvalue *action,
         int add_extra,
         size_t len) {
     size_t syms_size = len * sizeof(FklCgRmacroGraSym);
-    FklVMvalue *v = fklCreateVMvalueUd2(vm, &RmacroProdType, syms_size);
+    FklVMvalue *v = fklVmMakeUd2(vm, &RmacroProdType, syms_size);
     FklVMvalueCgRmacroProd *r = as_prod(v);
     FKL_ASSERT(action != NULL);
 
@@ -3994,7 +3994,7 @@ typedef struct {
 } VecToGrammerSymArgs;
 
 static inline FklVMvalueCgRmacroProd *create_prod(FklVM *vm, size_t len) {
-    return fklCreateVMvalueCgRmacroProd(vm, NULL, NULL, FKL_VM_NIL, 0, len);
+    return fklVmMakeCgRmacroProd(vm, NULL, NULL, FKL_VM_NIL, 0, len);
 }
 
 typedef struct {
@@ -4056,7 +4056,7 @@ static FklVMvalue *_reader_macro_bc_process(const FklCgActCbArgs *args) {
     FklVMvalueCustomActCtx *custom_ctx = d->action_ctx;
     d->action_ctx = NULL;
 
-    FklVMvalueProto *pt = fklCreateVMvalueProto2(ctx->vm, env);
+    FklVMvalueProto *pt = fklVmMakeProto2(ctx->vm, env);
     fklPrintUndefinedRef(env->prev, &ctx->vm->gc->err_out);
 
     FklVMvalue *macro_bcl = *fklValueVectorPopBackNonNull(bcl_vec);
@@ -4065,7 +4065,7 @@ static FklVMvalue *_reader_macro_bc_process(const FklCgActCbArgs *args) {
 
     fklPeepholeOptimize(FKL_VM_CO(macro_bcl));
 
-    FklVMvalue *proc = fklCreateVMvalueProc(ctx->vm, macro_bcl, pt);
+    FklVMvalue *proc = fklVmMakeProc(ctx->vm, macro_bcl, pt);
     fklInitMainProcRefs(ctx->vm, proc);
 
     custom_ctx->proc = proc;
@@ -4083,7 +4083,7 @@ static inline FklVMvalueCgRmacro *make_rmacro(FklCgCtx *ctx,
         CgRmacroCmdVector *cmds) {
     FklVM *vm = ctx->vm;
     size_t len = cmds->size;
-    FklVMvalueCgRmacro *rmacro = fklCreateVMvalueCgRmacro(vm, len);
+    FklVMvalueCgRmacro *rmacro = fklVmMakeCgRmacro(vm, len);
     for (size_t i = 0; i < len; ++i) {
         rmacro->cmds[i] = cmds->base[i];
     }
@@ -4596,7 +4596,7 @@ static inline FklVMvalue *parse_rmacro_def_prod_rest(FklCgCtx *ctx,
         }
 
         FklVMvalueSimpleActCtx *action = NULL;
-        action = fklCreateVMvalueSimpleActCtx1(ctx, action_ast);
+        action = fklVmMakeSimpleActCtx1(ctx, action_ast);
         if (action == NULL) {
             goto invalid_action_ast_error;
         }
@@ -4918,8 +4918,8 @@ int fklIsVMvalueCgLib(const FklVMvalue *v) {
     return FKL_IS_USERDATA(v) && FKL_VM_UD(v)->tp_->token == &CgLibType.mt;
 }
 
-FklVMvalueCgLib *fklCreateVMvalueCgLib(FklVM *vm, FklVMvalue *rp_s) {
-    FklVMvalue *v = fklCreateVMvalueUd(vm, &CgLibType);
+FklVMvalueCgLib *fklVmMakeCgLib(FklVM *vm, FklVMvalue *rp_s) {
+    FklVMvalue *v = fklVmMakeUd(vm, &CgLibType);
     FklVMvalueCgLib *l = fklVMvalueCgLib(v);
 
     l->rp = rp_s;
@@ -4950,13 +4950,13 @@ int fklIsVMvalueCgReExport(const FklVMvalue *v) {
     return FKL_IS_USERDATA(v) && FKL_VM_UD(v)->tp_->token == &CgReExportType.mt;
 }
 
-FklVMvalueCgReExport *fklCreateVMvalueCgReExport(FklVM *vm,
+FklVMvalueCgReExport *fklVmMakeCgReExport(FklVM *vm,
         FklVMvalueCgLib *lib,
         FklCgLibPathType pt,
         FklCgImportType type,
         FklVMvalue *args) {
     FKL_ASSERT(lib != NULL);
-    FklVMvalue *v = fklCreateVMvalueUd(vm, &CgReExportType);
+    FklVMvalue *v = fklVmMakeUd(vm, &CgReExportType);
     FklVMvalueCgReExport *r = fklVMvalueCgReExport(v);
 
     r->lib = lib;

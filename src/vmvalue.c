@@ -1,3 +1,4 @@
+#include "fakeLisp/vm_dll.h"
 #include <fakeLisp/base.h>
 #include <fakeLisp/bigint.h>
 #include <fakeLisp/bytecode.h>
@@ -782,7 +783,7 @@ int fklVMfpClose(FklVMvalueFp *vfp) {
 }
 
 static inline void init_dll(FklVMvalueDll *dll, FklVM *exe) {
-    FklDllInitFunc init = (FklDllInitFunc)fklGetAddress("_fklInit", &dll->dll);
+    FklDllInitFunc init = (FklDllInitFunc)fklDllSym(dll->dll, "_fklInit");
     if (init)
         init(dll, exe);
 }
@@ -1256,8 +1257,7 @@ FklVMvalue *fklVmMakeVecExt(FklVM *exe, size_t size, ...) {
     return r;
 }
 
-FklVMvalue *
-fklVmMakeVec2(FklVM *exe, size_t size, FklVMvalue *const *ptr) {
+FklVMvalue *fklVmMakeVec2(FklVM *exe, size_t size, FklVMvalue *const *ptr) {
     if (size == 0)
         return FKL_VM_VAL(&ZeroLenVecSingleton);
 
@@ -1417,8 +1417,7 @@ FklVMvalue *fklVmMakeBytes(FklVM *exe, const FklBytes *b) {
     return r;
 }
 
-FklVMvalue *
-fklVmMakeBytes2(FklVM *exe, size_t size, const uint8_t *ptr) {
+FklVMvalue *fklVmMakeBytes2(FklVM *exe, size_t size, const uint8_t *ptr) {
     if (size == 0)
         return FKL_VM_VAL(&ZeroLenBvecSingleton);
 
@@ -1467,8 +1466,7 @@ FklVMvalueType ErrorType = FKL_VM_TYPE_STATIC_INIT(ErrorType,
             .atomic = _error_userdata_atomic,
         });
 
-FklVMvalue *
-fklVmMakeError(FklVM *exe, FklVMvalue *type, FklVMvalue *message) {
+FklVMvalue *fklVmMakeError(FklVM *exe, FklVMvalue *type, FklVMvalue *message) {
     FKL_ASSERT(FKL_IS_SYM(type) && FKL_IS_STR(message));
     FklVMvalue *r = fklVmMakeUd(exe, &ErrorType);
     FklVMvalueError *err = FKL_VM_ERR(r);
@@ -1626,8 +1624,7 @@ static const FklBigIntInitWithCharBufMethodTable
             .num = vmbigint_num_cb,
         };
 
-FklVMvalue *fklVmMakeBigIntWithDecString(FklVM *exe,
-        const FklString *str) {
+FklVMvalue *fklVmMakeBigIntWithDecString(FklVM *exe, const FklString *str) {
     VMbigIntInitCtx ctx = {
         .exe = exe,
         .bi = NULL,
@@ -1639,8 +1636,7 @@ FklVMvalue *fklVmMakeBigIntWithDecString(FklVM *exe,
     return ctx.bi;
 }
 
-FklVMvalue *fklVmMakeBigIntWithHexString(FklVM *exe,
-        const FklString *str) {
+FklVMvalue *fklVmMakeBigIntWithHexString(FklVM *exe, const FklString *str) {
     VMbigIntInitCtx ctx = {
         .exe = exe,
         .bi = NULL,
@@ -1652,8 +1648,7 @@ FklVMvalue *fklVmMakeBigIntWithHexString(FklVM *exe,
     return ctx.bi;
 }
 
-FklVMvalue *fklVmMakeBigIntWithOctString(FklVM *exe,
-        const FklString *str) {
+FklVMvalue *fklVmMakeBigIntWithOctString(FklVM *exe, const FklString *str) {
     VMbigIntInitCtx ctx = {
         .exe = exe,
         .bi = NULL,
@@ -1691,8 +1686,7 @@ FklVMvalue *fklVmMakeBigInt2(FklVM *exe, const FklBigInt *bi) {
     return r;
 }
 
-FklVMvalue *
-fklVmMakeBigInt3(FklVM *exe, const FklBigInt *bi, size_t size) {
+FklVMvalue *fklVmMakeBigInt3(FklVM *exe, const FklBigInt *bi, size_t size) {
     FKL_ASSERT(size >= (size_t)fklAbs(bi->num));
     FklVMvalue *r = fklVmMakeBigInt(exe, fklAbs(bi->num));
     FklVMvalueBigInt *b = FKL_VM_BI(r);
@@ -1748,8 +1742,7 @@ FklVMvalue *fklVmMakeBigIntWithF64(FklVM *exe, double d) {
 }
 
 FklVMvalue *fklVMbigIntAddI(FklVM *exe, const FklVMvalueBigInt *a, int64_t b) {
-    FklVMvalue *r =
-            fklVmMakeBigIntWithOther2(exe, a, fklAbs(a->num) + 1);
+    FklVMvalue *r = fklVmMakeBigIntWithOther2(exe, a, fklAbs(a->num) + 1);
     FklVMvalueBigInt *a0 = FKL_VM_BI(r);
     FklBigInt a1 = {
         .digits = a0->digits,
@@ -1764,8 +1757,7 @@ FklVMvalue *fklVMbigIntAddI(FklVM *exe, const FklVMvalueBigInt *a, int64_t b) {
 }
 
 FklVMvalue *fklVMbigIntSubI(FklVM *exe, const FklVMvalueBigInt *a, int64_t b) {
-    FklVMvalue *r =
-            fklVmMakeBigIntWithOther2(exe, a, fklAbs(a->num) + 1);
+    FklVMvalue *r = fklVmMakeBigIntWithOther2(exe, a, fklAbs(a->num) + 1);
     FklVMvalueBigInt *a0 = FKL_VM_BI(r);
     FklBigInt a1 = {
         .digits = a0->digits,
@@ -1929,7 +1921,8 @@ static FklVMudFinalizeResult _dll_userdata_finalize(FklVMvalue *v,
     if (uninit != NULL)
         uninit();
     uninit = NULL;
-    uv_dlclose(&dll->dll);
+    fklDllClose(dll->dll);
+    dll->dll = NULL;
     return FKL_VM_UD_FINALIZE_NOW;
 }
 
@@ -1944,19 +1937,19 @@ FklVMvalueType DllType = FKL_VM_TYPE_STATIC_INIT(DllType,
             .finalize = _dll_userdata_finalize,
         });
 
-FklVMvalue *
-fklVmMakeDll(FklVM *exe, FklVMvalue *rp_v, FklVMvalue **errorStr) {
+FklVMvalue *fklVmMakeDll(FklVM *exe, FklVMvalue *rp_v, FklVMvalue **errorStr) {
     FKL_ASSERT(FKL_IS_SYM(rp_v));
     const char *rp = FKL_VM_SYM(rp_v)->str;
-    uv_lib_t lib;
-    if (uv_dlopen(rp, &lib)) {
-        *errorStr = fklVmMakeStr1(exe, uv_dlerror(&lib));
-        uv_dlclose(&lib);
+    FklDllHandle lib = fklDllLoad(rp);
+    if (lib == NULL) {
+        *errorStr = fklVmMakeStr1(exe, fklDllError());
+        fklDllClose(lib);
         return NULL;
     }
 
-    FklDllStateDescGet state_desc_get =
-            (FklDllStateDescGet)fklGetAddress("_fklDllStateDescGet", &lib);
+    FklDllStateDescGet state_desc_get = NULL;
+    state_desc_get = (FklDllStateDescGet)fklDllSym(lib, "_fklDllStateDescGet");
+
     const FklDllStateDesc *state_desc = NULL;
     if (state_desc_get != NULL) {
         state_desc = state_desc_get();
@@ -1981,10 +1974,8 @@ int fklIsVMvalueDll(const FklVMvalue *v) {
     return FKL_IS_USERDATA(v) && FKL_VM_UD(v)->tp_->token == &DllType.mt;
 }
 
-FklVMvalue *fklVmMakeCproc(FklVM *exe,
-        FklVMcFunc func,
-        FklVMvalue *dll,
-        const char *name) {
+FklVMvalue *
+fklVmMakeCproc(FklVM *exe, FklVMcFunc func, FklVMvalue *dll, const char *name) {
     FklVMvalue *r = NEW_OBJ(FklVMvalueCproc);
     FKL_ASSERT(r);
     r->type_ = FKL_TYPE_CPROC;
@@ -2017,9 +2008,8 @@ fklVmMakeUd2(FklVM *exe, const FklVMvalueType *t, size_t extra_size) {
     return r;
 }
 
-FklVMvalue *fklVmMakeUdSized(FklVM *exe,
-        const FklVMvalueType *t,
-        size_t actual_size) {
+FklVMvalue *
+fklVmMakeUdSized(FklVM *exe, const FklVMvalueType *t, size_t actual_size) {
     if (actual_size < t->mt.size) {
         FKL_UNREACHABLE();
         abort();
@@ -2447,7 +2437,6 @@ FklVMvalueType *fklVmMakeType(FklVM *vm,
 }
 
 FklDllUninitFunc fklVMdllGetUninitCb(FklVMvalueDll *dll) {
-    FklDllUninitFunc r =
-            (FklDllUninitFunc)fklGetAddress("_fklUninit", &dll->dll);
+    FklDllUninitFunc r = (FklDllUninitFunc)fklDllSym(dll->dll, "_fklUninit");
     return r;
 }

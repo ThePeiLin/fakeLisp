@@ -99,6 +99,7 @@ if(MSVC)
     add_compile_options(/wd4100 /wd4702 /wd4456)
     add_compile_options(/wd4457 /wd4459)
     add_compile_options(/we4013)
+    add_compile_options(/we4047 /we4024)
 elseif(("${CMAKE_C_COMPILER_ID}" MATCHES "Clang") OR ("${CMAKE_C_COMPILER_ID}" MATCHES "GNU"))
     include(CheckCCompilerFlag)
     set(GCC_OPTIONS)
@@ -199,6 +200,17 @@ target_link_libraries(test-abspath grammer_lib ${LINK_TARGET})
 target_compile_definitions(test-abspath PRIVATE
     TEST_DIR_PATH="${PROJECT_SOURCE_DIR}/tests")
 target_define_relative_file(test-abspath)
+
+# test-vm-dll: fixture shared library + its test
+add_library(test-vm-dll-lib SHARED "main/tests/vm_dll_lib.c")
+target_define_relative_file(test-vm-dll-lib)
+
+add_executable(test-vm-dll "main/tests/vm_dll.c")
+target_link_libraries(test-vm-dll grammer_lib ${LINK_TARGET})
+add_dependencies(test-vm-dll test-vm-dll-lib)
+target_compile_definitions(test-vm-dll PRIVATE
+    TEST_VM_DLL_FILE_NAME="$<TARGET_FILE_NAME:test-vm-dll-lib>")
+target_define_relative_file(test-vm-dll)
 
 # print some struct size
 add_executable(psssize "main/psssize.c")
@@ -573,6 +585,9 @@ add_test(NAME test-path
 
 add_test(NAME test-abspath
     COMMAND $<TARGET_FILE:test-abspath>)
+
+add_test(NAME test-vm-dll
+    COMMAND $<TARGET_FILE:test-vm-dll>)
 
 add_test(NAME test-vmem
     COMMAND $<TARGET_FILE:test-vmem>)

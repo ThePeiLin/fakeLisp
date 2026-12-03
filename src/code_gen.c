@@ -1,3 +1,4 @@
+#include "fakeLisp/vm_dll.h"
 #include <fakeLisp/base.h>
 #include <fakeLisp/bytecode.h>
 #include <fakeLisp/code.h>
@@ -988,8 +989,7 @@ static void codegen_local(const CgCbArgs *args) {
     const FklPmatchRes *rest = fklPmatchHashMapGet2(ht, ctx->builtin_sym_rest);
     FklCgExpQueue *queue = fklCgExpQueueCreate();
     uint32_t cs = fklCgEnterNewScope(env, scope);
-    FklVMvalueCgMacroScope *cms =
-            fklVmMakeCgMacroScope(ctx, macro_scope);
+    FklVMvalueCgMacroScope *cms = fklVmMakeCgMacroScope(ctx, macro_scope);
     pushListItemToQueue(rest->value, queue, NULL);
     MAKE_AND_PUSH_CG_ACT(_local_exp_bc_process,
             createStackCtx(),
@@ -1014,8 +1014,7 @@ static void codegen_let0(const CgCbArgs *args) {
     const FklPmatchRes *rest = fklPmatchHashMapGet2(ht, ctx->builtin_sym_rest);
     FklCgExpQueue *queue = fklCgExpQueueCreate();
     uint32_t cs = fklCgEnterNewScope(env, scope);
-    FklVMvalueCgMacroScope *cms =
-            fklVmMakeCgMacroScope(ctx, macro_scope);
+    FklVMvalueCgMacroScope *cms = fklVmMakeCgMacroScope(ctx, macro_scope);
     pushListItemToQueue(rest->value, queue, NULL);
     MAKE_AND_PUSH_CG_ACT(_local_exp_bc_process,
             createStackCtx(),
@@ -1252,8 +1251,7 @@ static void codegen_let1(const CgCbArgs *args) {
     FklVMvalue *argl = item ? item->value : NULL;
     uint32_t cs = fklCgEnterNewScope(env, scope);
 
-    FklVMvalueCgMacroScope *cms =
-            fklVmMakeCgMacroScope(ctx, macro_scope);
+    FklVMvalueCgMacroScope *cms = fklVmMakeCgMacroScope(ctx, macro_scope);
 
     fklAddCgDefBySid(first->value, cs, env);
     fklValueVectorPushBack2(symStack, first->value);
@@ -1386,8 +1384,7 @@ static void codegen_letrec(const CgCbArgs *args) {
     const FklPmatchRes *argl = fklPmatchHashMapGet2(ht, ctx->builtin_sym_args);
     uint32_t cs = fklCgEnterNewScope(env, scope);
 
-    FklVMvalueCgMacroScope *cms =
-            fklVmMakeCgMacroScope(ctx, macro_scope);
+    FklVMvalueCgMacroScope *cms = fklVmMakeCgMacroScope(ctx, macro_scope);
 
     fklAddCgPreDefBySid(first->value, cs, 0, env);
     fklValueVectorPushBack2(symStack, first->value);
@@ -1574,8 +1571,7 @@ static void codegen_do0(const CgCbArgs *args) {
 
     const FklPmatchRes *rest = fklPmatchHashMapGet2(ht, ctx->builtin_sym_rest);
     uint32_t cs = fklCgEnterNewScope(env, scope);
-    FklVMvalueCgMacroScope *cms =
-            fklVmMakeCgMacroScope(ctx, macro_scope);
+    FklVMvalueCgMacroScope *cms = fklVmMakeCgMacroScope(ctx, macro_scope);
     FklCgExpQueue *queue = fklCgExpQueueCreate();
     pushListItemToQueue(rest->value, queue, NULL);
 
@@ -1816,8 +1812,7 @@ static void codegen_do1(const CgCbArgs *args) {
     FklUintVector *nextSymStack = fklUintVectorCreate(4);
 
     uint32_t cs = fklCgEnterNewScope(env, scope);
-    FklVMvalueCgMacroScope *cms =
-            fklVmMakeCgMacroScope(ctx, macro_scope);
+    FklVMvalueCgMacroScope *cms = fklVmMakeCgMacroScope(ctx, macro_scope);
 
     FklCgExpQueue *valueQueue = fklCgExpQueueCreate();
     FklCgExpQueue *nextValueQueue = fklCgExpQueueCreate();
@@ -2308,8 +2303,7 @@ static void codegen_named_let1(const CgCbArgs *args) {
     const FklPmatchRes *argl = fklPmatchHashMapGet2(ht, ctx->builtin_sym_args);
 
     uint32_t cs = fklCgEnterNewScope(env, scope);
-    FklVMvalueCgMacroScope *cms =
-            fklVmMakeCgMacroScope(ctx, macro_scope);
+    FklVMvalueCgMacroScope *cms = fklVmMakeCgMacroScope(ctx, macro_scope);
 
     FklVMvalueCgEnv *lambda_env = fklVmMakeCgEnv(ctx,
             &(const FklCgEnvCreateArgs){
@@ -2468,8 +2462,7 @@ static void codegen_and(const CgCbArgs *args) {
     FklCgExpQueue *queue = fklCgExpQueueCreate();
     pushListItemToQueue(rest->value, queue, NULL);
     uint32_t cs = fklCgEnterNewScope(env, scope);
-    FklVMvalueCgMacroScope *cms =
-            fklVmMakeCgMacroScope(ctx, macro_scope);
+    FklVMvalueCgMacroScope *cms = fklVmMakeCgMacroScope(ctx, macro_scope);
     MAKE_AND_PUSH_CG_ACT(_and_exp_bc_process,
             createStackCtx(),
             makeDefaultQueueNextExp(queue),
@@ -2527,8 +2520,7 @@ static void codegen_or(const CgCbArgs *args) {
     const FklPmatchRes *rest = fklPmatchHashMapGet2(ht, ctx->builtin_sym_rest);
     FklCgExpQueue *queue = fklCgExpQueueCreate();
     uint32_t cs = fklCgEnterNewScope(env, scope);
-    FklVMvalueCgMacroScope *cms =
-            fklVmMakeCgMacroScope(ctx, macro_scope);
+    FklVMvalueCgMacroScope *cms = fklVmMakeCgMacroScope(ctx, macro_scope);
     pushListItemToQueue(rest->value, queue, NULL);
     MAKE_AND_PUSH_CG_ACT(_or_exp_bc_process,
             createStackCtx(),
@@ -4792,8 +4784,7 @@ static void codegen_cond(const CgCbArgs *args) {
             return;
         }
         uint32_t curScope = fklCgEnterNewScope(env, scope);
-        FklVMvalueCgMacroScope *cms =
-                fklVmMakeCgMacroScope(ctx, macro_scope);
+        FklVMvalueCgMacroScope *cms = fklVmMakeCgMacroScope(ctx, macro_scope);
         fklCgActVectorPushBack2(actions,
                 fklMakeCgAct(_cond_exp_bc_process_2,
                         createStackCtx(),
@@ -4858,8 +4849,7 @@ static void codegen_if0(const CgCbArgs *args) {
     fklCgExpQueuePush(nextQueue, exp);
 
     uint32_t curScope = fklCgEnterNewScope(env, scope);
-    FklVMvalueCgMacroScope *cms =
-            fklVmMakeCgMacroScope(ctx, macro_scope);
+    FklVMvalueCgMacroScope *cms = fklVmMakeCgMacroScope(ctx, macro_scope);
     fklCgActVectorPushBack2(actions,
             fklMakeCgAct(_if_exp_bc_process_0,
                     createStackCtx(),
@@ -4955,8 +4945,7 @@ static void codegen_if1(const CgCbArgs *args) {
     fklCgExpQueuePush(exp1Queue, exp1);
 
     uint32_t curScope = fklCgEnterNewScope(env, scope);
-    FklVMvalueCgMacroScope *cms =
-            fklVmMakeCgMacroScope(ctx, macro_scope);
+    FklVMvalueCgMacroScope *cms = fklVmMakeCgMacroScope(ctx, macro_scope);
     FklCgAct *prev = fklMakeCgAct(_if_exp_bc_process_1,
             createStackCtx(),
             makeMustHasRetQueuNextExp(exp0Queue),
@@ -5077,8 +5066,7 @@ static inline void codegen_when_unless(const CgCbArgs *args, FklCgActCb func) {
     pushListItemToQueue(rest->value, queue, NULL);
 
     uint32_t curScope = fklCgEnterNewScope(env, scope);
-    FklVMvalueCgMacroScope *cms =
-            fklVmMakeCgMacroScope(ctx, macro_scope);
+    FklVMvalueCgMacroScope *cms = fklVmMakeCgMacroScope(ctx, macro_scope);
 
     MAKE_AND_PUSH_CG_ACT(func,
             createStackCtx(),
@@ -6430,17 +6418,18 @@ static inline const FklCgLib *load_dll(FklCgCtx *ctx,
         return lib;
     }
 
-    uv_lib_t dll = { 0 };
-    if (uv_dlopen(FKL_VM_SYM(rp)->str, &dll)) {
-        const char *msg = uv_dlerror(&dll);
+    FklDllHandle dll = fklDllLoad(FKL_VM_SYM(rp)->str);
+    if (dll == NULL) {
+        const char *msg = fklDllError();
         errors->error = make_file_failure_error2(vm, msg, name);
         errors->line = cur_line;
-        uv_dlclose(&dll);
+        fklDllClose(dll);
         return 0;
     }
-    FklCgDllLibInitExportCb initExport = fklGetCgInitExportFunc(&dll);
+    FklCgDllLibInitExportCb initExport = fklGetCgInitExportFunc(dll);
     if (!initExport) {
-        uv_dlclose(&dll);
+        fklDllClose(dll);
+        dll = NULL;
         errors->error = make_import_failed_error(vm, name);
         errors->line = cur_line;
         return 0;
@@ -6449,13 +6438,14 @@ static inline const FklCgLib *load_dll(FklCgCtx *ctx,
     FklVMvalue *mod_name = make_mod_name(ctx, rp, key->path_type, name);
     lib = fklVMvalueCgLibsAdd1(vm, libs, rp, key->path_type);
     fklInitCgDllLib(ctx, mod_name, lib, rp, dll, initExport);
-    uv_dlclose(&dll);
+    fklDllClose(dll);
+    dll = NULL;
 
     return lib;
 }
 
-FklCgDllLibInitExportCb fklGetCgInitExportFunc(uv_lib_t *dll) {
-    return (FklCgDllLibInitExportCb)fklGetAddress("_fklExportSymbolInit", dll);
+FklCgDllLibInitExportCb fklGetCgInitExportFunc(FklDllHandle dll) {
+    return (FklCgDllLibInitExportCb)fklDllSym(dll, "_fklExportSymbolInit");
 }
 
 static inline int is_valid_alias_sym_list(const FklVMvalue *alias) {
@@ -7327,18 +7317,16 @@ static FklVMvalue *b_file_replacement(const FklCgCtx *ctx,
         const FklPmatchRes *orig,
         const FklVMvalueCgEnv *env,
         const FklVMvalueCgInfo *info) {
-    return info->filename == NULL
-                 ? FKL_VM_NIL
-                 : fklVmMakeStr1(ctx->vm, info->filename);
+    return info->filename == NULL ? FKL_VM_NIL
+                                  : fklVmMakeStr1(ctx->vm, info->filename);
 }
 
 static FklVMvalue *b_file_rp_replacement(const FklCgCtx *ctx,
         const FklPmatchRes *orig,
         const FklVMvalueCgEnv *env,
         const FklVMvalueCgInfo *info) {
-    return info->realpath == NULL
-                 ? FKL_VM_NIL
-                 : fklVmMakeStr1(ctx->vm, info->realpath);
+    return info->realpath == NULL ? FKL_VM_NIL
+                                  : fklVmMakeStr1(ctx->vm, info->realpath);
 }
 
 static FklVMvalue *b_line_replacement(const FklCgCtx *ctx,
@@ -7346,9 +7334,8 @@ static FklVMvalue *b_line_replacement(const FklCgCtx *ctx,
         const FklVMvalueCgEnv *env,
         const FklVMvalueCgInfo *info) {
     uint64_t line = CURLINE(orig->container);
-    return line <= FKL_FIX_INT_MAX
-                 ? FKL_VM_MAKE_FIX(line)
-                 : fklVmMakeBigIntWithU64(ctx->vm, line);
+    return line <= FKL_FIX_INT_MAX ? FKL_VM_MAKE_FIX(line)
+                                   : fklVmMakeBigIntWithU64(ctx->vm, line);
 }
 
 static struct SymbolReplacement {

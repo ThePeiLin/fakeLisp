@@ -7,7 +7,9 @@
 #include "grammer.h"
 #include "parser.h"
 #include "symbol.h"
+#include "vm_dll.h"
 #include "vm_fwd.h"
+
 
 #include <math.h>
 #include <setjmp.h>
@@ -802,7 +804,7 @@ typedef struct {
 #define FKL_VM_DEF_DLL(NAME, ...)                                              \
     FKL_VM_DEF_UD_STRUCT(NAME, {                                               \
         alignas(8) const FklDllStateDesc *desc;                                \
-        uv_lib_t dll;                                                          \
+        FklDllHandle dll;                                                      \
         __VA_ARGS__                                                            \
     })
 
@@ -1224,7 +1226,7 @@ FklVMvalue *fklProcessVMnumIdivResult(FklVM *exe,
 
 #define FKL_CPROC_RETURN(EXE, CTX, V)                                          \
     do {                                                                       \
-        (EXE)->bp = (uint32_t)FKL_VM_FIX(                                     \
+        (EXE)->bp = (uint32_t)FKL_VM_FIX(                                      \
                 FKL_CPROC_GET_ARG((EXE), (CTX), FKL_VM_BP_IDX));               \
         (EXE)->tp = FKL_VM_FRAME_OF(CTX)->bp;                                  \
         FKL_VM_GET_TOP_VALUE((EXE)) = (V);                                     \
@@ -1351,8 +1353,7 @@ FKL_API
 uint32_t fklVMfetchVarRef(FklVM *exe, FklVMvalueProc *proc, FklVMframe *f);
 
 FKL_API
-FklVMvalue *
-fklVmMakeProc(FklVM *, FklVMvalue *codeObj, FklVMvalueProto *pt);
+FklVMvalue *fklVmMakeProc(FklVM *, FklVMvalue *codeObj, FklVMvalueProto *pt);
 
 FKL_API
 FklVMvalue *fklVmMakeProc2(FklVM *,
@@ -1362,17 +1363,14 @@ FklVMvalue *fklVmMakeProc2(FklVM *,
         FklVMvalueProto *pt);
 
 FKL_API
-FklVMvalue *fklVmMakeProc3(FklVM *,
-        FklVMframe *f,
-        size_t,
-        FklVMvalueProto *child_proto);
+FklVMvalue *
+fklVmMakeProc3(FklVM *, FklVMframe *f, size_t, FklVMvalueProto *child_proto);
 
 FKL_API
 FklVMvalue *
 fklVmMakeDll(FklVM *vm, FklVMvalue *realpath, FklVMvalue **error_msg);
 
 FKL_API int fklIsVMvalueDll(const FklVMvalue *v);
-FKL_API void *fklGetAddress(const char *funcname, uv_lib_t *dll);
 
 #define FKL_VM_CPROC_STATIC_INIT(NAME, FUNC)                                   \
     ((FklVMvalueCproc){                                                        \
@@ -1415,8 +1413,7 @@ static FKL_ALWAYS_INLINE FklVMvalueWeakHashEq *fklVMvalueWeakHashEq(
 FKL_API FklVMvalueWeakHashEq *fklVmMakeWeakHashEq(FklVM *exe);
 
 FKL_API
-FklVMvalueWeakHashEq *fklVmMakeWeakHashEq2(FklVM *exe,
-        FklWeakMapMode mode);
+FklVMvalueWeakHashEq *fklVmMakeWeakHashEq2(FklVM *exe, FklWeakMapMode mode);
 
 FKL_API
 FklVMvalue **fklVMvalueWeakHashEqGet(FklVMvalueWeakHashEq *h, FklVMvalue *k);
@@ -1433,8 +1430,7 @@ FKL_API FklVMvalue *fklVmMakeBox(FklVM *, FklVMvalue *);
 FKL_API FklVMvalue *fklVmMakeBoxNil(FklVM *);
 
 FKL_API
-FklVMvalue *
-fklVmMakeError(FklVM *, FklVMvalue *type, FklVMvalue *message);
+FklVMvalue *fklVmMakeError(FklVM *, FklVMvalue *type, FklVMvalue *message);
 
 FKL_API
 FklVMvalue *fklVmMakeError2(FklVM *exe,
@@ -1469,16 +1465,13 @@ FklVMvalue *
 fklVmMakeBigIntWithString(FklVM *exe, const FklString *str, int base);
 
 FKL_API
-FklVMvalue *fklVmMakeBigIntWithDecString(FklVM *exe,
-        const FklString *str);
+FklVMvalue *fklVmMakeBigIntWithDecString(FklVM *exe, const FklString *str);
 
 FKL_API
-FklVMvalue *fklVmMakeBigIntWithOctString(FklVM *exe,
-        const FklString *str);
+FklVMvalue *fklVmMakeBigIntWithOctString(FklVM *exe, const FklString *str);
 
 FKL_API
-FklVMvalue *fklVmMakeBigIntWithHexString(FklVM *exe,
-        const FklString *str);
+FklVMvalue *fklVmMakeBigIntWithHexString(FklVM *exe, const FklString *str);
 
 FKL_API FklVMvalue *fklVmMakeBigIntWithI64(FklVM *, int64_t);
 
@@ -1492,8 +1485,7 @@ FKL_API
 FklVMvalue *fklVmMakeUd(FklVM *, const FklVMvalueType *t);
 
 FKL_API
-FklVMvalue *
-fklVmMakeUd2(FklVM *, const FklVMvalueType *t, size_t extra_size);
+FklVMvalue *fklVmMakeUd2(FklVM *, const FklVMvalueType *t, size_t extra_size);
 
 FKL_API
 FklVMvalue *
@@ -1975,7 +1967,7 @@ noreturn static FKL_ALWAYS_INLINE void fklRaiseBuiltinErrorFmtV(
 }
 
 #define FKL_VM_MAKE_ERR(ERRORTYPE, EXE, FMT, ...)                              \
-    fklVmMakeErrorFmt((EXE),                                            \
+    fklVmMakeErrorFmt((EXE),                                                   \
             (ERRORTYPE),                                                       \
             (FMT),                                                             \
             &((FklVMvalue *[]){ NULL, ##__VA_ARGS__, NULL })[1])
@@ -2005,7 +1997,7 @@ HASH_P(EQUAL);
 
 #if FKL_IS_ARITHMETIC_RIGHT_SHIFT
 
-#define FKL_VM_FIX(P)                                                         \
+#define FKL_VM_FIX(P)                                                          \
     (((int64_t)(((uint64_t)(P)) << FKL_FIX_LSHIFT)) >> FKL_FIX_RSHIFT)
 
 #define FKL_VM_MAKE_FIX(I)                                                     \
@@ -2014,7 +2006,7 @@ HASH_P(EQUAL);
 
 #else
 
-#define FKL_VM_FIX(P)                                                         \
+#define FKL_VM_FIX(P)                                                          \
     (((int64_t)((uintptr_t)(P) >> FKL_UNUSED_BITS)) - FKL_FIX_INT_OFFSET)
 
 #define FKL_VM_MAKE_FIX(I)                                                     \
@@ -2222,9 +2214,8 @@ static inline FklVMvalue *fklVmMakeBigIntWithOther(FklVM *exe,
     return fklVmMakeBigInt2(exe, &bi);
 }
 
-static inline FklVMvalue *fklVmMakeBigIntWithOther2(FklVM *exe,
-        const FklVMvalueBigInt *b,
-        size_t size) {
+static inline FklVMvalue *
+fklVmMakeBigIntWithOther2(FklVM *exe, const FklVMvalueBigInt *b, size_t size) {
     const FklBigInt bi = fklVMbigIntToBigInt(b);
     return fklVmMakeBigInt3(exe, &bi, size);
 }

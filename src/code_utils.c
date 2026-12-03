@@ -720,7 +720,7 @@ void fklInitCgDllLib(const FklCgCtx *ctx,
         FklVMvalue *name,
         FklVMvalueCgLib *lib,
         FklVMvalue *rp,
-        uv_lib_t dll,
+        FklDllHandle dll,
         FklCgDllLibInitExportCb init) {
     uint32_t num = 0;
     FklVMvalue **exports = init(ctx->vm, &num);

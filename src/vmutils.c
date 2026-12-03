@@ -1553,13 +1553,6 @@ FklVMvalue *fklProcessVMnumMod(FklVM *exe, FklVMvalue *fir, FklVMvalue *sec) {
     return r;
 }
 
-void *fklGetAddress(const char *funcname, uv_lib_t *dll) {
-    void *pfunc = NULL;
-    if (uv_dlsym(dll, funcname, &pfunc))
-        return NULL;
-    return pfunc;
-}
-
 void fklVMsleep(FklVM *exe, uint64_t ms) {
     FKL_VM_UNLOCK_BLOCK(exe, flag) { uv_sleep((unsigned int)ms); }
 }

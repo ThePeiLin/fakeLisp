@@ -1,3 +1,4 @@
+#include "fakeLisp/vm_dll.h"
 #include <fakeLisp/base.h>
 #include <fakeLisp/bigint.h>
 #include <fakeLisp/builtin.h>
@@ -2862,9 +2863,9 @@ static int builtin_dlsym(FKL_CPROC_ARGL) {
     if (!FKL_IS_STR(symbol) || !fklIsVMvalueDll(ndll))
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INCORRECT_TYPE_VALUE, exe);
     FklVMvalueDll *dll = FKL_VM_DLL(ndll);
-    FklVMcFunc func = NULL;
-    if (uv_dlsym(&dll->dll, FKL_VM_STR(symbol)->str, (void **)&func)) {
-        const char *msg = uv_dlerror(&dll->dll);
+    FklVMcFunc func = (FklVMcFunc)fklDllSym(dll->dll, FKL_VM_STR(symbol)->str);
+    if (func == NULL) {
+        const char *msg = fklDllError();
         FKL_RAISE_BUILTIN_ERROR_FMT(FKL_ERR_LOADDLLFAILD, exe, msg);
     }
 

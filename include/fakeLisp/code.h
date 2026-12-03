@@ -156,9 +156,7 @@ FklVMvalueProto *fklVmMakeProto3(FklVM *exe,
         const FklResolveRefArgs *args);
 
 #define FKL_CREATE_VMVALUE_PROTO(EXE, ENV, ...)                                \
-    (fklVmMakeProto3(EXE,                                               \
-            ENV,                                                               \
-            &(const FklResolveRefArgs){ __VA_ARGS__ }))
+    (fklVmMakeProto3(EXE, ENV, &(const FklResolveRefArgs){ __VA_ARGS__ }))
 
 FKL_API
 void fklResolveRef(FklVMvalueCgEnv *env,
@@ -989,20 +987,19 @@ void fklInitCgScriptLib(const FklCgCtx *ctx,
         const FklVMvalueProc *proc);
 
 FKL_API
-FklCgDllLibInitExportCb fklGetCgInitExportFunc(uv_lib_t *dll);
+FklCgDllLibInitExportCb fklGetCgInitExportFunc(FklDllHandle dll);
 
 FKL_API
 void fklInitCgDllLib(const FklCgCtx *ctx,
         FklVMvalue *name,
         FklVMvalueCgLib *lib,
         FklVMvalue *rp,
-        uv_lib_t dll,
+        FklDllHandle dll,
         FklCgDllLibInitExportCb init);
 
 FKL_API
-FklVMvalueCgMacro *fklVmMakeCgMacro(const FklCgCtx *c,
-        FklVMvalue *pattern,
-        FklVMvalue *proc);
+FklVMvalueCgMacro *
+fklVmMakeCgMacro(const FklCgCtx *c, FklVMvalue *pattern, FklVMvalue *proc);
 
 FKL_API int fklIsVMvalueCgMacro(const FklVMvalue *v);
 FKL_API FklVMvalueCgMacro *fklVMvalueCgMacro(const FklVMvalue *r);
@@ -1127,8 +1124,7 @@ FklVMvalueCustomActCtx *fklCreateCgRmacroCustomAction(FklCgCtx *cg_ctx,
         FklVMvalueCgRmacroProd *prod);
 
 FKL_API
-FklVMvalueCustomActCtx *fklVmMakeCustomActCtx(FklVM *vm,
-        size_t actual_len);
+FklVMvalueCustomActCtx *fklVmMakeCustomActCtx(FklVM *vm, size_t actual_len);
 
 FKL_API
 int fklIsVMvalueCustomActCtx(const FklVMvalue *v);

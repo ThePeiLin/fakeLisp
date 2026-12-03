@@ -700,8 +700,8 @@ get_var_ref(FklVMframe *f, uint32_t idx, FklVMvalue **psid) {
     return NULL;
 }
 
-static inline FklImportDllInitFunc getImportInit(uv_lib_t *handle) {
-    return (FklImportDllInitFunc)fklGetAddress("_fklImportInit", handle);
+static inline FklImportDllInitFunc get_import_init_cb(FklDllHandle handle) {
+    return (FklImportDllInitFunc)fklDllSym(handle, "_fklImportInit");
 }
 
 static inline void close_var_ref_from(FklVMframe *f, uint32_t start) {
@@ -795,7 +795,7 @@ static inline void load_dll(FklVM *exe, FklVMvalueLib *l) {
     }
 
     if (dll) {
-        initFunc = getImportInit(&(FKL_VM_DLL(dll)->dll));
+        initFunc = get_import_init_cb(FKL_VM_DLL(dll)->dll);
     } else {
         atomic_store(&l->import_state, FKL_VM_LIB_ERROR);
         fklUnlockVMlib(l);
@@ -1447,10 +1447,8 @@ uint32_t fklVMfetchVarRef(FklVM *exe, FklVMvalueProc *proc, FklVMframe *f) {
     return fetch_var_refs(exe, proc, f);
 }
 
-FklVMvalue *fklVmMakeProc3(FklVM *exe,
-        FklVMframe *f,
-        size_t cpc,
-        FklVMvalueProto *pt) {
+FklVMvalue *
+fklVmMakeProc3(FklVM *exe, FklVMframe *f, size_t cpc, FklVMvalueProto *pt) {
     FklVMvalue *co = get_compound_frame_code_obj(f);
     FklVMvalue *r = fklVmMakeProc2(exe, f->pc, cpc, co, pt);
 

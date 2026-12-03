@@ -432,7 +432,7 @@ static int builtin_list_to_vector(FKL_CPROC_ARGL) {
     FklVMvalue *obj = FKL_CPROC_GET_ARG(exe, ctx, 0);
     FKL_CHECK_TYPE(obj, fklIsList, exe);
     size_t len = fklVMlistLength(obj);
-    FklVMvalue *r = fklCreateVMvalueVec(exe, len);
+    FklVMvalue *r = fklVmMakeVec(exe, len);
     FklVMvalueVec *vec = FKL_VM_VEC(r);
     for (size_t i = 0; obj != FKL_VM_NIL; i++, obj = FKL_VM_CDR(obj))
         vec->base[i] = FKL_VM_CAR(obj);
@@ -446,7 +446,7 @@ static int builtin_string_to_vector(FKL_CPROC_ARGL) {
     FKL_CHECK_TYPE(obj, FKL_IS_STR, exe);
     FklString *str = FKL_VM_STR(obj);
     size_t len = str->size;
-    FklVMvalue *r = fklCreateVMvalueVec(exe, len);
+    FklVMvalue *r = fklVmMakeVec(exe, len);
     FklVMvalueVec *vec = FKL_VM_VEC(r);
     for (size_t i = 0; i < len; i++)
         vec->base[i] = FKL_MAKE_VM_CHR(str->str[i]);
@@ -512,7 +512,7 @@ static int builtin_bytes_to_vector(FKL_CPROC_ARGL) {
     FklBytes *bvec = FKL_VM_BYTES(obj);
     size_t size = bvec->size;
     uint8_t *u8a = bvec->ptr;
-    FklVMvalue *vec = fklCreateVMvalueVec(exe, size);
+    FklVMvalue *vec = fklVmMakeVec(exe, size);
     FklVMvalueVec *v = FKL_VM_VEC(vec);
     for (size_t i = 0; i < size; i++)
         v->base[i] = FKL_MAKE_VM_FIX(u8a[i]);
@@ -563,7 +563,7 @@ static int builtin_make_vector(FKL_CPROC_ARGL) {
     if (fklIsVMnumberLt0(size))
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_NUMBER_SHOULD_NOT_BE_LT_0, exe);
     size_t len = fklVMgetUint(size);
-    FklVMvalue *r = fklCreateVMvalueVec(exe, len);
+    FklVMvalue *r = fklVmMakeVec(exe, len);
     FklVMvalue *content =
             argc > 1 ? FKL_CPROC_GET_ARG(exe, ctx, 1) : FKL_VM_NIL;
     FklVMvalueVec *vec = FKL_VM_VEC(r);
@@ -677,7 +677,7 @@ static int builtin_subvector(FKL_CPROC_ARGL) {
     if (start > size || end < start || end > size)
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INVALIDACCESS, exe);
     size = end - start;
-    FklVMvalue *r = fklCreateVMvalueVec2(exe, size, vec->base + start);
+    FklVMvalue *r = fklVmMakeVec2(exe, size, vec->base + start);
     FKL_CPROC_RETURN(exe, ctx, r);
     return 0;
 }
@@ -699,7 +699,7 @@ static int builtin_sub_vector(FKL_CPROC_ARGL) {
     if (start + osize > size)
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INVALIDACCESS, exe);
     size = osize;
-    FklVMvalue *r = fklCreateVMvalueVec2(exe, size, vec->base + start);
+    FklVMvalue *r = fklVmMakeVec2(exe, size, vec->base + start);
     FKL_CPROC_RETURN(exe, ctx, r);
     return 0;
 }
@@ -1832,7 +1832,7 @@ static void *custom_parser_prod_action(FklProdActionArgs *action_ctx,
     FklVMvalue *line_value = line > FKL_FIX_INT_MAX
                                    ? fklCreateVMvalueBigIntWithU64(exe, line)
                                    : FKL_MAKE_VM_FIX(line);
-    FklVMvalue *vect = fklCreateVMvalueVec(exe, num);
+    FklVMvalue *vect = fklVmMakeVec(exe, num);
     FklVMvalueVec *vec = FKL_VM_VEC(vect);
     for (size_t i = 0; i < num; i++)
         vec->base[i] = asts[i].ast;
@@ -4005,7 +4005,7 @@ static int builtin_fseek(FKL_CPROC_ARGL) {
 }
 
 static int builtin_vector(FKL_CPROC_ARGL) {
-    FklVMvalue *vec = fklCreateVMvalueVec(exe, argc);
+    FklVMvalue *vec = fklVmMakeVec(exe, argc);
     FklVMvalueVec *v = FKL_VM_VEC(vec);
     for (uint32_t i = 0; i < argc; i++)
         v->base[i] = FKL_CPROC_GET_ARG(exe, ctx, i);

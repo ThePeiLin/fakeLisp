@@ -1390,7 +1390,7 @@ FklVMvalue *fklVmMakeVarRefClosed(FklVM *exe, FklVMvalue *v) {
 
 static inline void init_lref_vec(FklVM *vm, FklVMframe *f, uint32_t lcount) {
     if (!FKL_IS_VEC(f->lref)) {
-        f->lref = fklCreateVMvalueVec(vm, lcount);
+        f->lref = fklVmMakeVec(vm, lcount);
     }
 }
 

@@ -943,7 +943,7 @@ FklVMvalue *bdbCreateInsVec(FklVM *exe,
     switch (mode) {
     case FKL_OP_MODE_I:
     op_with_subop:
-        retval = fklCreateVMvalueVecExt(exe, //
+        retval = fklVmMakeVecExt(exe, //
                 3,
                 num_val,
                 is_cur_ins,
@@ -958,7 +958,7 @@ FklVMvalue *bdbCreateInsVec(FklVM *exe,
     case FKL_OP_MODE_IsBB:
     case FKL_OP_MODE_IuCCB:
     case FKL_OP_MODE_IsCCB:
-        retval = fklCreateVMvalueVecExt(exe,
+        retval = fklVmMakeVecExt(exe,
                 4,
                 num_val,
                 is_cur_ins,
@@ -971,7 +971,7 @@ FklVMvalue *bdbCreateInsVec(FklVM *exe,
     case FKL_OP_MODE_IuCAuBB:
 
     case FKL_OP_MODE_IxAxB:
-        retval = fklCreateVMvalueVecExt(exe,
+        retval = fklVmMakeVecExt(exe,
                 5,
                 num_val,
                 is_cur_ins,
@@ -1194,7 +1194,7 @@ FklVMvalue *bdbCreateBpVec(FklVM *exe, DebugCtx *dctx, const BdbBp *bp) {
         fklUninitStrBuf(&buf);
     }
 
-    FklVMvalue *r = fklCreateVMvalueVecExt(exe,
+    FklVMvalue *r = fklVmMakeVecExt(exe,
             6,
             num,
             filename,

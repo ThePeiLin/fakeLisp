@@ -2343,7 +2343,7 @@ FklVMvalue *fklVMpathStrToVec(FklVM *vm, const char *path) {
         rest_len -= len;
     }
 
-    FklVMvalue *v = fklCreateVMvalueVec(vm, str_view.size);
+    FklVMvalue *v = fklVmMakeVec(vm, str_view.size);
     for (size_t i = 0; i < str_view.size; ++i) {
         const FklStrView *view = &str_view.base[i];
         FklVMvalue *s = fklVMaddSymbolCharBuf(vm, view->str, view->len);

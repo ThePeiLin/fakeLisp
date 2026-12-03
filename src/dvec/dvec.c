@@ -292,7 +292,7 @@ static int export_dvec_to_vector(FKL_CPROC_ARGL) {
     FklVMvalue *vec = FKL_CPROC_GET_ARG(exe, ctx, 0);
     FKL_CHECK_TYPE(vec, is_dvec_ud, exe);
     FklValueVector *v = &as_dvec(vec)->vec;
-    FKL_CPROC_RETURN(exe, ctx, fklCreateVMvalueVec2(exe, v->size, v->base));
+    FKL_CPROC_RETURN(exe, ctx, fklVmMakeVec2(exe, v->size, v->base));
     return 0;
 }
 
@@ -674,7 +674,7 @@ static int export_dvec_remove(FKL_CPROC_ARGL) {
             FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INVALIDACCESS, exe);
         v->size -= size;
         FklVMvalue **cur = &v->base[start_index];
-        FklVMvalue *r = fklCreateVMvalueVec2(exe, size, cur);
+        FklVMvalue *r = fklVmMakeVec2(exe, size, cur);
         if (start_index < v->size) {
             FklVMvalue **const end = &v->base[v->size];
             for (; cur < end; cur++)

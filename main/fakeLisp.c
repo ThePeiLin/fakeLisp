@@ -796,14 +796,14 @@ static inline void
 alloc_more_space_for_var_ref(FklVM *vm, FklVMframe *f, uint32_t i, uint32_t n) {
     FklVMvalue *o_lref = f->lref;
     if (!FKL_IS_VEC(o_lref)) {
-        f->lref = fklCreateVMvalueVec(vm, n);
+        f->lref = fklVmMakeVec(vm, n);
         return;
     }
 
     if (i >= n)
         return;
 
-    FklVMvalue *lref = fklCreateVMvalueVec(vm, n);
+    FklVMvalue *lref = fklVmMakeVec(vm, n);
     for (size_t i = 0; i < FKL_VM_VEC(o_lref)->size; ++i) {
         FKL_VM_VEC(lref)->base[i] = FKL_VM_VEC(o_lref)->base[i];
     }

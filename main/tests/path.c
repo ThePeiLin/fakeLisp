@@ -327,7 +327,7 @@ int main() {
     {
         printf("\n[path-vec->string]\n");
 
-        FklVMvalue *pv = fklCreateVMvalueVec(vm, 2);
+        FklVMvalue *pv = fklVmMakeVec(vm, 2);
         FKL_VM_VEC(pv)->base[0] = fklVMaddSymbolCstr(vm, "/a");
         FKL_VM_VEC(pv)->base[1] = fklVMaddSymbolCstr(vm, "/b");
 
@@ -336,13 +336,13 @@ int main() {
         printf("[path-vec->string] [/a /b] -> %s\n", FKL_VM_STR(s)->str);
         check_str("/a;/b", FKL_VM_STR(s)->str, "joined path");
 
-        FklVMvalue *empty = fklCreateVMvalueVec(vm, 0);
+        FklVMvalue *empty = fklVmMakeVec(vm, 0);
         FklVMvalue *es = fklVMpathVecToString(vm, empty);
         check_true(es != NULL && FKL_IS_STR(es), "empty path vec -> string");
         printf("[path-vec->string] [] -> \"%s\"\n", FKL_VM_STR(es)->str);
         check_str("", FKL_VM_STR(es)->str, "empty joined path");
 
-        FklVMvalue *bad = fklCreateVMvalueVec(vm, 1);
+        FklVMvalue *bad = fklVmMakeVec(vm, 1);
         FKL_VM_VEC(bad)->base[0] = FKL_MAKE_VM_FIX(1);
         FklVMvalue *bs = fklVMpathVecToString(vm, bad);
         printf("[path-vec->string] [1] -> %s\n", bs ? "value" : "NULL");

@@ -1341,9 +1341,9 @@ FKL_API FklVMvalue *fklVmMakeKeyword(FklVM *, size_t size, const char *str);
 FKL_API FklVMvalue *fklVmMakeBytes(FklVM *, const FklBytes *bytes);
 FKL_API FklVMvalue *fklVmMakeBytes2(FklVM *, size_t size, const uint8_t *);
 
-FKL_API FklVMvalue *fklCreateVMvalueVec(FklVM *, size_t);
-FKL_API FklVMvalue *fklCreateVMvalueVec2(FklVM *, size_t, FklVMvalue *const *);
-FKL_API FklVMvalue *fklCreateVMvalueVecExt(FklVM *, size_t, ...);
+FKL_API FklVMvalue *fklVmMakeVec(FklVM *, size_t);
+FKL_API FklVMvalue *fklVmMakeVec2(FklVM *, size_t, FklVMvalue *const *);
+FKL_API FklVMvalue *fklVmMakeVecExt(FklVM *, size_t, ...);
 
 FKL_API FklVMvalue *fklVmMakeF64(FklVM *, double f64);
 

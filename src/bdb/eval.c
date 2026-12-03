@@ -269,7 +269,7 @@ FklVMvalue *bdbListThreads(DebugCtx *ctx, FklVM *host_vm) {
         FklVMvalue *backtrace_list = cur->top_frame == NULL
                                            ? FKL_VM_NIL
                                            : get_backtrace_info(host_vm, cur);
-        FklVMvalue *info_vec = fklCreateVMvalueVecExt(host_vm,
+        FklVMvalue *info_vec = fklVmMakeVecExt(host_vm,
                 3,
                 is_cur ? FKL_VM_TRUE : FKL_VM_NIL,
                 no,

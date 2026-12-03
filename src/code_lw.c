@@ -536,7 +536,7 @@ static inline FklVMvalue *load_and_make_values(FILE *fp,
         uint64_t len = 0;
         fread(&len, sizeof(len), 1, fp);
 
-        FklVMvalue *r = fklCreateVMvalueVec(vm, len);
+        FklVMvalue *r = fklVmMakeVec(vm, len);
         args->values[self_id - 1] = r;
         for (uint64_t i = 0; i < len; ++i) {
             FKL_VM_VEC(r)->base[i] = load_value_id(fp, args);
@@ -1160,7 +1160,7 @@ static inline LoadVMLibRes load_vm_lib(FILE *fp,
     TotalValCount val_count = 0;
     fread(&val_count, sizeof(val_count), 1, fp);
 
-    FklVMvalue *names = fklCreateVMvalueVec(values->vm, val_count);
+    FklVMvalue *names = fklVmMakeVec(values->vm, val_count);
     for (size_t i = 0; i < val_count; ++i) {
         FKL_VM_VEC(names)->base[i] = load_value_id(fp, values);
     }
@@ -3937,7 +3937,7 @@ static int execute_re_export_cmds(ReExportCmds *cmds,
 
         filter_new_exports(&new_exports, lib, last_lib);
         if (new_exports.count != 0) {
-            FklVMvalue *v = fklCreateVMvalueVec(vm, 1 + new_exports.count * 2);
+            FklVMvalue *v = fklVmMakeVec(vm, 1 + new_exports.count * 2);
             FklVMvalueVec *vv = FKL_VM_VEC(v);
             vv->base[0] = FKL_MAKE_VM_FIX(lib->exports.count);
 

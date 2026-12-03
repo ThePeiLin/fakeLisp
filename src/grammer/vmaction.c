@@ -265,7 +265,7 @@ static inline void *prod_action_vector(FklProdActionArgs *args,
     FklVM *exe = c->exe;
     FklVMvalue *list = nodes[1].ast;
     size_t len = fklVMlistLength(list);
-    FklVMvalue *r = fklCreateVMvalueVec(exe, len);
+    FklVMvalue *r = fklVmMakeVec(exe, len);
     FklVMvalueVec *vec = FKL_VM_VEC(r);
     for (size_t i = 0; FKL_IS_PAIR(list); list = FKL_VM_CDR(list), i++)
         vec->base[i] = FKL_VM_CAR(list);

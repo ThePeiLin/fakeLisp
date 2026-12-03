@@ -407,7 +407,7 @@ static void fklInitVMgc(FklVMgc *gc, const FklBuiltinDesc *builtins) {
     gc->ignore_k = fklVMaddKeywordCstr(&gc->gcvm, "ignore");
     gc->delim_k = fklVMaddKeywordCstr(&gc->gcvm, "delim");
 
-    gc->path_vec = fklCreateVMvalueVec(&gc->gcvm, 0);
+    gc->path_vec = fklVmMakeVec(&gc->gcvm, 0);
 
     fklInitBuiltinErrorType(gc->builtinErrorTypeId, gc);
     fklInitStrBuilderFp(&gc->err_out, stderr, NULL);

@@ -349,7 +349,7 @@ static int bdb_debug_ctx_get_curline(FKL_CPROC_ARGL) {
     FklVMvalue *file_str_v = fklVmMakeStr(exe, curline.filename);
     FklVMvalue *line_num_value = FKL_MAKE_VM_FIX(curline.line);
 
-    FklVMvalue *r = fklCreateVMvalueVecExt(exe,
+    FklVMvalue *r = fklVmMakeVecExt(exe,
             3,
             file_str_v,
             line_num_value,
@@ -653,7 +653,7 @@ static int bdb_debug_ctx_list_src(FKL_CPROC_ARGL) {
                     curline_num == dctx->curline ? FKL_VM_TRUE : FKL_VM_NIL;
             FklVMvalue *str_val = fklVmMakeStr(exe, line_str);
 
-            FklVMvalue *r = fklCreateVMvalueVecExt(exe,
+            FklVMvalue *r = fklVmMakeVecExt(exe,
                     3,
                     num_val,
                     is_cur_line,
@@ -670,7 +670,7 @@ static int bdb_debug_ctx_list_src(FKL_CPROC_ARGL) {
                 curline_num == dctx->curline ? FKL_VM_TRUE : FKL_VM_NIL;
         FklVMvalue *str_val = fklVmMakeStr(exe, line_str);
 
-        FklVMvalue *r = fklCreateVMvalueVecExt(exe, //
+        FklVMvalue *r = fklVmMakeVecExt(exe, //
                 3,
                 num_val,
                 is_cur_line,
@@ -726,7 +726,7 @@ static int bdb_debug_ctx_list_file_src(FKL_CPROC_ARGL) {
                                         : FKL_VM_NIL;
         FklVMvalue *str_val = fklVmMakeStr(exe, line_str);
 
-        FklVMvalue *r = fklCreateVMvalueVecExt(exe, //
+        FklVMvalue *r = fklVmMakeVecExt(exe, //
                 3,
                 num_val,
                 is_cur_line,

@@ -669,7 +669,7 @@ void fklPrintUndefinedRef(const FklVMvalueCgEnv *env, FklStrBuilder *cb) {
 
 FklVMvalueVec *fklCreateCgNamesVec(FklVM *vm,
         const FklCgExportSidIdxHashMap *map) {
-    FklVMvalue *vv = fklCreateVMvalueVec(vm, map->count);
+    FklVMvalue *vv = fklVmMakeVec(vm, map->count);
     FklVMvalueVec *names = FKL_VM_VEC(vv);
 
     const FklCgExportSidIdxHashMapNode *cur = NULL;
@@ -1631,7 +1631,7 @@ static void *custom_action(FklProdActionArgs *c,
     FklCgCtx *cg_ctx = pctx->opaque;
     FKL_ASSERT(cg_ctx);
     FklVMvalueCustomActCtx *action_ctx = (FklVMvalueCustomActCtx *)c;
-    FklVMvalue *nodes_vector = fklCreateVMvalueVec(cg_ctx->vm, num);
+    FklVMvalue *nodes_vector = fklVmMakeVec(cg_ctx->vm, num);
     for (size_t i = 0; i < num; i++)
         FKL_VM_VEC(nodes_vector)->base[i] = nodes[i].ast;
 
@@ -1902,7 +1902,7 @@ static inline void *simple_action_vector(FklProdActionArgs *action_ctx,
         return NULL;
     FklVMparseCtx *c = ctx;
     size_t len = fklVMlistLength(list);
-    FklVMvalue *r = fklCreateVMvalueVec(c->exe, len);
+    FklVMvalue *r = fklVmMakeVec(c->exe, len);
     for (size_t i = 0; FKL_IS_PAIR(list); list = FKL_VM_CDR(list), ++i)
         FKL_VM_VEC(r)->base[i] = FKL_VM_CAR(list);
     return r;
@@ -2354,7 +2354,7 @@ static inline void *builtin_prod_action_vector(FklProdActionArgs *action_ctx,
         return NULL;
     FklVMparseCtx *c = ctx;
     size_t len = fklVMlistLength(list);
-    FklVMvalue *r = fklCreateVMvalueVec(c->exe, len);
+    FklVMvalue *r = fklVmMakeVec(c->exe, len);
     for (size_t i = 0; FKL_IS_PAIR(list); list = FKL_VM_CDR(list), ++i)
         FKL_VM_VEC(r)->base[i] = FKL_VM_CAR(list);
     return r;
@@ -5470,7 +5470,7 @@ FklVMvalue *fklInitDefaultLibPath(FklVM *vm) {
         FklVMvalue *s = fklVMaddSymbolCstr(vm, cwd);
         fklZfree(cwd);
 
-        return fklCreateVMvalueVecExt(vm, 1, s);
+        return fklVmMakeVecExt(vm, 1, s);
     }
 
     return fklVMpathStrToVec(vm, env_path);

@@ -202,7 +202,7 @@ static int export_bytevector_to_s8_vector(FKL_CPROC_ARGL) {
     FklBytes *bvec = FKL_VM_BYTES(obj);
     size_t size = bvec->size;
     int8_t *s8a = (int8_t *)bvec->ptr;
-    FklVMvalue *vec = fklCreateVMvalueVec(exe, size);
+    FklVMvalue *vec = fklVmMakeVec(exe, size);
     FklVMvalueVec *v = FKL_VM_VEC(vec);
     for (size_t i = 0; i < size; i++)
         v->base[i] = FKL_MAKE_VM_FIX(s8a[i]);
@@ -217,7 +217,7 @@ static int export_bytevector_to_u8_vector(FKL_CPROC_ARGL) {
     FklBytes *bvec = FKL_VM_BYTES(obj);
     size_t size = bvec->size;
     uint8_t *u8a = bvec->ptr;
-    FklVMvalue *vec = fklCreateVMvalueVec(exe, size);
+    FklVMvalue *vec = fklVmMakeVec(exe, size);
     FklVMvalueVec *v = FKL_VM_VEC(vec);
     for (size_t i = 0; i < size; i++)
         v->base[i] = FKL_MAKE_VM_FIX(u8a[i]);

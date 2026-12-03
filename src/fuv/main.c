@@ -6329,7 +6329,7 @@ static inline FklVMvalue *cpu_infos_to_vmvec(FklVM *exe,
         uv_cpu_info_t *infos,
         int count,
         FuvValueDll *fpd) {
-    FklVMvalue *v = fklCreateVMvalueVec(exe, count);
+    FklVMvalue *v = fklVmMakeVec(exe, count);
     FklVMvalueVec *vec = FKL_VM_VEC(v);
 
     for (int i = 0; i < count; i++)
@@ -6362,7 +6362,7 @@ static inline FklVMvalue *interface_addresses_to_vec(FklVM *exe,
         uv_interface_address_t *addresses,
         int count,
         FuvValueDll *fpd) {
-    FklVMvalue *v = fklCreateVMvalueVec(exe, count);
+    FklVMvalue *v = fklVmMakeVec(exe, count);
     FklVMvalueVec *vec = FKL_VM_VEC(v);
     char ip[INET6_ADDRSTRLEN];
     char netmask[INET6_ADDRSTRLEN];
@@ -6434,7 +6434,7 @@ static int fuv_loadavg(FKL_CPROC_ARGL) {
     uv_loadavg(r);
     FKL_CPROC_RETURN(exe,
             ctx,
-            fklCreateVMvalueVecExt(exe,
+            fklVmMakeVecExt(exe,
                     3,
                     fklVmMakeF64(exe, r[0]),
                     fklVmMakeF64(exe, r[1]),
@@ -6677,7 +6677,7 @@ static int fuv_os_environ(FKL_CPROC_ARGL) {
     int count = 0;
     int r = uv_os_environ(&items, &count);
     CHECK_UV_RESULT(r, exe, ctx->dll);
-    FklVMvalue *v = fklCreateVMvalueVec(exe, count);
+    FklVMvalue *v = fklVmMakeVec(exe, count);
     FklVMvalueVec *vec = FKL_VM_VEC(v);
     for (int i = 0; i < count; i++)
         vec->base[i] = fklVmMakePair(exe,

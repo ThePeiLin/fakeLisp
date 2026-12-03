@@ -80,7 +80,7 @@ void fklVMexecuteInstruction(FklVM *exe,
     } break;
     case FKL_OP_PUSH_VEC_0: {
         size_t size = exe->tp - exe->bp;
-        FklVMvalue *vec = fklCreateVMvalueVec(exe, size);
+        FklVMvalue *vec = fklVmMakeVec(exe, size);
         FklVMvalueVec *vv = FKL_VM_VEC(vec);
         memcpy(vv->base, &exe->base[exe->bp], size * sizeof(FklVMvalue *));
         exe->tp = exe->bp - 1;

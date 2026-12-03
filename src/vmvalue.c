@@ -122,7 +122,7 @@ static inline FklVMvalue *obj_copy(FklVM *vm, const FklVMvalue *obj) {
 
     case FKL_TYPE_VEC: {
         FklVMvalueVec *vec = FKL_VM_VEC(obj);
-        return fklCreateVMvalueVec2(vm, vec->size, vec->base);
+        return fklVmMakeVec2(vm, vec->size, vec->base);
     } break;
 
     case FKL_TYPE_PAIR:
@@ -238,7 +238,7 @@ static FKL_ALWAYS_INLINE FklVMvalue *vec_copy_append(FklVM *exe,
         else
             return NULL;
     }
-    FklVMvalue *new_vec_val = fklCreateVMvalueVec(exe, new_size);
+    FklVMvalue *new_vec_val = fklVmMakeVec(exe, new_size);
     FklVMvalueVec *new_vec = FKL_VM_VEC(new_vec_val);
     new_size = FKL_VM_VEC(v)->size;
     memcpy(new_vec->base, FKL_VM_VEC(v)->base, new_size * sizeof(FklVMvalue *));
@@ -1224,7 +1224,7 @@ static const alignas(8) FklVMvalueVec ZeroLenVecSingleton = {
     .size = 0,
 };
 
-FklVMvalue *fklCreateVMvalueVec(FklVM *exe, size_t size) {
+FklVMvalue *fklVmMakeVec(FklVM *exe, size_t size) {
     if (size == 0)
         return FKL_VM_VAL(&ZeroLenVecSingleton);
 
@@ -1237,7 +1237,7 @@ FklVMvalue *fklCreateVMvalueVec(FklVM *exe, size_t size) {
     fklAddToGC(r, exe);
     return r;
 }
-FklVMvalue *fklCreateVMvalueVecExt(FklVM *exe, size_t size, ...) {
+FklVMvalue *fklVmMakeVecExt(FklVM *exe, size_t size, ...) {
     if (size == 0)
         return FKL_VM_VAL(&ZeroLenVecSingleton);
     size_t total_size = sizeof(FklVMvalueVec) + size * sizeof(FklVMvalue *);
@@ -1257,7 +1257,7 @@ FklVMvalue *fklCreateVMvalueVecExt(FklVM *exe, size_t size, ...) {
 }
 
 FklVMvalue *
-fklCreateVMvalueVec2(FklVM *exe, size_t size, FklVMvalue *const *ptr) {
+fklVmMakeVec2(FklVM *exe, size_t size, FklVMvalue *const *ptr) {
     if (size == 0)
         return FKL_VM_VAL(&ZeroLenVecSingleton);
 

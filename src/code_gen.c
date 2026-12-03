@@ -6903,7 +6903,7 @@ FklCgAct *fklMakeImportAct(FklCgCtx *ctx,
 static FklVMvalue *collect_val_vec_cb(const FklCgActCbArgs *args) {
     FklVM *vm = args->ctx->vm;
     FklValueVector *bcl_vec = args->bcl_vec;
-    FklVMvalue *r = fklCreateVMvalueVec2(vm, bcl_vec->size, bcl_vec->base);
+    FklVMvalue *r = fklVmMakeVec2(vm, bcl_vec->size, bcl_vec->base);
     return r;
 }
 
@@ -7824,7 +7824,7 @@ static FklVMvalue *append_export_more_bc(FklVM *vm,
         FklVMvalueCgInfo *info,
         FklVMvalueCgEnv *env,
         FklVMvalue *r) {
-    FklVMvalue *place_holder = fklCreateVMvalueVec(vm, 0);
+    FklVMvalue *place_holder = fklVmMakeVec(vm, 0);
     uint32_t k = fklValueTableAdd(&env->konsts, place_holder);
     FKL_ASSERT(k != 0);
     k -= 1;

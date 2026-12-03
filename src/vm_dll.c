@@ -131,7 +131,12 @@ FKL_API void fklDllClose(FklDllHandle dll) {
     free(dll);
 }
 
-FKL_API FKL_NODISCARD const char *fklDllError(void) { return dll_errbuf; }
+FKL_API FKL_NODISCARD const char *fklDllError(void) {
+    /* 无错误时返回 NULL，而不是空字符串 */
+    if (dll_errbuf[0] == '\0')
+        return NULL;
+    return dll_errbuf;
+}
 
 FKL_API FKL_NODISCARD void *fklDllSym(FklDllHandle handle, const char *name) {
     if (!handle || !name) {

@@ -12,9 +12,39 @@
 #include <stdlib.h>
 #include <string.h>
 
+#if defined(_WIN32) || defined(_WIN64)
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#endif
+
 #ifndef TEST_VM_DLL_FILE_NAME
 #define TEST_VM_DLL_FILE_NAME "test-vm-dll-lib.dll"
 #endif
+
+// The Windows loader reports some failed loads as a modal hard-error dialog
+// ("...dll was not found" / "Bad Image") and blocks until it is dismissed. A
+// test that loads broken libraries on purpose must not do that, so ask the
+// loader to report those failures through the return value instead, the same
+// way libuv does.
+static void suppress_loader_dialogs(void) {
+#if defined(_WIN32) || defined(_WIN64)
+    SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX
+            | SEM_NOOPENFILEERRORBOX);
+#endif
+}
+
+// Reads the mode without permanently changing it.
+static int loader_dialogs_suppressed(void) {
+#if defined(_WIN32) || defined(_WIN64)
+    UINT mode = SetErrorMode(0);
+    SetErrorMode(mode);
+    return (mode & SEM_FAILCRITICALERRORS) != 0;
+#else
+    return 1;
+#endif
+}
 
 static int passed = 0;
 static int failed = 0;
@@ -61,28 +91,24 @@ static void check_contains(const char *haystack,
     }
 }
 
-static void check_error_set(const char *what) {
-    const char *e = fklDllError();
-    check_true(e != NULL && e[0] != '\0', what);
-}
-
+// fklDllError() reports "no error" as NULL, not as an empty string.
 static void check_error_clear(void) {
     const char *e = fklDllError();
-    if (e && e[0] == '\0') {
+    if (e == NULL) {
         ++passed;
-        printf("ok %d - error buffer is cleared by a successful call\n",
+        printf("ok %d - fklDllError() is NULL when there is no error\n",
                 passed + failed);
     } else {
         ++failed;
         fprintf(stderr,
-                "not ok %d - error buffer is cleared by a successful call: "
+                "not ok %d - fklDllError() is NULL when there is no error: "
                 "got \"%s\"\n",
                 passed + failed,
-                e ? e : "(null)");
+                e);
     }
 }
 
-// A failing load must return NULL and leave a nonempty diagnostic in
+// A failing load must return NULL and leave a non-NULL diagnostic in
 // fklDllError(); the message is printed so a failing run shows exactly what
 // the loader reported.
 static void expect_load_failure(const char *path, const char *label) {
@@ -120,6 +146,33 @@ static int write_invalid_library(const char *path) {
     return 1;
 }
 
+// A failing lookup must return NULL and leave a non-NULL diagnostic in
+// fklDllError(); the message is printed so a failing run shows what the loader
+// reported for the symbol.
+static void expect_sym_failure(FklDllHandle dll,
+        const char *name,
+        const char *label) {
+    void *sym = fklDllSym(dll, name);
+    char what[256];
+
+    snprintf(what, sizeof(what), "%s returns NULL", label);
+    check_true(sym == NULL, what);
+    if (sym)
+        return;
+
+    snprintf(what, sizeof(what), "%s reports an error", label);
+    {
+        const char *e = fklDllError();
+        check_true(e != NULL && e[0] != '\0', what);
+#if defined(_WIN32) || defined(_WIN64)
+        check_contains(fklDllError(),
+                "fklDllSym",
+                "the error is attributed to fklDllSym");
+#endif
+        printf("# symbol failure (%s): %s\n", label, e ? e : "(null)");
+    }
+}
+
 // Directory part of argv[0], or "." when there is none.
 static void executable_dir(const char *argv0, char *out, size_t cap) {
     size_t len = argv0 ? strlen(argv0) : 0;
@@ -153,6 +206,11 @@ int main(int argc, char *argv[]) {
     char missing[1200];
     char bogus[1200];
 
+    // Must happen before the first failing load below.
+    suppress_loader_dialogs();
+    check_true(loader_dialogs_suppressed(),
+            "loader dialogs are suppressed before the first failing load");
+
     executable_dir(argv0, dir, sizeof(dir));
     snprintf(path, sizeof(path), "%s/%s", dir, TEST_VM_DLL_FILE_NAME);
     snprintf(missing, sizeof(missing), "%s/fkl-no-such-library-6f0c1f9a", dir);
@@ -160,10 +218,13 @@ int main(int argc, char *argv[]) {
 
     printf("# fixture: %s\n", path);
 
+    check_true(fklDllError() == NULL,
+            "fklDllError() is NULL before any call");
+
     // --- load failures ------------------------------------------------------
-    // Every failing load must return NULL and leave a nonempty, readable
-    // diagnostic in fklDllError(). The message is printed so a failing run
-    // shows exactly what the loader reported.
+    // Every failing load must return NULL and leave a readable diagnostic in
+    // fklDllError(). The message is printed so a failing run shows exactly what
+    // the loader reported.
     expect_load_failure(NULL, "fklDllLoad(NULL)");
 #if defined(_WIN32) || defined(_WIN64)
     // POSIX does not require dlopen("") to fail, so this case is Windows-only.
@@ -180,22 +241,12 @@ int main(int argc, char *argv[]) {
         printf("# skip: cannot create %s\n", bogus);
     }
 
-    check_true(fklDllSym(NULL, "fkltDllAnswer") == NULL,
-            "fklDllSym(NULL, name) returns NULL");
-    check_error_set("fklDllSym(NULL, name) records an error");
-
-    {
-        FklDllHandle none = NULL;
-        check_true(fklDllSym(none, "fkltDllAnswer") == NULL,
-                "fklDllSym(&NULL, name) returns NULL");
-        check_error_set("fklDllSym(&NULL, name) records an error");
-    }
-
     // --- load, resolve, call ----------------------------------------------
     FklDllHandle dll = fklDllLoad(path);
     check_true(dll != NULL, "fklDllLoad loads the fixture library");
     if (!dll) {
-        fprintf(stderr, "fatal: cannot load fixture: %s\n", fklDllError());
+        const char *e = fklDllError();
+        fprintf(stderr, "fatal: cannot load fixture: %s\n", e ? e : "(no error)");
         return 1;
     }
     check_error_clear();
@@ -231,27 +282,44 @@ int main(int argc, char *argv[]) {
         }
     }
 
-    // --- error behaviour of symbol lookup ---------------------------------
-    check_true(fklDllSym(dll, "fkltDllMissing") == NULL,
-            "fklDllSym on a missing symbol returns NULL");
-    check_error_set("missing symbol records an error");
+    // --- symbol lookup failures -------------------------------------------
+    // Same contract as a failing load: NULL result plus a non-NULL diagnostic,
+    // and the diagnostic is printed so a failing run shows it.
+    expect_sym_failure(NULL, "fkltDllAnswer", "fklDllSym(<NULL handle>)");
+    check_contains(fklDllError(), "invalid argument",
+            "NULL handle message names the argument problem");
+
+    expect_sym_failure(dll, NULL, "fklDllSym(<NULL name>)");
+    check_contains(fklDllError(), "invalid argument",
+            "NULL name message names the argument problem");
+
+    expect_sym_failure(dll, "", "fklDllSym(\"\")");
+
+    expect_sym_failure(dll, "fkltDllMissing", "fklDllSym(<missing symbol>)");
     check_contains(fklDllError(), "fkltDllMissing",
             "missing symbol error names the symbol");
+    check_true(strstr(fklDllError(), "invalid argument") == NULL,
+            "the latest failure replaces the earlier message");
+    {
+        const char *msg = fklDllError();
+        check_true(msg != NULL, "a failed lookup leaves a message");
+        if (msg)
+            check_str(msg, fklDllError(), "repeated reads return the same message");
+    }
 
+    // A successful lookup clears the diagnostics back to NULL.
     check_true(fklDllSym(dll, "fkltDllAnswer") != NULL,
             "a successful lookup works after a failed one");
     check_error_clear();
 
-    check_true(fklDllSym(dll, NULL) == NULL,
-            "fklDllSym with a NULL name returns NULL");
-    check_error_set("NULL symbol name records an error");
+    expect_sym_failure(dll, "fkltdllanswer", "fklDllSym(<wrong case>)");
 
     check_true(fklDllSym(dll, "fkltDllAdd") != NULL,
-            "a successful lookup works after a NULL name");
+            "a successful lookup works after a wrong-case failure");
     check_error_clear();
-
-    check_true(fklDllSym(dll, "fkltdllanswer") == NULL,
-            "symbol lookup is case sensitive");
+    check_true(fklDllSym(dll, "fkltDllAnswer") != NULL,
+            "a second successful lookup still works");
+    check_error_clear();
 
     // --- closing ------------------------------------------------------------
     fklDllClose(dll);
@@ -259,6 +327,7 @@ int main(int argc, char *argv[]) {
 
     fklDllClose(NULL);
     check_true(1, "fklDllClose(NULL) is a no-op");
+    check_error_clear();
 
     // Reloading after a close must work.
     dll = fklDllLoad(path);

@@ -820,9 +820,7 @@ obj_to_string(FklVM *exe, FklCprocFrameContext *ctx, FklVMvalue *obj) {
 
         fklPrincVMvalue2(obj, &b, exe);
 
-        retval = fklVmMakeStr2(exe,
-                fklStrBufLen(&buf),
-                fklStrBufBody(&buf));
+        retval = fklVmMakeStr2(exe, fklStrBufLen(&buf), fklStrBufBody(&buf));
 
         fklUninitStrBuf(&buf);
     } else
@@ -1032,8 +1030,7 @@ static int builtin_bytes_to_string(FKL_CPROC_ARGL) {
     FklVMvalue *vec = FKL_CPROC_GET_ARG(exe, ctx, 0);
     FKL_CHECK_TYPE(vec, FKL_IS_BYTES, exe);
     FklBytes *bvec = FKL_VM_BYTES(vec);
-    FklVMvalue *r =
-            fklVmMakeStr2(exe, bvec->size, (const char *)bvec->ptr);
+    FklVMvalue *r = fklVmMakeStr2(exe, bvec->size, (const char *)bvec->ptr);
     FKL_CPROC_RETURN(exe, ctx, r);
     return 0;
 }
@@ -1043,8 +1040,7 @@ static int builtin_string_to_bytes(FKL_CPROC_ARGL) {
     FklVMvalue *str = FKL_CPROC_GET_ARG(exe, ctx, 0);
     FKL_CHECK_TYPE(str, FKL_IS_STR, exe);
     FklString *s = FKL_VM_STR(str);
-    FklVMvalue *r =
-            fklVmMakeBytes2(exe, s->size, (const uint8_t *)s->str);
+    FklVMvalue *r = fklVmMakeBytes2(exe, s->size, (const uint8_t *)s->str);
     FKL_CPROC_RETURN(exe, ctx, r);
     return 0;
 }
@@ -2014,10 +2010,10 @@ static inline ValueToGrammerSymErr value_to_grammer_sym(FklVMvalue *v,
             break;
         }
     } else if (FKL_IS_SYM(v)) {
-        const FklString *str = FKL_VM_SYM(FKL_GET_SYM(v));
+        const FklString *str = FKL_VM_SYM(v);
         if (is_special_sym(str)) {
             const FklLalrBuiltinMatch *builtin_terminal =
-                    fklGetBuiltinMatch(&g->builtins, FKL_GET_SYM(v));
+                    fklGetBuiltinMatch(&g->builtins, v);
             if (builtin_terminal) {
                 s->type = FKL_TERM_BUILTIN;
                 s->b.t = builtin_terminal;
@@ -2035,7 +2031,7 @@ static inline ValueToGrammerSymErr value_to_grammer_sym(FklVMvalue *v,
             }
         } else {
             s->type = FKL_TERM_NONTERM;
-            s->nt = FKL_GET_SYM(v);
+            s->nt = v;
         }
     } else {
         return VALUE_TO_GRAMMER_SYM_ERR_INVALID;
@@ -2195,7 +2191,7 @@ static int builtin_make_parser(FKL_CPROC_ARGL) {
 
     fklInitEmptyGrammer(grammer, exe);
 
-    grammer->start = FKL_GET_SYM(start);
+    grammer->start = start;
 
     if (fklAddExtraProdToGrammer(grammer))
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_GRAMMER_CREATE_FAILED, exe);
@@ -2222,7 +2218,7 @@ static int builtin_make_parser(FKL_CPROC_ARGL) {
             } else if (next_arg == gc->delim_k) {
                 next = EXPECT_NEXT_ARG_DELIM;
             } else if (FKL_IS_SYM(next_arg)) {
-                sid = FKL_GET_SYM(next_arg);
+                sid = next_arg;
             } else {
             value_error:
                 FKL_RAISE_BUILTIN_ERROR_FMT(FKL_ERR_INCORRECT_TYPE_VALUE,
@@ -2327,8 +2323,7 @@ static int builtin_make_parser(FKL_CPROC_ARGL) {
     FklStrBuf err_msg;
     fklInitStrBuf(&err_msg);
     if (fklGenerateLalrAnalyzeTable(exe, grammer, itemSet, &err_msg)) {
-        FklVMvalue *err_str =
-                fklVmMakeStr2(exe, err_msg.index, err_msg.buf);
+        FklVMvalue *err_str = fklVmMakeStr2(exe, err_msg.index, err_msg.buf);
         fklUninitStrBuf(&err_msg);
         fklLalrItemSetHashMapDestroy(itemSet);
         FKL_RAISE_BUILTIN_ERROR_FMT(FKL_ERR_ANALYSIS_TABLE_GENERATE_FAILED,
@@ -2654,8 +2649,7 @@ static int builtin_fgetd(FKL_CPROC_ARGL) {
     FklStrBuf buf;
     fklInitStrBufWithCapacity(&buf, 80);
     fklVMread(exe, FKL_VM_FP(file)->fp, &buf, 80, d);
-    FklVMvalue *r =
-            fklVmMakeStr2(exe, fklStrBufLen(&buf), fklStrBufBody(&buf));
+    FklVMvalue *r = fklVmMakeStr2(exe, fklStrBufLen(&buf), fklStrBufBody(&buf));
     fklUninitStrBuf(&buf);
     FKL_CPROC_RETURN(exe, ctx, r);
     return 0;
@@ -2676,8 +2670,7 @@ static int builtin_fgets(FKL_CPROC_ARGL) {
     FklStrBuf buf;
     fklInitStrBufWithCapacity(&buf, len);
     fklVMread(exe, FKL_VM_FP(file)->fp, &buf, len, EOF);
-    FklVMvalue *r =
-            fklVmMakeStr2(exe, fklStrBufLen(&buf), fklStrBufBody(&buf));
+    FklVMvalue *r = fklVmMakeStr2(exe, fklStrBufLen(&buf), fklStrBufBody(&buf));
     fklUninitStrBuf(&buf);
     FKL_CPROC_RETURN(exe, ctx, r);
     return 0;
@@ -2986,7 +2979,7 @@ static int isValidSyntaxPattern(const FklVMvalue *p) {
         const FklVMvalue *c = *fklValueVectorPopBackNonNull(&exe);
         FklVMvalue *slotV = isSlot(head, c);
         if (slotV) {
-            FklVMvalue *sid = FKL_GET_SYM(slotV);
+            FklVMvalue *sid = slotV;
             if (fklValueHashSetHas2(&symbol_table, sid)) {
                 fklValueHashSetUninit(&symbol_table);
                 fklValueVectorUninit(&exe);
@@ -3213,9 +3206,7 @@ static int builtin_error(FKL_CPROC_ARGL) {
     FklVMvalue *message = FKL_CPROC_GET_ARG(exe, ctx, 1);
     if (!FKL_IS_SYM(type) || !FKL_IS_STR(message))
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INCORRECT_TYPE_VALUE, exe);
-    FKL_CPROC_RETURN(exe,
-            ctx,
-            fklVmMakeError(exe, FKL_GET_SYM(type), message));
+    FKL_CPROC_RETURN(exe, ctx, fklVmMakeError(exe, type, message));
     return 0;
 }
 
@@ -3253,7 +3244,7 @@ static int builtin_throw(FKL_CPROC_ARGL) {
     FklVMvalue *message = FKL_CPROC_GET_ARG(exe, ctx, 1);
     if (!FKL_IS_SYM(type) || !FKL_IS_STR(message))
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INCORRECT_TYPE_VALUE, exe);
-    FklVMvalue *err = fklVmMakeError(exe, FKL_GET_SYM(type), message);
+    FklVMvalue *err = fklVmMakeError(exe, type, message);
     FKL_CPROC_RETURN(exe, ctx, err);
     fklPopVMframe(exe);
     fklRaiseVMerror(err, exe);
@@ -3310,7 +3301,7 @@ static int isShouldBeHandle(const FklVMvalue *symbolList, FklVMvalue *type) {
         return 1;
     for (; symbolList != FKL_VM_NIL; symbolList = FKL_VM_CDR(symbolList)) {
         FklVMvalue *cur = FKL_VM_CAR(symbolList);
-        FklVMvalue *sid = FKL_GET_SYM(cur);
+        FklVMvalue *sid = cur;
         if (sid == type)
             return 1;
     }
@@ -3963,9 +3954,8 @@ static int builtin_ftell(FKL_CPROC_ARGL) {
     int64_t pos = ftell(FKL_VM_FP(fp)->fp);
     if (pos < 0)
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INVALIDACCESS, exe);
-    FklVMvalue *r = pos > FKL_FIX_INT_MAX
-                          ? fklVmMakeBigIntWithI64(exe, pos)
-                          : FKL_MAKE_VM_FIX(pos);
+    FklVMvalue *r = pos > FKL_FIX_INT_MAX ? fklVmMakeBigIntWithI64(exe, pos)
+                                          : FKL_MAKE_VM_FIX(pos);
     FKL_CPROC_RETURN(exe, ctx, r);
     return 0;
 }
@@ -3984,7 +3974,7 @@ static int builtin_fseek(FKL_CPROC_ARGL) {
     const FklVMvalue *seek_set = GET_SEEK_SET();
     const FklVMvalue *seek_cur = GET_SEEK_CUR();
     const FklVMvalue *seek_end = GET_SEEK_END();
-    const FklVMvalue *whence_sid = whence_v ? FKL_GET_SYM(whence_v) : seek_set;
+    const FklVMvalue *whence_sid = whence_v ? whence_v : seek_set;
     int whence = whence_sid == seek_set ? 0
                : whence_sid == seek_cur ? 1
                : whence_sid == seek_end ? 2
@@ -3996,9 +3986,8 @@ static int builtin_fseek(FKL_CPROC_ARGL) {
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INVALID_VALUE, exe);
     else {
         int64_t pos = ftell(fp);
-        FklVMvalue *r = pos > FKL_FIX_INT_MAX
-                              ? fklVmMakeBigIntWithI64(exe, pos)
-                              : FKL_MAKE_VM_FIX(pos);
+        FklVMvalue *r = pos > FKL_FIX_INT_MAX ? fklVmMakeBigIntWithI64(exe, pos)
+                                              : FKL_MAKE_VM_FIX(pos);
         FKL_CPROC_RETURN(exe, ctx, r);
     }
     return 0;
@@ -4590,11 +4579,7 @@ static inline FklVMvalue *inl_0_arg_func(FklVM *exe,
         FklVMvalue *fid,
         size_t line,
         uint32_t scope) {
-    return fklVmMakeCodeObjExt(exe,
-            FKL_MAKE_INS_I(opc),
-            fid,
-            line,
-            scope);
+    return fklVmMakeCodeObjExt(exe, FKL_MAKE_INS_I(opc), fid, line, scope);
 }
 
 static inline FklVMvalue *inl_0_arg_func2(FklVM *exe,

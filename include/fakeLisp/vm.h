@@ -1536,8 +1536,6 @@ static FKL_ALWAYS_INLINE FklVMptrTag FKL_GET_TAG(const FklVMvalue *v) {
     return ((FklVMptrTag)(((uintptr_t)(v)) & FKL_TAG_MASK));
 }
 
-#define FKL_GET_SYM(P) (P)
-
 #define FKL_IS_FIX(P) (FKL_GET_TAG(P) == FKL_TAG_FIX)
 #define FKL_IS_CHR(P) (FKL_GET_TAG(P) == FKL_TAG_CHR)
 #define FKL_IS_PTR(P) (FKL_GET_TAG(P) == FKL_TAG_PTR)

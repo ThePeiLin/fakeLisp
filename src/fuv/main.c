@@ -112,9 +112,7 @@ create_uv_error(int err_id, FklVM *exe, const FuvValueDll *fpd) {
     default:
         id = fpd->UV_UNKNOWN_sid;
     }
-    return fklVmMakeError(exe,
-            id,
-            fklVmMakeStr1(exe, uv_strerror(err_id)));
+    return fklVmMakeError(exe, id, fklVmMakeStr1(exe, uv_strerror(err_id)));
 #undef XX
 }
 
@@ -150,8 +148,7 @@ raiseFuvError(FuvErrorType err, FklVM *exe, FklVMvalue *pd_obj) {
 #undef XX
     }
 
-    FklVMvalue *ev =
-            fklVmMakeError(exe, sid, fklVmMakeStr1(exe, msg));
+    FklVMvalue *ev = fklVmMakeError(exe, sid, fklVmMakeStr1(exe, msg));
     fklRaiseVMerror(ev, exe);
 }
 
@@ -1023,7 +1020,7 @@ static int fuv_signal_start(FKL_CPROC_ARGL) {
     if (FKL_IS_FIX(signum_obj)) {
         signum = (int)FKL_VM_FIX(signum_obj);
     } else if (FKL_IS_SYM(signum_obj)) {
-        signum = symbolToSignum(FKL_GET_SYM(signum_obj), FUV_DLL(ctx->dll));
+        signum = symbolToSignum(signum_obj, FUV_DLL(ctx->dll));
     } else {
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INCORRECT_TYPE_VALUE, exe);
     }
@@ -1052,7 +1049,7 @@ static int fuv_signal_start_oneshot(FKL_CPROC_ARGL) {
     if (FKL_IS_FIX(signum_obj)) {
         signum = (int)FKL_VM_FIX(signum_obj);
     } else if (FKL_IS_SYM(signum_obj)) {
-        signum = symbolToSignum(FKL_GET_SYM(signum_obj), FUV_DLL(ctx->dll));
+        signum = symbolToSignum(signum_obj, FUV_DLL(ctx->dll));
     } else {
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INCORRECT_TYPE_VALUE, exe);
     }
@@ -1352,7 +1349,7 @@ static inline FklBuiltinErrorType get_addrinfo_hints(FklVMgc *gc,
                     return FKL_ERR_TOOFEWARG;
                 if (!FKL_IS_SYM(cur))
                     return FKL_ERR_INCORRECT_TYPE_VALUE;
-                int af_num = sid_to_af_name(FKL_GET_SYM(cur), fpd);
+                int af_num = sid_to_af_name(cur, fpd);
                 if (af_num < 0)
                     return FKL_ERR_INVALID_VALUE;
                 hints->ai_family = af_num;
@@ -1363,7 +1360,7 @@ static inline FklBuiltinErrorType get_addrinfo_hints(FklVMgc *gc,
                     return FKL_ERR_TOOFEWARG;
                 if (!FKL_IS_SYM(cur))
                     return FKL_ERR_INCORRECT_TYPE_VALUE;
-                int socktype = sid_to_socktype(FKL_GET_SYM(cur), fpd);
+                int socktype = sid_to_socktype(cur, fpd);
                 if (socktype < 0)
                     return FKL_ERR_INVALID_VALUE;
                 hints->ai_socktype = socktype;
@@ -1773,9 +1770,8 @@ static void fuv_getnameinfo_cb_value_creator(FklVM *exe, void *a) {
 
     FklVMvalue *err = arg->status < 0 ? createUvError(arg->status, exe, fpd_obj)
                                       : FKL_VM_NIL;
-    FklVMvalue *hostname = arg->hostname
-                                 ? fklVmMakeStr1(exe, arg->hostname)
-                                 : FKL_VM_NIL;
+    FklVMvalue *hostname =
+            arg->hostname ? fklVmMakeStr1(exe, arg->hostname) : FKL_VM_NIL;
     FklVMvalue *service =
             arg->service ? fklVmMakeStr1(exe, arg->service) : FKL_VM_NIL;
     FKL_VM_PUSH_VALUE(exe, err);
@@ -2135,7 +2131,7 @@ static int fuv_kill(FKL_CPROC_ARGL) {
         signum = (int)FKL_VM_FIX(signum_obj);
     } else if (FKL_IS_SYM(signum_obj)) {
 
-        signum = symbolToSignum(FKL_GET_SYM(signum_obj), FUV_DLL(ctx->dll));
+        signum = symbolToSignum(signum_obj, FUV_DLL(ctx->dll));
     } else {
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INCORRECT_TYPE_VALUE, exe);
     }
@@ -2157,7 +2153,7 @@ static int fuv_process_kill(FKL_CPROC_ARGL) {
     if (FKL_IS_FIX(signum_obj)) {
         signum = (int)FKL_VM_FIX(signum_obj);
     } else if (FKL_IS_SYM(signum_obj)) {
-        signum = symbolToSignum(FKL_GET_SYM(signum_obj), FUV_DLL(ctx->dll));
+        signum = symbolToSignum(signum_obj, FUV_DLL(ctx->dll));
     } else {
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INCORRECT_TYPE_VALUE, exe);
     }
@@ -2815,7 +2811,7 @@ static inline FklBuiltinErrorType get_tcp_flags(FklVMvalue **parg,
     for (; parg < arg_end; ++parg) {
         FklVMvalue *cur = *parg;
         if (FKL_IS_SYM(cur)) {
-            int af = sid_to_af_name(FKL_GET_SYM(cur), fpd);
+            int af = sid_to_af_name(cur, fpd);
             if (af < 0)
                 return FKL_ERR_INVALID_VALUE;
             (*flags) &= ~0xFF;
@@ -3064,8 +3060,7 @@ static int fuv_socketpair(FKL_CPROC_ARGL) {
     int socktype = SOCK_STREAM;
     int protocol = 0;
     if (FKL_IS_SYM(socktype_obj)) {
-        int type =
-                sid_to_socktype(FKL_GET_SYM(socktype_obj), FUV_DLL(ctx->dll));
+        int type = sid_to_socktype(socktype_obj, FUV_DLL(ctx->dll));
         if (type < 0)
             FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INVALID_VALUE, exe);
         socktype = type;
@@ -3906,8 +3901,7 @@ static void fuv_fs_event_value_creator(FklVM *exe, void *a) {
     const FuvValueDll *fpd = arg->fpd;
     FklVMvalue *err = arg->status < 0 ? createUvError2(arg->status, exe, fpd)
                                       : FKL_VM_NIL;
-    FklVMvalue *path =
-            arg->path ? fklVmMakeStr1(exe, arg->path) : FKL_VM_NIL;
+    FklVMvalue *path = arg->path ? fklVmMakeStr1(exe, arg->path) : FKL_VM_NIL;
 
     FklVMvalue *events = FKL_VM_NIL;
     FklVMvalue **pevents = &events;
@@ -4313,9 +4307,7 @@ dirent_to_vmtable(FklVM *exe, uv_dirent_t *d, const FuvValueDll *fpd) {
             fpd->dirent_f_type_sid,
             dirent_type_to_sid(d->type, fpd));
 
-    fklVMhashTableSet(ht,
-            fpd->dirent_f_name_sid,
-            fklVmMakeStr1(exe, d->name));
+    fklVMhashTableSet(ht, fpd->dirent_f_name_sid, fklVmMakeStr1(exe, d->name));
 
     return hash;
 }
@@ -4756,7 +4748,7 @@ list_to_fs_flags(FklVMvalue *cur_pair, int *flags, FuvValueDll *fpd) {
     for (; cur_pair != FKL_VM_NIL; cur_pair = FKL_VM_CDR(cur_pair)) {
         FklVMvalue *cur = FKL_VM_CAR(cur_pair);
         if (FKL_IS_SYM(cur)) {
-            int flag = sid_to_fs_flags(FKL_GET_SYM(cur), fpd);
+            int flag = sid_to_fs_flags(cur, fpd);
             if (flag < 0)
                 return FKL_ERR_INVALID_VALUE;
             (*flags) |= flag;
@@ -6538,13 +6530,11 @@ passwd_to_vmtable(FklVM *exe, uv_passwd_t *passwd, FuvValueDll *fpd) {
 
     fklVMhashTableSet(ht,
             fpd->passwd_shell_sid,
-            passwd->shell ? fklVmMakeStr1(exe, passwd->shell)
-                          : FKL_VM_NIL);
+            passwd->shell ? fklVmMakeStr1(exe, passwd->shell) : FKL_VM_NIL);
 
     fklVMhashTableSet(ht,
             fpd->passwd_homedir_sid,
-            passwd->homedir ? fklVmMakeStr1(exe, passwd->homedir)
-                            : FKL_VM_NIL);
+            passwd->homedir ? fklVmMakeStr1(exe, passwd->homedir) : FKL_VM_NIL);
     return hash;
 }
 
@@ -6703,9 +6693,7 @@ static int fuv_os_getenv(FKL_CPROC_ARGL) {
         buf.index = size;
         FKL_CPROC_RETURN(exe,
                 ctx,
-                fklVmMakeStr2(exe,
-                        fklStrBufLen(&buf),
-                        fklStrBufBody(&buf)));
+                fklVmMakeStr2(exe, fklStrBufLen(&buf), fklStrBufBody(&buf)));
         fklUninitStrBuf(&buf);
     } else {
         fklUninitStrBuf(&buf);

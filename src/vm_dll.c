@@ -169,7 +169,7 @@ FKL_API FKL_NODISCARD void *fklDllSym(FklDllHandle handle, const char *name) {
     void *p = dlsym(handle->handle, name);
     const char *err = dlerror();
     if (err) {
-        fkl_dll_set_error(err);
+        dll_set_error(err);
         return NULL;
     }
     return p;

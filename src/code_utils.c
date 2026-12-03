@@ -2015,11 +2015,11 @@ static inline void *simple_action_bytes(FklProdActionArgs *actx,
         char *s = fklCastEscapeCharBuf(&cstr[start_size],
                 str->size - end_size - start_size,
                 &size);
-        FklVMvalue *r = fklCreateVMvalueBytes2(ct->exe, size, (uint8_t *)s);
+        FklVMvalue *r = fklVmMakeBytes2(ct->exe, size, (uint8_t *)s);
         fklZfree(s);
         return r;
     } else {
-        FklVMvalue *v = fklCreateVMvalueBytes2(ct->exe,
+        FklVMvalue *v = fklVmMakeBytes2(ct->exe,
                 FKL_VM_STR(node)->size,
                 (uint8_t *)FKL_VM_STR(node)->str);
         return v;
@@ -2470,7 +2470,7 @@ static inline void *builtin_prod_action_bytes(FklProdActionArgs *action_ctx,
     FklVMvalue *node = nodes[0].ast;
     if (!FKL_IS_STR(node))
         return NULL;
-    return fklCreateVMvalueBytes2(c->exe,
+    return fklVmMakeBytes2(c->exe,
             FKL_VM_STR(node)->size,
             (const uint8_t *)FKL_VM_STR(node)->str);
 }

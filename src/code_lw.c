@@ -504,7 +504,7 @@ static inline FklVMvalue *load_and_make_values(FILE *fp,
     case MAKE_BYTES: {
         uint64_t size = 0;
         fread(&size, sizeof(size), 1, fp);
-        FklVMvalue *b = fklCreateVMvalueBytes2(vm, size, NULL);
+        FklVMvalue *b = fklVmMakeBytes2(vm, size, NULL);
         FklBytes *bb = FKL_VM_BYTES(b);
         fread(bb->ptr, size * sizeof(*(bb->ptr)), 1, fp);
         return b;

@@ -6074,7 +6074,7 @@ static FklVMvalue *load_lib_cb(const FklCgActCbArgs *args) {
         fklValueVectorResize2(&env->imported_symbols, lib_id->id + 1, NULL);
         FklVMvalue **const v = &env->imported_symbols.base[lib_id->id];
         if (*v == NULL) {
-            *v = fklCreateVMvalueBytes2(vm, lib->exports.count, NULL);
+            *v = fklVmMakeBytes2(vm, lib->exports.count, NULL);
             FklBytes *bvec = FKL_VM_BYTES(*v);
             memset(bvec->ptr, FKL_IMPORT_SYMBOL_NONE, bvec->size);
         }

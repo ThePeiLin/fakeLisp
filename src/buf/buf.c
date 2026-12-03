@@ -265,7 +265,7 @@ static int export_strbuf_to_bytes(FKL_CPROC_ARGL) {
     FklVMvalue *buf = FKL_CPROC_GET_ARG(exe, ctx, 0);
     FKL_CHECK_TYPE(buf, is_strbuf_ud, exe);
     FklStrBuf *b = &as_strbuf(buf)->buf;
-    FklVMvalue *r = fklCreateVMvalueBytes2(exe,
+    FklVMvalue *r = fklVmMakeBytes2(exe,
             b->index,
             FKL_TYPE_CAST(const uint8_t *, b->buf));
 

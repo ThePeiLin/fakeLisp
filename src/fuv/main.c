@@ -6376,7 +6376,7 @@ static inline FklVMvalue *interface_addresses_to_vec(FklVM *exe,
                 fpd->ifa_f_name_sid,
                 fklVmMakeStr1(exe, cur->name));
 
-        FklVMvalue *b = fklCreateVMvalueBytes2(exe,
+        FklVMvalue *b = fklVmMakeBytes2(exe,
                 sizeof(cur->phys_addr),
                 FKL_TYPE_CAST(const uint8_t *, cur->phys_addr));
 
@@ -6865,7 +6865,7 @@ static void fuv_random_cb_value_creator(FklVM *exe, void *a) {
     FklVMvalue *err = arg->status < 0
                             ? createUvError2(arg->status, exe, FUV_DLL(fpd_obj))
                             : FKL_VM_NIL;
-    FklVMvalue *res = fklCreateVMvalueBytes2(exe, arg->buflen, arg->buf);
+    FklVMvalue *res = fklVmMakeBytes2(exe, arg->buflen, arg->buf);
     FKL_VM_PUSH_VALUE(exe, err);
     FKL_VM_PUSH_VALUE(exe, res);
 }
@@ -6910,7 +6910,7 @@ static int fuv_random(FKL_CPROC_ARGL) {
         FKL_CPROC_RETURN(exe, ctx, retval);
     } else {
         uv_random_t req;
-        FklVMvalue *v = fklCreateVMvalueBytes2(exe, len, NULL);
+        FklVMvalue *v = fklVmMakeBytes2(exe, len, NULL);
         FklBytes *bvec = FKL_VM_BYTES(v);
         int r = uv_random(&l->loop, &req, bvec->ptr, len, 0, NULL);
         CHECK_UV_RESULT(r, exe, ctx->dll);

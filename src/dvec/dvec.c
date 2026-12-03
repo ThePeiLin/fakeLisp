@@ -711,7 +711,7 @@ static int export_dvec_to_bytes(FKL_CPROC_ARGL) {
     FKL_CHECK_TYPE(vec, is_dvec_ud, exe);
     FklValueVector *v = &as_dvec(vec)->vec;
     size_t size = v->size;
-    FklVMvalue *r = fklCreateVMvalueBytes2(exe, v->size, NULL);
+    FklVMvalue *r = fklVmMakeBytes2(exe, v->size, NULL);
     FklVMvalue **base = v->base;
     uint8_t *ptr = FKL_VM_BYTES(r)->ptr;
     for (uint64_t i = 0; i < size; i++) {

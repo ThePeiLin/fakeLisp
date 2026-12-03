@@ -117,7 +117,7 @@ static inline FklVMvalue *obj_copy(FklVM *vm, const FklVMvalue *obj) {
         break;
 
     case FKL_TYPE_BYTES:
-        return fklCreateVMvalueBytes(vm, FKL_VM_BYTES(obj));
+        return fklVmMakeBytes(vm, FKL_VM_BYTES(obj));
         break;
 
     case FKL_TYPE_VEC: {
@@ -292,7 +292,7 @@ static FKL_ALWAYS_INLINE FklVMvalue *bytes_copy_append(FklVM *exe,
         else
             return NULL;
     }
-    FklVMvalue *bv = fklCreateVMvalueBytes2(exe, new_size, NULL);
+    FklVMvalue *bv = fklVmMakeBytes2(exe, new_size, NULL);
     FklBytes *bvec = FKL_VM_BYTES(bv);
     new_size = FKL_VM_BYTES(v)->size;
     memcpy(bvec->ptr, FKL_VM_BYTES(v)->ptr, new_size * sizeof(char));
@@ -1402,7 +1402,7 @@ static const alignas(8) FklVMvalueBytes ZeroLenBvecSingleton = {
     .bytes.size = 0,
 };
 
-FklVMvalue *fklCreateVMvalueBytes(FklVM *exe, const FklBytes *b) {
+FklVMvalue *fklVmMakeBytes(FklVM *exe, const FklBytes *b) {
     if (b->size == 0)
         return FKL_VM_VAL(&ZeroLenBvecSingleton);
 
@@ -1418,7 +1418,7 @@ FklVMvalue *fklCreateVMvalueBytes(FklVM *exe, const FklBytes *b) {
 }
 
 FklVMvalue *
-fklCreateVMvalueBytes2(FklVM *exe, size_t size, const uint8_t *ptr) {
+fklVmMakeBytes2(FklVM *exe, size_t size, const uint8_t *ptr) {
     if (size == 0)
         return FKL_VM_VAL(&ZeroLenBvecSingleton);
 

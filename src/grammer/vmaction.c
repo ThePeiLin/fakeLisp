@@ -136,7 +136,7 @@ static inline void *prod_action_string(FklProdActionArgs *args,
             &size);
     const FklVMparseCtx *c = (const FklVMparseCtx *)ctx;
     FklVM *exe = c->exe;
-    FklVMvalue *retval = fklCreateVMvalueStr2(exe, size, s);
+    FklVMvalue *retval = fklMakeVMstr2(exe, size, s);
     fklZfree(s);
     return retval;
 }
@@ -501,7 +501,7 @@ static inline void *prod_action_raw_string(FklProdActionArgs *args,
 
     size_t r_size = str->size - total_start_size - total_end_size;
     const char *r_start = str->str + total_start_size;
-    return fklCreateVMvalueStr2(exe, r_size, r_start);
+    return fklMakeVMstr2(exe, r_size, r_start);
 }
 
 #ifdef __cplusplus

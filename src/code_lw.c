@@ -472,7 +472,7 @@ static inline FklVMvalue *load_and_make_values(FILE *fp,
     case MAKE_STR: {
         uint64_t size = 0;
         fread(&size, sizeof(size), 1, fp);
-        FklVMvalue *s = fklCreateVMvalueStr2(vm, size, NULL);
+        FklVMvalue *s = fklMakeVMstr2(vm, size, NULL);
         FklString *ss = FKL_VM_STR(s);
         fread(ss->str, size * sizeof(*(ss->str)), 1, fp);
         return s;

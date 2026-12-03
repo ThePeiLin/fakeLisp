@@ -224,7 +224,7 @@ FklVMvalue *fklGenErrorMessage(FklBuiltinErrorType type, FklVM *exe) {
     };
     const char *s = builtinErrorMessages[type];
     FKL_ASSERT(s);
-    return fklCreateVMvalueStr1(exe, s);
+    return fklMakeVMstr1(exe, s);
 }
 
 typedef enum PrintingState {
@@ -1221,7 +1221,7 @@ FklVMvalue *fklVMstringify(FklVMvalue *value, FklVM *exe, char mode) {
     fklInitStrBuilderStrBuf(&builder, &result, NULL);
     print_value(value, &builder, mode == '1' ? prin1VMatom : princVMatom, exe);
 
-    FklVMvalue *retval = fklCreateVMvalueStr2(exe,
+    FklVMvalue *retval = fklMakeVMstr2(exe,
             fklStrBufLen(&result),
             fklStrBufBody(&result));
     fklUninitStrBuf(&result);
@@ -2212,7 +2212,7 @@ FklVMvalue *fklVMformatToString(FklVM *exe,
     FklStrBuilder builder = { 0 };
     fklInitStrBuilderStrBuf(&builder, &buf, NULL);
     fklVMformat(exe, &builder, fmt, NULL, len, base);
-    FklVMvalue *s = fklCreateVMvalueStr2(exe, buf.index, buf.buf);
+    FklVMvalue *s = fklMakeVMstr2(exe, buf.index, buf.buf);
     fklUninitStrBuf(&buf);
     return s;
 }
@@ -2376,7 +2376,7 @@ FklVMvalue *fklVMpathVecToString(FklVM *vm, FklVMvalue *path_vec) {
         fklStrBufPuts(&result, s);
     }
 
-    r = fklCreateVMvalueStr2(vm, result.index, fklStrBufBody(&result));
+    r = fklMakeVMstr2(vm, result.index, fklStrBufBody(&result));
 done:
     fklUninitStrBuf(&result);
     return r;

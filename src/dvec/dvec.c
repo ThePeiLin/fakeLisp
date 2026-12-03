@@ -695,7 +695,7 @@ static int export_dvec_to_string(FKL_CPROC_ARGL) {
     FKL_CHECK_TYPE(vec, is_dvec_ud, exe);
     FklValueVector *v = &as_dvec(vec)->vec;
     size_t size = v->size;
-    FklVMvalue *r = fklCreateVMvalueStr2(exe, size, NULL);
+    FklVMvalue *r = fklMakeVMstr2(exe, size, NULL);
     FklString *str = FKL_VM_STR(r);
     for (size_t i = 0; i < size; i++) {
         FKL_CHECK_TYPE(v->base[i], FKL_IS_CHR, exe);

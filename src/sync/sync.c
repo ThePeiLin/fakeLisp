@@ -58,7 +58,7 @@ create_uv_error(int err_id, FklVM *exe, FklVMvalueSyncDll *pd) {
         id = pd->uv_err_sid_UNKNOWN;
     }
 
-    FklVMvalue *msg = fklCreateVMvalueStr1(exe, uv_strerror(err_id));
+    FklVMvalue *msg = fklMakeVMstr1(exe, uv_strerror(err_id));
     return fklCreateVMvalueError(exe, id, msg);
 #undef XX
 }

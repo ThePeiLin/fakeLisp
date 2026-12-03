@@ -2142,7 +2142,7 @@ static inline void *simple_action_string(FklProdActionArgs *c,
         char *s = fklCastEscapeCharBuf(&cstr[start_size],
                 str->size - end_size - start_size,
                 &size);
-        FklVMvalue *retval = fklCreateVMvalueStr2(ct->exe, size, s);
+        FklVMvalue *retval = fklMakeVMstr2(ct->exe, size, s);
         fklZfree(s);
         return retval;
     } else
@@ -3639,7 +3639,7 @@ static inline FklVMvalue *make_dup_prod_rule_error(FklVM *vm,
     fklInitStrBuilderStrBuf(&builder, &buf, NULL);
     fklPrintGrammerProduction(vm, prod, &g->regexes, &builder);
 
-    FklVMvalue *str_v = fklCreateVMvalueStr2(vm, buf.index, buf.buf);
+    FklVMvalue *str_v = fklMakeVMstr2(vm, buf.index, buf.buf);
 
     FklVMvalue *err = FKL_MAKE_VM_ERR(FKL_ERR_GRAMMER_CREATE_FAILED, //
             vm,

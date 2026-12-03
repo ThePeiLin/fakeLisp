@@ -113,7 +113,7 @@ static inline FklVMvalue *obj_copy(FklVM *vm, const FklVMvalue *obj) {
         break;
 
     case FKL_TYPE_STR:
-        return fklCreateVMvalueStr(vm, FKL_VM_STR(obj));
+        return fklMakeVMstr(vm, FKL_VM_STR(obj));
         break;
 
     case FKL_TYPE_BYTES:
@@ -207,7 +207,7 @@ static FKL_ALWAYS_INLINE FklVMvalue *str_copy_append(FklVM *exe,
         else
             return NULL;
     }
-    FklVMvalue *retval = fklCreateVMvalueStr2(exe, new_size, NULL);
+    FklVMvalue *retval = fklMakeVMstr2(exe, new_size, NULL);
     FklString *str = FKL_VM_STR(retval);
     new_size = FKL_VM_STR(v)->size;
     memcpy(str->str, FKL_VM_STR(v)->str, new_size * sizeof(char));
@@ -1325,7 +1325,7 @@ static const alignas(8) FklVMvalueStr ZeroLenStrSingleton = {
     .str.size = 0,
 };
 
-FklVMvalue *fklCreateVMvalueStr(FklVM *exe, const FklString *s) {
+FklVMvalue *fklMakeVMstr(FklVM *exe, const FklString *s) {
     if (s->size == 0)
         return FKL_VM_VAL(&ZeroLenStrSingleton);
 
@@ -1340,7 +1340,7 @@ FklVMvalue *fklCreateVMvalueStr(FklVM *exe, const FklString *s) {
     return r;
 }
 
-FklVMvalue *fklCreateVMvalueStr2(FklVM *exe, size_t size, const char *str) {
+FklVMvalue *fklMakeVMstr2(FklVM *exe, size_t size, const char *str) {
     if (size == 0)
         return FKL_VM_VAL(&ZeroLenStrSingleton);
 
@@ -1950,7 +1950,7 @@ fklCreateVMvalueDll(FklVM *exe, FklVMvalue *rp_v, FklVMvalue **errorStr) {
     const char *rp = FKL_VM_SYM(rp_v)->str;
     uv_lib_t lib;
     if (uv_dlopen(rp, &lib)) {
-        *errorStr = fklCreateVMvalueStr1(exe, uv_dlerror(&lib));
+        *errorStr = fklMakeVMstr1(exe, uv_dlerror(&lib));
         uv_dlclose(&lib);
         return NULL;
     }
@@ -2191,7 +2191,7 @@ int fklVMvalueLength(const FklVMvalue *obj, size_t *len) {
 void *
 fklVMvalueTerminalCreate(const char *s, size_t len, size_t line, void *c) {
     FklVMparseCtx *ctx = c;
-    return fklCreateVMvalueStr2(ctx->exe, len, s);
+    return fklMakeVMstr2(ctx->exe, len, s);
 }
 
 static void

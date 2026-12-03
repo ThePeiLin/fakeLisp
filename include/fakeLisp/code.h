@@ -1209,12 +1209,12 @@ fklMakeGrammerCreateError2(FklVM *exe, const char *s, FklVMvalue *place) {
         return FKL_MAKE_VM_ERR(FKL_ERR_GRAMMER_CREATE_FAILED,
                 exe,
                 "%s",
-                fklCreateVMvalueStr1(exe, s));
+                fklMakeVMstr1(exe, s));
     } else {
         return FKL_MAKE_VM_ERR(FKL_ERR_GRAMMER_CREATE_FAILED,
                 exe,
                 "%s %S",
-                fklCreateVMvalueStr1(exe, s),
+                fklMakeVMstr1(exe, s),
                 place);
     }
 }

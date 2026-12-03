@@ -224,7 +224,7 @@ int main(void) {
 
         /* the gcvm operand stack must be a GC root */
         {
-            FklVMvalue *s = fklCreateVMvalueStr1(gv, "gcvm-survives-gc");
+            FklVMvalue *s = fklMakeVMstr1(gv, "gcvm-survives-gc");
             FKL_VM_PUSH_VALUE(gv, s);
             fklVMgcCheck(gv, 1);
             CHECK(gv->base[0] == s, "gcvm stack kept the value across GC");

@@ -124,7 +124,7 @@ static inline int call_cproc(FklVM *exe, FklVMframe *f, FklVMvalue *cproc) {
 static inline void B_dummy(FklVM *exe, const FklIns *ins) {
     FklVMvalue *err = fklCreateVMvalueError(exe,
             exe->gc->builtinErrorTypeId[FKL_ERR_INVALIDACCESS],
-            fklCreateVMvalueStr1(exe, "reach invalid opcode: `dummy`"));
+            fklMakeVMstr1(exe, "reach invalid opcode: `dummy`"));
     fklRaiseVMerror(err, exe);
 }
 
@@ -1270,7 +1270,7 @@ void fklVMidleLoop(FklVMgc *gc) {
                     fklChanlSend(FKL_VM_CHANL(exe->chan),
                             fklCreateVMvalueError(exe,
                                     gc->builtinErrorTypeId[FKL_ERR_THREADERROR],
-                                    fklCreateVMvalueStr1(exe,
+                                    fklMakeVMstr1(exe,
                                             "Failed to create thread")),
                             exe);
                     fklThreadQueueDestroyNode(n);

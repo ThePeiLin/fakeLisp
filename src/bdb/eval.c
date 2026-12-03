@@ -208,7 +208,7 @@ static inline FklVMvalue *get_backtrace_info(FklVM *host_vm,
         fklStrBufClear(&buf);
         fklPrintFrame(cur, reached_thread, &builder);
 
-        FklVMvalue *frame_info = fklCreateVMvalueStr2(host_vm, //
+        FklVMvalue *frame_info = fklMakeVMstr2(host_vm, //
                 buf.index,
                 buf.buf);
         FklVMvalue *r = fklMakeVMpair(host_vm, FKL_VM_NIL, frame_info);

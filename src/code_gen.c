@@ -728,7 +728,7 @@ make_file_failure_error2(FklVM *exe, const char *msg2, FklVMvalue *place) {
     return FKL_MAKE_VM_ERR(FKL_ERR_FILEFAILURE,
             exe,
             "%s %S",
-            fklCreateVMvalueStr1(exe, msg2),
+            fklMakeVMstr1(exe, msg2),
             place);
 }
 
@@ -738,13 +738,13 @@ make_import_reader_macro_error(FklVM *exe, const char *msg, FklVMvalue *place) {
         return FKL_MAKE_VM_ERR(FKL_ERR_IMPORT_READER_MACRO_ERROR,
                 exe,
                 "%s %S",
-                fklCreateVMvalueStr1(exe, msg),
+                fklMakeVMstr1(exe, msg),
                 place);
     }
     return FKL_MAKE_VM_ERR(FKL_ERR_IMPORT_READER_MACRO_ERROR,
             exe,
             "%S",
-            fklCreateVMvalueStr1(exe, msg));
+            fklMakeVMstr1(exe, msg));
 }
 
 static inline FklVMvalue *make_import_missing_error(FklVM *exe,
@@ -3353,7 +3353,7 @@ importing_private_module:
             break;
     }
 
-    FklVMvalue *name = fklCreateVMvalueStr2(v, end, s->str);
+    FklVMvalue *name = fklMakeVMstr2(v, end, s->str);
     return name;
 }
 
@@ -7302,7 +7302,7 @@ static FklVMvalue *b_platform_replacement(const FklCgCtx *ctx,
 #elif __APPLE__
     static const char *platform = "apple";
 #endif
-    return fklCreateVMvalueStr1(ctx->vm, platform);
+    return fklMakeVMstr1(ctx->vm, platform);
 }
 
 static FklVMvalue *b_file_dir_replacement(const FklCgCtx *ctx,
@@ -7316,7 +7316,7 @@ static FklVMvalue *b_file_dir_replacement(const FklCgCtx *ctx,
     const size_t d_len = strlen(d);
     const size_t s_len = strlen(FKL_PATH_SEPARATOR_STR);
 
-    FklVMvalue *r = fklCreateVMvalueStr2(ctx->vm, s_len + d_len, NULL);
+    FklVMvalue *r = fklMakeVMstr2(ctx->vm, s_len + d_len, NULL);
     memcpy(FKL_VM_STR(r)->str, d, d_len);
     strcat(FKL_VM_STR(r)->str, FKL_PATH_SEPARATOR_STR);
 
@@ -7329,7 +7329,7 @@ static FklVMvalue *b_file_replacement(const FklCgCtx *ctx,
         const FklVMvalueCgInfo *info) {
     return info->filename == NULL
                  ? FKL_VM_NIL
-                 : fklCreateVMvalueStr1(ctx->vm, info->filename);
+                 : fklMakeVMstr1(ctx->vm, info->filename);
 }
 
 static FklVMvalue *b_file_rp_replacement(const FklCgCtx *ctx,
@@ -7338,7 +7338,7 @@ static FklVMvalue *b_file_rp_replacement(const FklCgCtx *ctx,
         const FklVMvalueCgInfo *info) {
     return info->realpath == NULL
                  ? FKL_VM_NIL
-                 : fklCreateVMvalueStr1(ctx->vm, info->realpath);
+                 : fklMakeVMstr1(ctx->vm, info->realpath);
 }
 
 static FklVMvalue *b_line_replacement(const FklCgCtx *ctx,

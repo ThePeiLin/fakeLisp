@@ -256,7 +256,7 @@ static int export_strbuf_to_string(FKL_CPROC_ARGL) {
     FklVMvalue *buf = FKL_CPROC_GET_ARG(exe, ctx, 0);
     FKL_CHECK_TYPE(buf, is_strbuf_ud, exe);
     FklStrBuf *b = &as_strbuf(buf)->buf;
-    FKL_CPROC_RETURN(exe, ctx, fklCreateVMvalueStr2(exe, b->index, b->buf));
+    FKL_CPROC_RETURN(exe, ctx, fklMakeVMstr2(exe, b->index, b->buf));
     return 0;
 }
 

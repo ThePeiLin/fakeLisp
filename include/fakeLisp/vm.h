@@ -1323,11 +1323,11 @@ FklVMvalue *fklMakeVMpair(FklVM *, FklVMvalue *car, FklVMvalue *cdr);
 FKL_API FklVMvalue *fklMakeVMpair1(FklVM *, FklVMvalue *car);
 FKL_API FklVMvalue *fklMakeVMpairNil(FklVM *);
 
-FKL_API FklVMvalue *fklCreateVMvalueStr(FklVM *, const FklString *str);
-FKL_API FklVMvalue *fklCreateVMvalueStr2(FklVM *, size_t size, const char *str);
+FKL_API FklVMvalue *fklMakeVMstr(FklVM *, const FklString *str);
+FKL_API FklVMvalue *fklMakeVMstr2(FklVM *, size_t size, const char *str);
 
-static inline FklVMvalue *fklCreateVMvalueStr1(FklVM *exe, const char *str) {
-    return fklCreateVMvalueStr2(exe, strlen(str), str);
+static inline FklVMvalue *fklMakeVMstr1(FklVM *exe, const char *str) {
+    return fklMakeVMstr2(exe, strlen(str), str);
 }
 
 FKL_API FklVMvalue *fklCreateVMvalueSym(FklVM *, const FklString *str);
@@ -2412,10 +2412,14 @@ FklVMvalue *fklVMpathVecToString(FklVM *vm, FklVMvalue *path_vec);
 FKL_API
 FklVMvalue *fklVMpathStrToVec(FklVM *vm, const char *p);
 
-#define FKL_PANIC(FMT, ...)                                                           \
-    do {                                                                              \
-        fprintf(stderr, "[%s: %d] " FMT "\n", __REL_FILE__, __LINE__, ##__VA_ARGS__); \
-        abort();                                                                      \
+#define FKL_PANIC(FMT, ...)                                                    \
+    do {                                                                       \
+        fprintf(stderr,                                                        \
+                "[%s: %d] " FMT "\n",                                          \
+                __REL_FILE__,                                                  \
+                __LINE__,                                                      \
+                ##__VA_ARGS__);                                                \
+        abort();                                                               \
     } while (0)
 
 #ifdef __cplusplus

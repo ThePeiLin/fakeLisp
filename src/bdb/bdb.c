@@ -706,7 +706,7 @@ FklVMvalue *bdbGetCurBacktrace(DebugCtx *ctx, FklVM *host_vm) {
         fklPrintFrame(cur, reached_thread, &builder);
 
         FklVMvalue *frame_info =
-                fklCreateVMvalueStr2(host_vm, buf.index, buf.buf);
+                fklMakeVMstr2(host_vm, buf.index, buf.buf);
         FklVMvalue *r = fklMakeVMpair(host_vm,
                 is_cur ? FKL_VM_TRUE : FKL_VM_NIL,
                 frame_info);
@@ -733,7 +733,7 @@ FklVMvalue *bdbErrInfo(DebugCtx *dctx, FklVM *host_vm) {
 
     fklPrintIntruptInfo(bdbUnwrap(dctx->error), dctx->reached_thread, &builder);
 
-    FklVMvalue *r = fklCreateVMvalueStr2(host_vm, buf.index, buf.buf);
+    FklVMvalue *r = fklMakeVMstr2(host_vm, buf.index, buf.buf);
 
     fklUninitStrBuf(&buf);
 
@@ -885,7 +885,7 @@ FklVMvalue *bdbCreateInsVec(FklVM *exe,
         FklStrBuilder builder = { 0 };
         fklInitStrBuilderStrBuf(&builder, &buf, NULL);
         fklPrin1VMvalue2(konsts[arg.ux], &builder, &dctx->gc.gcvm);
-        imm1 = fklCreateVMvalueStr2(exe, buf.index, buf.buf);
+        imm1 = fklMakeVMstr2(exe, buf.index, buf.buf);
         fklUninitStrBuf(&buf);
     } break;
     case FKL_OP_DROP:
@@ -901,7 +901,7 @@ FklVMvalue *bdbCreateInsVec(FklVM *exe,
         fklStrBufPuts(&buf, fklGetOpcodeName(op));
         fklStrBufPuts(&buf, "::");
         fklStrBufPuts(&buf, fklGetSubOpcodeName(op, (uint8_t)arg.ix));
-        opcode_str = fklCreateVMvalueStr2(exe, buf.index, buf.buf);
+        opcode_str = fklMakeVMstr2(exe, buf.index, buf.buf);
         fklUninitStrBuf(&buf);
         goto op_with_subop;
     } break;
@@ -939,7 +939,7 @@ FklVMvalue *bdbCreateInsVec(FklVM *exe,
         break;
     }
     FklVMvalue *retval = NULL;
-    opcode_str = fklCreateVMvalueStr1(exe, fklGetOpcodeName(op));
+    opcode_str = fklMakeVMstr1(exe, fklGetOpcodeName(op));
     switch (mode) {
     case FKL_OP_MODE_I:
     op_with_subop:
@@ -1179,7 +1179,7 @@ BdbCodepoint *bdbGetCodepoint(DebugCtx *dctx, const FklIns *ins) {
 
 FklVMvalue *bdbCreateBpVec(FklVM *exe, DebugCtx *dctx, const BdbBp *bp) {
     BdbPos pos = bdbBpPos(bp);
-    FklVMvalue *filename = fklCreateVMvalueStr(exe, pos.filename);
+    FklVMvalue *filename = fklMakeVMstr(exe, pos.filename);
     FklVMvalue *line = FKL_MAKE_VM_FIX(pos.line);
     FklVMvalue *num = FKL_MAKE_VM_FIX(bp->idx);
 
@@ -1190,7 +1190,7 @@ FklVMvalue *bdbCreateBpVec(FklVM *exe, DebugCtx *dctx, const BdbBp *bp) {
         FklStrBuilder builder = { 0 };
         fklInitStrBuilderStrBuf(&builder, &buf, NULL);
         fklPrin1VMvalue2(bdbUnwrap(bp->cond_exp), &builder, &dctx->gc.gcvm);
-        exp_str = fklCreateVMvalueStr2(exe, buf.index, buf.buf);
+        exp_str = fklMakeVMstr2(exe, buf.index, buf.buf);
         fklUninitStrBuf(&buf);
     }
 

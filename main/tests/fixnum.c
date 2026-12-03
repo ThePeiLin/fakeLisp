@@ -40,7 +40,7 @@ static void check_fix_value(int64_t i) {
 }
 
 static void check_f64_value(double d) {
-    FklVMvalue *v = fklMakeVMf64(NULL, d);
+    FklVMvalue *v = fklVmMakeF64(NULL, d);
 
     CHECK(FKL_IS_F64(v), "FKL_IS_F64(%g)", d);
     CHECK(FKL_GET_TAG(v) == FKL_TAG_F64, "FKL_GET_TAG(%g) == FKL_TAG_F64", d);
@@ -130,21 +130,21 @@ int main(void) {
         check_f64_value(f64_values[i]);
 
     /* --- fix-int creation threshold ------------------------------------ */
-    CHECK(fklMakeVMint(NULL, FKL_FIX_INT_MAX)
+    CHECK(fklVmMakeInt(NULL, FKL_FIX_INT_MAX)
                     == FKL_MAKE_VM_FIX(FKL_FIX_INT_MAX),
-            "fklMakeVMint keeps FKL_FIX_INT_MAX as a fix-int");
-    CHECK(fklMakeVMint(NULL, FKL_FIX_INT_MIN)
+            "fklVmMakeInt keeps FKL_FIX_INT_MAX as a fix-int");
+    CHECK(fklVmMakeInt(NULL, FKL_FIX_INT_MIN)
                     == FKL_MAKE_VM_FIX(FKL_FIX_INT_MIN),
-            "fklMakeVMint keeps FKL_FIX_INT_MIN as a fix-int");
-    CHECK(fklMakeVMintU(NULL, (uint64_t)FKL_FIX_INT_MAX)
+            "fklVmMakeInt keeps FKL_FIX_INT_MIN as a fix-int");
+    CHECK(fklVmMakeIntU(NULL, (uint64_t)FKL_FIX_INT_MAX)
                     == FKL_MAKE_VM_FIX(FKL_FIX_INT_MAX),
-            "fklMakeVMintU keeps FKL_FIX_INT_MAX as a fix-int");
-    CHECK(fklMakeVMintD(NULL, (double)FKL_FIX_INT_MAX)
+            "fklVmMakeIntU keeps FKL_FIX_INT_MAX as a fix-int");
+    CHECK(fklVmMakeIntD(NULL, (double)FKL_FIX_INT_MAX)
                     == FKL_MAKE_VM_FIX(FKL_FIX_INT_MAX),
-            "fklMakeVMintD keeps FKL_FIX_INT_MAX as a fix-int");
-    CHECK(fklMakeVMintD(NULL, (double)FKL_FIX_INT_MIN)
+            "fklVmMakeIntD keeps FKL_FIX_INT_MAX as a fix-int");
+    CHECK(fklVmMakeIntD(NULL, (double)FKL_FIX_INT_MIN)
                     == FKL_MAKE_VM_FIX(FKL_FIX_INT_MIN),
-            "fklMakeVMintD keeps FKL_FIX_INT_MIN as a fix-int");
+            "fklVmMakeIntD keeps FKL_FIX_INT_MIN as a fix-int");
 
     /* --- fix-int addition overflow detection --------------------------- */
     CHECK(!fklIsFixAddOverflow(0, 0), "0 + 0 does not overflow");
@@ -253,25 +253,25 @@ int main(void) {
 
     /* --- values just outside the fix-int range become big-ints --------- */
     {
-        FklVMvalue *r = fklMakeVMint(vm, FKL_FIX_INT_MAX + 1);
-        check_bigint(r, "fklMakeVMint(FKL_FIX_INT_MAX + 1)");
+        FklVMvalue *r = fklVmMakeInt(vm, FKL_FIX_INT_MAX + 1);
+        check_bigint(r, "fklVmMakeInt(FKL_FIX_INT_MAX + 1)");
         CHECK(fklVMbigIntToI(FKL_VM_BI(r)) == FKL_FIX_INT_MAX + 1,
-                "fklMakeVMint(FKL_FIX_INT_MAX + 1) value");
+                "fklVmMakeInt(FKL_FIX_INT_MAX + 1) value");
 
-        r = fklMakeVMint(vm, FKL_FIX_INT_MIN - 1);
-        check_bigint(r, "fklMakeVMint(FKL_FIX_INT_MIN - 1)");
+        r = fklVmMakeInt(vm, FKL_FIX_INT_MIN - 1);
+        check_bigint(r, "fklVmMakeInt(FKL_FIX_INT_MIN - 1)");
         CHECK(fklVMbigIntToI(FKL_VM_BI(r)) == FKL_FIX_INT_MIN - 1,
-                "fklMakeVMint(FKL_FIX_INT_MIN - 1) value");
+                "fklVmMakeInt(FKL_FIX_INT_MIN - 1) value");
 
-        r = fklMakeVMintU(vm, (uint64_t)FKL_FIX_INT_MAX + 1);
-        check_bigint(r, "fklMakeVMintU(FKL_FIX_INT_MAX + 1)");
+        r = fklVmMakeIntU(vm, (uint64_t)FKL_FIX_INT_MAX + 1);
+        check_bigint(r, "fklVmMakeIntU(FKL_FIX_INT_MAX + 1)");
         CHECK(fklVMbigIntToU(FKL_VM_BI(r)) == (uint64_t)FKL_FIX_INT_MAX + 1,
-                "fklMakeVMintU(FKL_FIX_INT_MAX + 1) value");
+                "fklVmMakeIntU(FKL_FIX_INT_MAX + 1) value");
 
-        r = fklMakeVMintD(vm, (double)(FKL_FIX_INT_MAX + 1));
-        check_bigint(r, "fklMakeVMintD(FKL_FIX_INT_MAX + 1)");
+        r = fklVmMakeIntD(vm, (double)(FKL_FIX_INT_MAX + 1));
+        check_bigint(r, "fklVmMakeIntD(FKL_FIX_INT_MAX + 1)");
         CHECK(fklVMbigIntToD(FKL_VM_BI(r)) == (double)(FKL_FIX_INT_MAX + 1),
-                "fklMakeVMintD(FKL_FIX_INT_MAX + 1) value");
+                "fklVmMakeIntD(FKL_FIX_INT_MAX + 1) value");
     }
 
     /* --- explicit big-int creation ------------------------------------- */

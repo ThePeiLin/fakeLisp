@@ -39,8 +39,8 @@
     FKL_CPROC_RETURN(exe, ctx, MAKER(exe, r));                                 \
     return 0;
 
-#define BV_S_REF(TYPE) BV_REF(TYPE, fklMakeVMint)
-#define BV_U_REF(TYPE) BV_REF(TYPE, fklMakeVMintU)
+#define BV_S_REF(TYPE) BV_REF(TYPE, fklVmMakeInt)
+#define BV_U_REF(TYPE) BV_REF(TYPE, fklVmMakeIntU)
 
 static int export_bvs8ref(FKL_CPROC_ARGL) { BV_U_S_8_REF(int8_t) }
 static int export_bvs16ref(FKL_CPROC_ARGL) { BV_S_REF(int16_t) }
@@ -72,7 +72,7 @@ static int export_bvu64ref(FKL_CPROC_ARGL){ BV_U_REF(uint64_t) }
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INVALIDACCESS, exe);                   \
     TYPE r;                                                                    \
     memcpy(&r, &bv->ptr[index], sizeof(r));                                    \
-    FKL_CPROC_RETURN(exe, ctx, fklMakeVMf64(exe, r));                          \
+    FKL_CPROC_RETURN(exe, ctx, fklVmMakeF64(exe, r));                          \
     return 0;
 
 static int export_bvf32ref(FKL_CPROC_ARGL) {
@@ -171,7 +171,7 @@ static int export_bytevector_to_s8_list(FKL_CPROC_ARGL) {
     FklVMvalue *r = FKL_VM_NIL;
     FklVMvalue **cur = &r;
     for (size_t i = 0; i < size; i++) {
-        *cur = fklMakeVMpair1(exe, FKL_MAKE_VM_FIX(s8a[i]));
+        *cur = fklVmMakePair1(exe, FKL_MAKE_VM_FIX(s8a[i]));
         cur = &FKL_VM_CDR(*cur);
     }
     FKL_CPROC_RETURN(exe, ctx, r);
@@ -188,7 +188,7 @@ static int export_bytevector_to_u8_list(FKL_CPROC_ARGL) {
     FklVMvalue *r = FKL_VM_NIL;
     FklVMvalue **cur = &r;
     for (size_t i = 0; i < size; i++) {
-        *cur = fklMakeVMpair1(exe, FKL_MAKE_VM_FIX(u8a[i]));
+        *cur = fklVmMakePair1(exe, FKL_MAKE_VM_FIX(u8a[i]));
         cur = &FKL_VM_CDR(*cur);
     }
     FKL_CPROC_RETURN(exe, ctx, r);

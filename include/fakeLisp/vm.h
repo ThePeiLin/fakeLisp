@@ -993,7 +993,7 @@ FKL_API void fklMoveThreadObjectsToGc(FklVM *vm, FklVMgc *gc);
 FKL_API void fklVMstackShrink(FklVM *);
 FKL_API int fklCreateCreateThread(FklVM *);
 
-FKL_API FklVMvalueObarray *fklMakeVMobarray(FklVM *);
+FKL_API FklVMvalueObarray *fklVmMakeObarray(FklVM *);
 
 FKL_API size_t fklVMgcReservedSize(void);
 
@@ -1197,7 +1197,7 @@ FklVMvalue *fklProcessVMnumIdivResult(FklVM *exe,
                     (EXE),                                                     \
                     "Expect value in [-128, 255], but got %S at %S",           \
                     (V),                                                       \
-                    fklMakeVMintU((EXE), (AT)));                               \
+                    fklVmMakeIntU((EXE), (AT)));                               \
         }                                                                      \
     } while (0)
 
@@ -1262,10 +1262,10 @@ FKL_API
 void fklInitClosedVMvalueVarRef(FklVMvalueVarRef *ref, FklVMvalue *v);
 
 FKL_API
-FklVMvalue *fklMakeVMvarRef(FklVM *exe, FklVMframe *f, uint32_t idx);
+FklVMvalue *fklVmMakeVarRef(FklVM *exe, FklVMframe *f, uint32_t idx);
 
 FKL_API
-FklVMvalue *fklMakeVMvarRefClosed(FklVM *exe, FklVMvalue *v);
+FklVMvalue *fklVmMakeVarRefClosed(FklVM *exe, FklVMvalue *v);
 
 FKL_API void fklUninitVMframe(FklVM *exe, FklVMframe *f);
 FKL_API FklVMvalue *fklGenErrorMessage(FklBuiltinErrorType type, FklVM *exe);
@@ -1318,29 +1318,29 @@ FklVMvalue *fklAppendVMvalue1(FklVM *vm,
 // value creator
 
 FKL_API
-FklVMvalue *fklMakeVMpair(FklVM *, FklVMvalue *car, FklVMvalue *cdr);
+FklVMvalue *fklVmMakePair(FklVM *, FklVMvalue *car, FklVMvalue *cdr);
 
-FKL_API FklVMvalue *fklMakeVMpair1(FklVM *, FklVMvalue *car);
-FKL_API FklVMvalue *fklMakeVMpairNil(FklVM *);
+FKL_API FklVMvalue *fklVmMakePair1(FklVM *, FklVMvalue *car);
+FKL_API FklVMvalue *fklVmMakePairNil(FklVM *);
 
-FKL_API FklVMvalue *fklMakeVMstr(FklVM *, const FklString *str);
-FKL_API FklVMvalue *fklMakeVMstr2(FklVM *, size_t size, const char *str);
+FKL_API FklVMvalue *fklVmMakeStr(FklVM *, const FklString *str);
+FKL_API FklVMvalue *fklVmMakeStr2(FklVM *, size_t size, const char *str);
 
-static inline FklVMvalue *fklMakeVMstr1(FklVM *exe, const char *str) {
-    return fklMakeVMstr2(exe, strlen(str), str);
+static inline FklVMvalue *fklVmMakeStr1(FklVM *exe, const char *str) {
+    return fklVmMakeStr2(exe, strlen(str), str);
 }
 
-FKL_API FklVMvalue *fklMakeVMsym(FklVM *, const FklString *str);
+FKL_API FklVMvalue *fklVmMakeSym(FklVM *, const FklString *str);
 FKL_API
-FklVMvalue *fklMakeVMsym2(FklVM *, size_t size, const char *str);
+FklVMvalue *fklVmMakeSym2(FklVM *, size_t size, const char *str);
 
 // TODO: rename it from FromCstr to Cstr
-static inline FklVMvalue *fklMakeVMsym1(FklVM *exe, const char *str) {
-    return fklMakeVMsym2(exe, strlen(str), str);
+static inline FklVMvalue *fklVmMakeSym1(FklVM *exe, const char *str) {
+    return fklVmMakeSym2(exe, strlen(str), str);
 }
 
 FKL_API
-FklVMvalue *fklMakeVMkeyword(FklVM *, size_t size, const char *str);
+FklVMvalue *fklVmMakeKeyword(FklVM *, size_t size, const char *str);
 
 FKL_API FklVMvalue *fklCreateVMvalueBytes(FklVM *, const FklBytes *bytes);
 
@@ -1351,7 +1351,7 @@ FKL_API FklVMvalue *fklCreateVMvalueVec(FklVM *, size_t);
 FKL_API FklVMvalue *fklCreateVMvalueVec2(FklVM *, size_t, FklVMvalue *const *);
 FKL_API FklVMvalue *fklCreateVMvalueVecExt(FklVM *, size_t, ...);
 
-FKL_API FklVMvalue *fklMakeVMf64(FklVM *, double f64);
+FKL_API FklVMvalue *fklVmMakeF64(FklVM *, double f64);
 
 FKL_API
 uint32_t fklVMfetchVarRef(FklVM *exe, FklVMvalueProc *proc, FklVMframe *f);
@@ -2056,21 +2056,21 @@ static FKL_ALWAYS_INLINE int FKL_IS_NIL(const void *P) {
 
 // inlines
 
-static FKL_ALWAYS_INLINE FklVMvalue *fklMakeVMint(FklVM *vm, int64_t r64) {
+static FKL_ALWAYS_INLINE FklVMvalue *fklVmMakeInt(FklVM *vm, int64_t r64) {
     if (r64 > FKL_FIX_INT_MAX || r64 < FKL_FIX_INT_MIN)
         return fklCreateVMvalueBigIntWithI64(vm, r64);
     else
         return FKL_MAKE_VM_FIX(r64);
 }
 
-static FKL_ALWAYS_INLINE FklVMvalue *fklMakeVMintU(FklVM *vm, uint64_t r64) {
+static FKL_ALWAYS_INLINE FklVMvalue *fklVmMakeIntU(FklVM *vm, uint64_t r64) {
     if (r64 > FKL_FIX_INT_MAX)
         return fklCreateVMvalueBigIntWithU64(vm, r64);
     else
         return FKL_MAKE_VM_FIX(r64);
 }
 
-static FKL_ALWAYS_INLINE FklVMvalue *fklMakeVMintD(FklVM *vm, double r64) {
+static FKL_ALWAYS_INLINE FklVMvalue *fklVmMakeIntD(FklVM *vm, double r64) {
     if (isgreater(r64, (double)FKL_FIX_INT_MAX) || isless(r64, FKL_FIX_INT_MIN))
         return fklCreateVMvalueBigIntWithF64(vm, r64);
     else

@@ -389,8 +389,8 @@ static void fklInitVMgc(FklVMgc *gc, const FklBuiltinDesc *builtins) {
 
     gc->gcvm.next = &gc->gcvm;
     gc->gcvm.prev = &gc->gcvm;
-    gc->obarray = fklMakeVMobarray(&gc->gcvm);
-    gc->keywords = fklMakeVMobarray(&gc->gcvm);
+    gc->obarray = fklVmMakeObarray(&gc->gcvm);
+    gc->keywords = fklVmMakeObarray(&gc->gcvm);
 
     gc->seek_set = fklVMaddSymbolCstr(&gc->gcvm, "set");
     gc->seek_cur = fklVMaddSymbolCstr(&gc->gcvm, "cur");
@@ -582,7 +582,7 @@ typedef FklVMvalue *(*ValueCreator)(FklVM *vm, size_t len, const char *buf);
 
 static FklVMvalue *
 create_interned_symbol(FklVM *vm, size_t len, const char *buf) {
-    FklVMvalue *r = fklMakeVMsym2(vm, len, buf);
+    FklVMvalue *r = fklVmMakeSym2(vm, len, buf);
     FKL_VM_SYM_INTERNED(r) = 1;
     return r;
 }
@@ -630,7 +630,7 @@ FklVMvalue *fklVMaddKeywordCstr(FklVM *vm, const char *str) {
 
 FklVMvalue *fklVMaddKeywordCharBuf(FklVM *vm, const char *buf, size_t len) {
     FklVMvalueObarray *keywords = vm->gc->keywords;
-    return add_str_to_obarray(vm, keywords, buf, len, fklMakeVMkeyword);
+    return add_str_to_obarray(vm, keywords, buf, len, fklVmMakeKeyword);
 }
 
 int fklVMhasSymbol(FklVM *vm, const FklString *str) {

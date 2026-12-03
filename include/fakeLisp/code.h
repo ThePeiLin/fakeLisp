@@ -1189,7 +1189,7 @@ static inline FklVMvalue *fklCgCreateList(FklCgListElm *a,
     FklVMvalue *r = FKL_VM_NIL;
     FklVMvalue **cur = &r;
     for (size_t i = 0; i < num; i++) {
-        (*cur) = fklMakeVMpair1(vm, a[i].v);
+        (*cur) = fklVmMakePair1(vm, a[i].v);
         fklPutLineNumber(ln, *cur, a[i].line);
         cur = &FKL_VM_CDR(*cur);
     }
@@ -1209,12 +1209,12 @@ fklMakeGrammerCreateError2(FklVM *exe, const char *s, FklVMvalue *place) {
         return FKL_MAKE_VM_ERR(FKL_ERR_GRAMMER_CREATE_FAILED,
                 exe,
                 "%s",
-                fklMakeVMstr1(exe, s));
+                fklVmMakeStr1(exe, s));
     } else {
         return FKL_MAKE_VM_ERR(FKL_ERR_GRAMMER_CREATE_FAILED,
                 exe,
                 "%s %S",
-                fklMakeVMstr1(exe, s),
+                fklVmMakeStr1(exe, s),
                 place);
     }
 }

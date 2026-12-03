@@ -235,8 +235,8 @@ int main(void) {
         FklVMframe *old_top = gv->top_frame;
         gv->top_frame = NULL;
 
-        g_frame_root = fklMakeVMstr1(gv, "frame-root-string");
-        FklVMvalue *stack_keep = fklMakeVMstr1(gv, "stack-keep-string");
+        g_frame_root = fklVmMakeStr1(gv, "frame-root-string");
+        FklVMvalue *stack_keep = fklVmMakeStr1(gv, "stack-keep-string");
 
         FklVMframe *f = fklPrepCall(gv, 1, 1, &stack_keep);
         fklInitVMframeExt(gv, f, &TestFrameMt);
@@ -267,8 +267,8 @@ int main(void) {
         FklVMframe *old_top = gv->top_frame;
         gv->top_frame = NULL;
 
-        FklVMvalue *a = fklMakeVMstr1(gv, "after-frame-a");
-        FklVMvalue *b = fklMakeVMstr1(gv, "after-frame-b");
+        FklVMvalue *a = fklVmMakeStr1(gv, "after-frame-a");
+        FklVMvalue *b = fklVmMakeStr1(gv, "after-frame-b");
         FklVMframe *f = fklPrepCall(gv, 1, 2, (FklVMvalue *[]){ a, b });
         fklInitVMframeExt(gv, f, &TestFrameMt);
 

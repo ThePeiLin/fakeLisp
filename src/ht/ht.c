@@ -11,7 +11,7 @@ static int ht_hashv(FKL_CPROC_ARGL) {
     FKL_CPROC_CHECK_ARG_NUM(exe, argc, 1);
     FklVMvalue *key = FKL_CPROC_GET_ARG(exe, ctx, 0);
     uint64_t hashv = fklVMvalueEqHashv(key);
-    FKL_CPROC_RETURN(exe, ctx, fklMakeVMintU(exe, hashv));
+    FKL_CPROC_RETURN(exe, ctx, fklVmMakeIntU(exe, hashv));
     return 0;
 }
 
@@ -19,7 +19,7 @@ static int ht_eqv_hashv(FKL_CPROC_ARGL) {
     FKL_CPROC_CHECK_ARG_NUM(exe, argc, 1);
     FklVMvalue *key = FKL_CPROC_GET_ARG(exe, ctx, 0);
     uint64_t hashv = fklVMvalueEqvHashv(key);
-    FKL_CPROC_RETURN(exe, ctx, fklMakeVMintU(exe, hashv));
+    FKL_CPROC_RETURN(exe, ctx, fklVmMakeIntU(exe, hashv));
     return 0;
 }
 
@@ -27,7 +27,7 @@ static int ht_equal_hashv(FKL_CPROC_ARGL) {
     FKL_CPROC_CHECK_ARG_NUM(exe, argc, 1);
     FklVMvalue *key = FKL_CPROC_GET_ARG(exe, ctx, 0);
     uint64_t hashv = fklVMvalueEqualHashv(key);
-    FKL_CPROC_RETURN(exe, ctx, fklMakeVMintU(exe, hashv));
+    FKL_CPROC_RETURN(exe, ctx, fklVmMakeIntU(exe, hashv));
     return 0;
 }
 
@@ -186,8 +186,8 @@ static int ht_ht_to_list(FKL_CPROC_ARGL) {
         FklVMvalue *r = FKL_VM_NIL;
         FklVMvalue **cur = &r;
         for (FklValueHashMapNode *list = hash->first; list; list = list->next) {
-            FklVMvalue *pair = fklMakeVMpair(exe, list->k, list->v);
-            *cur = fklMakeVMpair1(exe, pair);
+            FklVMvalue *pair = fklVmMakePair(exe, list->k, list->v);
+            *cur = fklVmMakePair1(exe, pair);
             cur = &FKL_VM_CDR(*cur);
         }
         FKL_CPROC_RETURN(exe, ctx, r);
@@ -204,7 +204,7 @@ static int ht_ht_keys(FKL_CPROC_ARGL) {
         FklVMvalue *r = FKL_VM_NIL;
         FklVMvalue **cur = &r;
         for (FklValueHashMapNode *list = hash->first; list; list = list->next) {
-            *cur = fklMakeVMpair1(exe, list->k);
+            *cur = fklVmMakePair1(exe, list->k);
             cur = &FKL_VM_CDR(*cur);
         }
         FKL_CPROC_RETURN(exe, ctx, r);
@@ -221,7 +221,7 @@ static int ht_ht_values(FKL_CPROC_ARGL) {
         FklVMvalue *r = FKL_VM_NIL;
         FklVMvalue **cur = &r;
         for (FklValueHashMapNode *list = hash->first; list; list = list->next) {
-            *cur = fklMakeVMpair1(exe, list->v);
+            *cur = fklVmMakePair1(exe, list->v);
             cur = &FKL_VM_CDR(*cur);
         }
         FKL_CPROC_RETURN(exe, ctx, r);
@@ -494,7 +494,7 @@ static int ht_ht_ref4(FKL_CPROC_ARGL) {
         fklVMrecover(exe, &re);
         if (r.v != FKL_VM_NIL) {
             FklValueHashMapNode *i = *node;
-            FKL_CPROC_RETURN(exe, ctx, fklMakeVMpair(exe, i->k, i->v));
+            FKL_CPROC_RETURN(exe, ctx, fklVmMakePair(exe, i->k, i->v));
             return 0;
             break;
         }
@@ -539,7 +539,7 @@ static int ht_ht_del1(FKL_CPROC_ARGL) {
 
             fklValueHashMapDelNode(&ht->ht, (FklValueHashMapNode **)node);
 
-            FKL_CPROC_RETURN(exe, ctx, fklMakeVMpair(exe, key, val));
+            FKL_CPROC_RETURN(exe, ctx, fklVmMakePair(exe, key, val));
             return 0;
             break;
         }

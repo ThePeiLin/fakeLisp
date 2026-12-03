@@ -56,9 +56,9 @@ static int math_srand(FKL_CPROC_ARGL) {
     }
     FKL_CPROC_RETURN(exe,
             ctx,
-            fklMakeVMpair(exe,
-                    fklMakeVMint(exe, seed1),
-                    fklMakeVMint(exe, seed2)));
+            fklVmMakePair(exe,
+                    fklVmMakeInt(exe, seed1),
+                    fklVmMakeInt(exe, seed2)));
     return 0;
 }
 
@@ -93,7 +93,7 @@ static int math_rand(FKL_CPROC_ARGL) {
     switch (argc) {
     case 0:
         rv = next_rand(exe->rand_state);
-        FKL_CPROC_RETURN(exe, ctx, fklMakeVMf64(exe, INT_TO_DOUBLE(rv)));
+        FKL_CPROC_RETURN(exe, ctx, fklVmMakeF64(exe, INT_TO_DOUBLE(rv)));
         return 0;
         break;
     case 1: {
@@ -103,7 +103,7 @@ static int math_rand(FKL_CPROC_ARGL) {
         up = fklVMgetInt(up_v);
         if (up == 0) {
             rv = next_rand(exe->rand_state);
-            FKL_CPROC_RETURN(exe, ctx, fklMakeVMint(exe, TRIM64(rv)));
+            FKL_CPROC_RETURN(exe, ctx, fklVmMakeInt(exe, TRIM64(rv)));
             return 0;
         }
         up -= 1;
@@ -126,7 +126,7 @@ static int math_rand(FKL_CPROC_ARGL) {
     uint64_t p = project(rv,
             FKL_TYPE_CAST(uint64_t, up) - FKL_TYPE_CAST(uint64_t, low),
             exe->rand_state);
-    FKL_CPROC_RETURN(exe, ctx, fklMakeVMint(exe, p + (uint64_t)low));
+    FKL_CPROC_RETURN(exe, ctx, fklVmMakeInt(exe, p + (uint64_t)low));
     return 0;
 }
 
@@ -135,7 +135,7 @@ static int math_abs(FKL_CPROC_ARGL) {
     FklVMvalue *obj = FKL_CPROC_GET_ARG(exe, ctx, 0);
     FKL_CHECK_TYPE(obj, fklIsVMnumber, exe);
     if (FKL_IS_F64(obj)) {
-        FKL_CPROC_RETURN(exe, ctx, fklMakeVMf64(exe, fabs(FKL_VM_F64(obj))));
+        FKL_CPROC_RETURN(exe, ctx, fklVmMakeF64(exe, fabs(FKL_VM_F64(obj))));
     } else if (FKL_IS_FIX(obj)) {
         int64_t i = fklAbs(FKL_GET_FIX(obj));
         FKL_CPROC_RETURN(exe,
@@ -186,7 +186,7 @@ static int math_even_p(FKL_CPROC_ARGL) {
         FKL_CHECK_TYPE(num, fklIsVMnumber, exe);                               \
         FKL_CPROC_RETURN(exe,                                                  \
                 ctx,                                                           \
-                fklMakeVMf64(exe, FUNC(fklVMgetDouble(num))));                 \
+                fklVmMakeF64(exe, FUNC(fklVMgetDouble(num))));                 \
         return 0;                                                              \
     }
 
@@ -239,7 +239,7 @@ static int math_modf(FKL_CPROC_ARGL) {
     double car = modf(fklVMgetDouble(num), &cdr);
     FKL_CPROC_RETURN(exe,
             ctx,
-            fklMakeVMpair(exe, fklMakeVMf64(exe, car), fklMakeVMf64(exe, cdr)));
+            fklVmMakePair(exe, fklVmMakeF64(exe, car), fklVmMakeF64(exe, cdr)));
     return 0;
 }
 
@@ -251,7 +251,7 @@ static int math_frexp(FKL_CPROC_ARGL) {
     double car = frexp(fklVMgetDouble(num), &cdr);
     FKL_CPROC_RETURN(exe,
             ctx,
-            fklMakeVMpair(exe, fklMakeVMf64(exe, car), FKL_MAKE_VM_FIX(cdr)));
+            fklVmMakePair(exe, fklVmMakeF64(exe, car), FKL_MAKE_VM_FIX(cdr)));
     return 0;
 }
 
@@ -266,17 +266,17 @@ static int math_log(FKL_CPROC_ARGL) {
         if (!islessgreater(b, 2.0))
             FKL_CPROC_RETURN(exe,
                     ctx,
-                    fklMakeVMf64(exe, log2(fklVMgetDouble(x))));
+                    fklVmMakeF64(exe, log2(fklVMgetDouble(x))));
         else if (!islessgreater(b, 10.0))
             FKL_CPROC_RETURN(exe,
                     ctx,
-                    fklMakeVMf64(exe, log10(fklVMgetDouble(x))));
+                    fklVmMakeF64(exe, log10(fklVMgetDouble(x))));
         else
             FKL_CPROC_RETURN(exe,
                     ctx,
-                    fklMakeVMf64(exe, log2(fklVMgetDouble(x)) / log2(b)));
+                    fklVmMakeF64(exe, log2(fklVMgetDouble(x)) / log2(b)));
     } else
-        FKL_CPROC_RETURN(exe, ctx, fklMakeVMf64(exe, log(fklVMgetDouble(x))));
+        FKL_CPROC_RETURN(exe, ctx, fklVmMakeF64(exe, log(fklVMgetDouble(x))));
     return 0;
 }
 
@@ -289,7 +289,7 @@ static int math_log(FKL_CPROC_ARGL) {
         FKL_CHECK_TYPE(y, fklIsVMnumber, exe);                                 \
         FKL_CPROC_RETURN(exe,                                                  \
                 ctx,                                                           \
-                fklMakeVMf64(exe,                                              \
+                fklVmMakeF64(exe,                                              \
                         FUNC(fklVMgetDouble(x), fklVMgetDouble(y))));          \
         return 0;                                                              \
     }
@@ -311,7 +311,7 @@ static int math_ldexp(FKL_CPROC_ARGL) {
     FKL_CHECK_TYPE(y, fklIsVMint, exe);
     int i = (int)fklVMgetInt(y);
     double f = ldexp(fklVMgetDouble(x), i);
-    FKL_CPROC_RETURN(exe, ctx, fklMakeVMf64(exe, f));
+    FKL_CPROC_RETURN(exe, ctx, fklVmMakeF64(exe, f));
     return 0;
 }
 
@@ -447,7 +447,7 @@ static void init_constant_once_cb(void) {
     for (uint64_t i = 0; i < EXPORT_NUM; i++) {
         const FklVMvalue *v = exports_and_func[i].v;
         if (v == NULL) {
-            exports_and_func[i].v = fklMakeVMf64(NULL, exports_and_func[i].f64);
+            exports_and_func[i].v = fklVmMakeF64(NULL, exports_and_func[i].f64);
         }
 
         FKL_ASSERT(exports_and_func[i].v);
@@ -468,7 +468,7 @@ FKL_DLL_EXPORT int _fklImportInit(FKL_IMPORT_DLL_INIT_FUNC_ARGS) {
             const FklVMvalueCproc *from = FKL_VM_CPROC(v);
             r = fklCreateVMvalueCproc(exe, from->func, dll, from->name);
         } else if (FKL_IS_F64(v)) {
-            r = fklMakeVMf64(exe, FKL_VM_F64(v));
+            r = fklVmMakeF64(exe, FKL_VM_F64(v));
         } else {
             FKL_UNREACHABLE();
         }

@@ -728,7 +728,7 @@ make_file_failure_error2(FklVM *exe, const char *msg2, FklVMvalue *place) {
     return FKL_MAKE_VM_ERR(FKL_ERR_FILEFAILURE,
             exe,
             "%s %S",
-            fklMakeVMstr1(exe, msg2),
+            fklVmMakeStr1(exe, msg2),
             place);
 }
 
@@ -738,13 +738,13 @@ make_import_reader_macro_error(FklVM *exe, const char *msg, FklVMvalue *place) {
         return FKL_MAKE_VM_ERR(FKL_ERR_IMPORT_READER_MACRO_ERROR,
                 exe,
                 "%s %S",
-                fklMakeVMstr1(exe, msg),
+                fklVmMakeStr1(exe, msg),
                 place);
     }
     return FKL_MAKE_VM_ERR(FKL_ERR_IMPORT_READER_MACRO_ERROR,
             exe,
             "%S",
-            fklMakeVMstr1(exe, msg));
+            fklVmMakeStr1(exe, msg));
 }
 
 static inline FklVMvalue *make_import_missing_error(FklVM *exe,
@@ -1333,7 +1333,7 @@ static void codegen_let81(const CgCbArgs *args) {
     const FklPmatchRes *argl = fklPmatchHashMapGet2(ht, ctx->builtin_sym_args);
     const FklPmatchRes *rest = fklPmatchHashMapGet2(ht, ctx->builtin_sym_rest);
 
-    FklVMvalue *restLet8 = fklMakeVMpair(vm, argl->value, rest->value);
+    FklVMvalue *restLet8 = fklVmMakePair(vm, argl->value, rest->value);
     FKL_VM_CDR(orig->value) = restLet8;
 
     FklCgListElm a[3] = {
@@ -3001,7 +3001,7 @@ static void add_compiler_macro(FklVM *vm,
 
     switch (cover) {
     case FKL_PATTERN_NOT_EQUAL:
-        pmacro->v = fklMakeVMpair(vm, FKL_VM_VAL(macro), pmacro->v);
+        pmacro->v = fklVmMakePair(vm, FKL_VM_VAL(macro), pmacro->v);
         break;
     case FKL_PATTERN_EQUAL:
         FKL_VM_CAR(*phead) = FKL_VM_VAL(macro);
@@ -3009,7 +3009,7 @@ static void add_compiler_macro(FklVM *vm,
 
     case FKL_PATTERN_BE_COVER:
     case FKL_PATTERN_COVER:
-        *phead = fklMakeVMpair(vm, FKL_VM_VAL(macro), *phead);
+        *phead = fklVmMakePair(vm, FKL_VM_VAL(macro), *phead);
         break;
     }
 }
@@ -3023,7 +3023,7 @@ static inline void add_export_symbol(FklCgCtx *ctx,
     FklVM *vm = ctx->vm;
     FklVMvalue *head = FKL_VM_CAR(orig);
     for (; FKL_IS_PAIR(rest); rest = FKL_VM_CDR(rest)) {
-        FklVMvalue *new_rest = fklMakeVMpair(vm, head, rest);
+        FklVMvalue *new_rest = fklVmMakePair(vm, head, rest);
         fklPutLineNumber(info->lnt, new_rest, CURLINE(rest));
         fklCgExpQueuePush2(exportQueue,
                 (FklPmatchRes){ .value = new_rest, .container = new_rest });
@@ -3353,7 +3353,7 @@ importing_private_module:
             break;
     }
 
-    FklVMvalue *name = fklMakeVMstr2(v, end, s->str);
+    FklVMvalue *name = fklVmMakeStr2(v, end, s->str);
     return name;
 }
 
@@ -5266,7 +5266,7 @@ static void codegen_load(const CgCbArgs *args) {
 
         for (FklVMvalue *rv = rest->value; FKL_IS_PAIR(rv);
                 rv = FKL_VM_CDR(rv)) {
-            FklVMvalue *new_rest = fklMakeVMpair(vm, head, rv);
+            FklVMvalue *new_rest = fklVmMakePair(vm, head, rv);
             fklPutLineNumber(info->lnt, new_rest, CURLINE(rv));
             fklCgExpQueuePush2(queue,
                     (FklPmatchRes){
@@ -6976,7 +6976,7 @@ static inline void codegen_import_helper(const CgCbArgs *args,
 
         FklVMvalue *export_head = fklCgAddSymbolCstr(ctx, "export");
         for (; FKL_IS_PAIR(rest); rest = FKL_VM_CDR(rest)) {
-            FklVMvalue *new_rest = fklMakeVMpair(vm, head, rest);
+            FklVMvalue *new_rest = fklVmMakePair(vm, head, rest);
             fklPutLineNumber(info->lnt, new_rest, CURLINE(rest));
             if (lib_info) {
                 FklCgListElm a[2] = {
@@ -7302,7 +7302,7 @@ static FklVMvalue *b_platform_replacement(const FklCgCtx *ctx,
 #elif __APPLE__
     static const char *platform = "apple";
 #endif
-    return fklMakeVMstr1(ctx->vm, platform);
+    return fklVmMakeStr1(ctx->vm, platform);
 }
 
 static FklVMvalue *b_file_dir_replacement(const FklCgCtx *ctx,
@@ -7316,7 +7316,7 @@ static FklVMvalue *b_file_dir_replacement(const FklCgCtx *ctx,
     const size_t d_len = strlen(d);
     const size_t s_len = strlen(FKL_PATH_SEPARATOR_STR);
 
-    FklVMvalue *r = fklMakeVMstr2(ctx->vm, s_len + d_len, NULL);
+    FklVMvalue *r = fklVmMakeStr2(ctx->vm, s_len + d_len, NULL);
     memcpy(FKL_VM_STR(r)->str, d, d_len);
     strcat(FKL_VM_STR(r)->str, FKL_PATH_SEPARATOR_STR);
 
@@ -7329,7 +7329,7 @@ static FklVMvalue *b_file_replacement(const FklCgCtx *ctx,
         const FklVMvalueCgInfo *info) {
     return info->filename == NULL
                  ? FKL_VM_NIL
-                 : fklMakeVMstr1(ctx->vm, info->filename);
+                 : fklVmMakeStr1(ctx->vm, info->filename);
 }
 
 static FklVMvalue *b_file_rp_replacement(const FklCgCtx *ctx,
@@ -7338,7 +7338,7 @@ static FklVMvalue *b_file_rp_replacement(const FklCgCtx *ctx,
         const FklVMvalueCgInfo *info) {
     return info->realpath == NULL
                  ? FKL_VM_NIL
-                 : fklMakeVMstr1(ctx->vm, info->realpath);
+                 : fklVmMakeStr1(ctx->vm, info->realpath);
 }
 
 static FklVMvalue *b_line_replacement(const FklCgCtx *ctx,

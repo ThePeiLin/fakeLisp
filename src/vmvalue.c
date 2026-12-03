@@ -58,7 +58,7 @@ FklVMvalue *fklCloneVMlist(FklVM *vm, const FklVMvalue *obj) {
 
             switch (type) {
             case FKL_TYPE_PAIR:
-                *root1 = fklMakeVMpairNil(vm);
+                *root1 = fklVmMakePairNil(vm);
                 vmVMvalueSlotVectorPushBack2(&s,
                         (VMvalueSlot){
                             .v = FKL_VM_CAR(root),
@@ -96,7 +96,7 @@ FklVMvalue *fklCloneVMlist(FklVM *vm, const FklVMvalue *obj) {
 FklVMvalue **fklCopyVMlist1(FklVM *vm, FklVMvalue **pv) {
     FklVMvalue *v = *pv;
     for (; FKL_IS_PAIR(v); v = FKL_VM_CDR(v), pv = &FKL_VM_CDR(*pv))
-        *pv = fklMakeVMpair(vm, FKL_VM_CAR(v), FKL_VM_CDR(v));
+        *pv = fklVmMakePair(vm, FKL_VM_CAR(v), FKL_VM_CDR(v));
     return pv;
 }
 
@@ -113,7 +113,7 @@ static inline FklVMvalue *obj_copy(FklVM *vm, const FklVMvalue *obj) {
         break;
 
     case FKL_TYPE_STR:
-        return fklMakeVMstr(vm, FKL_VM_STR(obj));
+        return fklVmMakeStr(vm, FKL_VM_STR(obj));
         break;
 
     case FKL_TYPE_BYTES:
@@ -207,7 +207,7 @@ static FKL_ALWAYS_INLINE FklVMvalue *str_copy_append(FklVM *exe,
         else
             return NULL;
     }
-    FklVMvalue *retval = fklMakeVMstr2(exe, new_size, NULL);
+    FklVMvalue *retval = fklVmMakeStr2(exe, new_size, NULL);
     FklString *str = FKL_VM_STR(retval);
     new_size = FKL_VM_STR(v)->size;
     memcpy(str->str, FKL_VM_STR(v)->str, new_size * sizeof(char));
@@ -1186,7 +1186,7 @@ int fklVMhashTableDel(FklVMvalueHash *ht,
 
 #define NEW_OBJ(TYPE) (FklVMvalue *)fklZcalloc(1, sizeof(TYPE));
 
-FklVMvalue *fklMakeVMpair(FklVM *exe, FklVMvalue *car, FklVMvalue *cdr) {
+FklVMvalue *fklVmMakePair(FklVM *exe, FklVMvalue *car, FklVMvalue *cdr) {
     FklVMvalue *r = NEW_OBJ(FklVMvaluePair);
     FKL_ASSERT(r);
     r->type_ = FKL_TYPE_PAIR;
@@ -1196,7 +1196,7 @@ FklVMvalue *fklMakeVMpair(FklVM *exe, FklVMvalue *car, FklVMvalue *cdr) {
     return r;
 }
 
-FklVMvalue *fklMakeVMpair1(FklVM *exe, FklVMvalue *car) {
+FklVMvalue *fklVmMakePair1(FklVM *exe, FklVMvalue *car) {
     FklVMvalue *r = NEW_OBJ(FklVMvaluePair);
     FKL_ASSERT(r);
     r->type_ = FKL_TYPE_PAIR;
@@ -1206,7 +1206,7 @@ FklVMvalue *fklMakeVMpair1(FklVM *exe, FklVMvalue *car) {
     return r;
 }
 
-FklVMvalue *fklMakeVMpairNil(FklVM *exe) {
+FklVMvalue *fklVmMakePairNil(FklVM *exe) {
     FklVMvalue *r = NEW_OBJ(FklVMvaluePair);
     FKL_ASSERT(r);
     r->type_ = FKL_TYPE_PAIR;
@@ -1298,7 +1298,7 @@ static FKL_ALWAYS_INLINE int is_nan_bits(uint64_t bits) {
         && (bits & 0x000FFFFFFFFFFFFFULL) != 0;
 }
 
-FklVMvalue *fklMakeVMf64(FklVM *exe, double d) {
+FklVMvalue *fklVmMakeF64(FklVM *exe, double d) {
     union {
         uint64_t u;
         double d;
@@ -1325,7 +1325,7 @@ static const alignas(8) FklVMvalueStr ZeroLenStrSingleton = {
     .str.size = 0,
 };
 
-FklVMvalue *fklMakeVMstr(FklVM *exe, const FklString *s) {
+FklVMvalue *fklVmMakeStr(FklVM *exe, const FklString *s) {
     if (s->size == 0)
         return FKL_VM_VAL(&ZeroLenStrSingleton);
 
@@ -1340,7 +1340,7 @@ FklVMvalue *fklMakeVMstr(FklVM *exe, const FklString *s) {
     return r;
 }
 
-FklVMvalue *fklMakeVMstr2(FklVM *exe, size_t size, const char *str) {
+FklVMvalue *fklVmMakeStr2(FklVM *exe, size_t size, const char *str) {
     if (size == 0)
         return FKL_VM_VAL(&ZeroLenStrSingleton);
 
@@ -1356,7 +1356,7 @@ FklVMvalue *fklMakeVMstr2(FklVM *exe, size_t size, const char *str) {
     return r;
 }
 
-FklVMvalue *fklMakeVMsym(FklVM *exe, const FklString *s) {
+FklVMvalue *fklVmMakeSym(FklVM *exe, const FklString *s) {
     FklVMvalue *r = (FklVMvalue *)fklZcalloc(1,
             sizeof(FklVMvalueSym) + s->size * sizeof(s->str[0]));
     FKL_ASSERT(r);
@@ -1368,7 +1368,7 @@ FklVMvalue *fklMakeVMsym(FklVM *exe, const FklString *s) {
     return r;
 }
 
-FklVMvalue *fklMakeVMsym2(FklVM *exe, size_t size, const char *str) {
+FklVMvalue *fklVmMakeSym2(FklVM *exe, size_t size, const char *str) {
     FklVMvalue *r = (FklVMvalue *)fklZcalloc(1,
             sizeof(FklVMvalueSym) + size * sizeof(str[0]));
     FKL_ASSERT(r);
@@ -1381,7 +1381,7 @@ FklVMvalue *fklMakeVMsym2(FklVM *exe, size_t size, const char *str) {
     return r;
 }
 
-FklVMvalue *fklMakeVMkeyword(FklVM *exe, size_t size, const char *str) {
+FklVMvalue *fklVmMakeKeyword(FklVM *exe, size_t size, const char *str) {
     size_t total_size = sizeof(FklVMvalueKeyword) + size * sizeof(str[0]);
     FklVMvalue *r = (FklVMvalue *)fklZcalloc(1, total_size);
     FKL_ASSERT(r);
@@ -1950,7 +1950,7 @@ fklCreateVMvalueDll(FklVM *exe, FklVMvalue *rp_v, FklVMvalue **errorStr) {
     const char *rp = FKL_VM_SYM(rp_v)->str;
     uv_lib_t lib;
     if (uv_dlopen(rp, &lib)) {
-        *errorStr = fklMakeVMstr1(exe, uv_dlerror(&lib));
+        *errorStr = fklVmMakeStr1(exe, uv_dlerror(&lib));
         uv_dlclose(&lib);
         return NULL;
     }
@@ -2191,7 +2191,7 @@ int fklVMvalueLength(const FklVMvalue *obj, size_t *len) {
 void *
 fklVMvalueTerminalCreate(const char *s, size_t len, size_t line, void *c) {
     FklVMparseCtx *ctx = c;
-    return fklMakeVMstr2(ctx->exe, len, s);
+    return fklVmMakeStr2(ctx->exe, len, s);
 }
 
 static void
@@ -2395,7 +2395,7 @@ FklVMvalueType ObarrayType = FKL_VM_TYPE_STATIC_INIT(ObarrayType,
             .update_weak_ref = obarray_update_weak_ref,
         });
 
-FklVMvalueObarray *fklMakeVMobarray(FklVM *vm) {
+FklVMvalueObarray *fklVmMakeObarray(FklVM *vm) {
     FklVMvalueObarray *obarray =
             (FklVMvalueObarray *)fklCreateVMvalueUd(vm, &ObarrayType);
     uv_mutex_init(&obarray->lock);

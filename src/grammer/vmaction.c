@@ -136,7 +136,7 @@ static inline void *prod_action_string(FklProdActionArgs *args,
             &size);
     const FklVMparseCtx *c = (const FklVMparseCtx *)ctx;
     FklVM *exe = c->exe;
-    FklVMvalue *retval = fklMakeVMstr2(exe, size, s);
+    FklVMvalue *retval = fklVmMakeStr2(exe, size, s);
     fklZfree(s);
     return retval;
 }
@@ -158,7 +158,7 @@ static inline void *prod_action_pair(FklProdActionArgs *args,
     FklVM *exe = c->exe;
     FklVMvalue *car = nodes[0].ast;
     FklVMvalue *cdr = nodes[2].ast;
-    FklVMvalue *pair = fklMakeVMpair(exe, car, cdr);
+    FklVMvalue *pair = fklVmMakePair(exe, car, cdr);
     put_line_number(c, pair, line);
     return pair;
 }
@@ -172,7 +172,7 @@ static inline void *prod_action_list(FklProdActionArgs *args,
     FklVM *exe = c->exe;
     FklVMvalue *car = nodes[0].ast;
     FklVMvalue *cdr = nodes[1].ast;
-    FklVMvalue *pair = fklMakeVMpair(exe, car, cdr);
+    FklVMvalue *pair = fklVmMakePair(exe, car, cdr);
     put_line_number(c, pair, line);
     return pair;
 }
@@ -230,7 +230,7 @@ static inline void *prod_action_float(FklProdActionArgs *args,
     const FklVMparseCtx *c = (const FklVMparseCtx *)ctx;
     FklVM *exe = c->exe;
     const FklString *str = FKL_VM_STR((FklVMvalue *)nodes[0].ast);
-    return fklMakeVMf64(exe, strtod(str->str, NULL));
+    return fklVmMakeF64(exe, strtod(str->str, NULL));
 }
 
 static inline void *prod_action_char(FklProdActionArgs *args,
@@ -281,7 +281,7 @@ static inline FklVMvalue *create_vmvalue_list(FklVM *exe,
     FklVMvalue *r = NULL;
     FklVMvalue **cur = &r;
     for (size_t i = 0; i < num; i++) {
-        (*cur) = fklMakeVMpair1(exe, a[i]);
+        (*cur) = fklVmMakePair1(exe, a[i]);
         put_line_number(c, *cur, line);
         cur = &FKL_VM_CDR(*cur);
     }
@@ -365,10 +365,10 @@ static inline void *prod_action_pair_list(FklProdActionArgs *args,
     FklVMvalue *cdr = nodes[3].ast;
     FklVMvalue *rest = nodes[5].ast;
 
-    FklVMvalue *pair = fklMakeVMpair(exe, car, cdr);
+    FklVMvalue *pair = fklVmMakePair(exe, car, cdr);
     put_line_number(c, pair, line);
 
-    FklVMvalue *r = fklMakeVMpair(exe, pair, rest);
+    FklVMvalue *r = fklVmMakePair(exe, pair, rest);
     put_line_number(c, r, line);
 
     return r;
@@ -501,7 +501,7 @@ static inline void *prod_action_raw_string(FklProdActionArgs *args,
 
     size_t r_size = str->size - total_start_size - total_end_size;
     const char *r_start = str->str + total_start_size;
-    return fklMakeVMstr2(exe, r_size, r_start);
+    return fklVmMakeStr2(exe, r_size, r_start);
 }
 
 #ifdef __cplusplus

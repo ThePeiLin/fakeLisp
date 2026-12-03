@@ -256,7 +256,7 @@ static int export_strbuf_to_string(FKL_CPROC_ARGL) {
     FklVMvalue *buf = FKL_CPROC_GET_ARG(exe, ctx, 0);
     FKL_CHECK_TYPE(buf, is_strbuf_ud, exe);
     FklStrBuf *b = &as_strbuf(buf)->buf;
-    FKL_CPROC_RETURN(exe, ctx, fklMakeVMstr2(exe, b->index, b->buf));
+    FKL_CPROC_RETURN(exe, ctx, fklVmMakeStr2(exe, b->index, b->buf));
     return 0;
 }
 
@@ -283,7 +283,7 @@ static int export_strbuf_to_list(FKL_CPROC_ARGL) {
     FklVMvalue *r = FKL_VM_NIL;
     FklVMvalue **cur = &r;
     for (size_t i = 0; i < len; i++) {
-        *cur = fklMakeVMpair1(exe, FKL_MAKE_VM_CHR(ptr[i]));
+        *cur = fklVmMakePair1(exe, FKL_MAKE_VM_CHR(ptr[i]));
         cur = &FKL_VM_CDR(*cur);
     }
     FKL_CPROC_RETURN(exe, ctx, r);
@@ -385,7 +385,7 @@ static int export_strbuf_capacity(FKL_CPROC_ARGL) {
     FKL_CPROC_CHECK_ARG_NUM(exe, argc, 1);
     FklVMvalue *obj = FKL_CPROC_GET_ARG(exe, ctx, 0);
     FKL_CHECK_TYPE(obj, is_strbuf_ud, exe);
-    FKL_CPROC_RETURN(exe, ctx, fklMakeVMintU(exe, as_strbuf(obj)->buf.size));
+    FKL_CPROC_RETURN(exe, ctx, fklVmMakeIntU(exe, as_strbuf(obj)->buf.size));
     return 0;
 }
 

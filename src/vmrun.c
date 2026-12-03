@@ -124,7 +124,7 @@ static inline int call_cproc(FklVM *exe, FklVMframe *f, FklVMvalue *cproc) {
 static inline void B_dummy(FklVM *exe, const FklIns *ins) {
     FklVMvalue *err = fklCreateVMvalueError(exe,
             exe->gc->builtinErrorTypeId[FKL_ERR_INVALIDACCESS],
-            fklMakeVMstr1(exe, "reach invalid opcode: `dummy`"));
+            fklVmMakeStr1(exe, "reach invalid opcode: `dummy`"));
     fklRaiseVMerror(err, exe);
 }
 
@@ -147,7 +147,7 @@ fetch_main_env_ref(FklVM *exe, uint32_t i, uint32_t cidx, FklVarRefDef *refs) {
         refs[i].is_local = FKL_VM_NIL;
         return ref;
     }
-    return fklMakeVMvarRefClosed(exe, NULL);
+    return fklVmMakeVarRefClosed(exe, NULL);
 }
 
 static inline void init_builtin_symbol_ref(FklVM *exe, FklVMvalue *proc_obj) {
@@ -1270,7 +1270,7 @@ void fklVMidleLoop(FklVMgc *gc) {
                     fklChanlSend(FKL_VM_CHANL(exe->chan),
                             fklCreateVMvalueError(exe,
                                     gc->builtinErrorTypeId[FKL_ERR_THREADERROR],
-                                    fklMakeVMstr1(exe,
+                                    fklVmMakeStr1(exe,
                                             "Failed to create thread")),
                             exe);
                     fklThreadQueueDestroyNode(n);
@@ -1349,7 +1349,7 @@ int fklRunVMidleLoop(FklVM *volatile exe) {
     return gc->exit_code;
 }
 
-FklVMvalue *fklMakeVMvarRef(FklVM *exe, FklVMframe *f, uint32_t idx) {
+FklVMvalue *fklVmMakeVarRef(FklVM *exe, FklVMframe *f, uint32_t idx) {
     FklVMvalueVarRef *ref =
             (FklVMvalueVarRef *)fklZcalloc(1, sizeof(FklVMvalueVarRef));
     FKL_ASSERT(ref);
@@ -1376,7 +1376,7 @@ void fklInitClosedVMvalueVarRef(FklVMvalueVarRef *ref, FklVMvalue *v) {
     ref->ref = &ref->v;
 }
 
-FklVMvalue *fklMakeVMvarRefClosed(FklVM *exe, FklVMvalue *v) {
+FklVMvalue *fklVmMakeVarRefClosed(FklVM *exe, FklVMvalue *v) {
     FklVMvalueVarRef *ref =
             (FklVMvalueVarRef *)fklZcalloc(1, sizeof(FklVMvalueVarRef));
     FKL_ASSERT(ref);
@@ -1396,7 +1396,7 @@ static inline void init_lref_vec(FklVM *vm, FklVMframe *f, uint32_t lcount) {
 
 static inline FklVMvalue *
 insert_local_ref(FklVM *exe, FklVMframe *f, FklVMvalue *ref, uint32_t cidx) {
-    FklVMvalue *rl = fklMakeVMpair(exe, ref, f->lrefl);
+    FklVMvalue *rl = fklVmMakePair(exe, ref, f->lrefl);
     f->lrefl = rl;
     FKL_VM_VEC(f->lref)->base[cidx] = ref;
     return ref;
@@ -1418,10 +1418,10 @@ fetch_var_ref(FklVM *exe, const FklVarRefDef *c, FklVMframe *f) {
                      ? FKL_VM_VEC(f->lref)->base[cidx]
                      : insert_local_ref(exe,
                                f,
-                               fklMakeVMvarRef(exe, f, cidx),
+                               fklVmMakeVarRef(exe, f, cidx),
                                cidx);
     } else {
-        return cidx < f->rcount ? ref[cidx] : fklMakeVMvarRefClosed(exe, NULL);
+        return cidx < f->rcount ? ref[cidx] : fklVmMakeVarRefClosed(exe, NULL);
     }
 }
 

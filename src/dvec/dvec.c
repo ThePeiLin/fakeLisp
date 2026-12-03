@@ -304,7 +304,7 @@ static int export_dvec_to_list(FKL_CPROC_ARGL) {
     FklVMvalue *r = FKL_VM_NIL;
     FklVMvalue **cur = &r;
     for (size_t i = 0; i < v->size; i++) {
-        *cur = fklMakeVMpair1(exe, v->base[i]);
+        *cur = fklVmMakePair1(exe, v->base[i]);
         cur = &FKL_VM_CDR(*cur);
     }
     FKL_CPROC_RETURN(exe, ctx, r);
@@ -360,7 +360,7 @@ static int export_dvec_capacity(FKL_CPROC_ARGL) {
     FKL_CPROC_CHECK_ARG_NUM(exe, argc, 1);
     FklVMvalue *obj = FKL_CPROC_GET_ARG(exe, ctx, 0);
     FKL_CHECK_TYPE(obj, is_dvec_ud, exe);
-    FKL_CPROC_RETURN(exe, ctx, fklMakeVMintU(exe, as_dvec(obj)->vec.capacity));
+    FKL_CPROC_RETURN(exe, ctx, fklVmMakeIntU(exe, as_dvec(obj)->vec.capacity));
     return 0;
 }
 
@@ -695,7 +695,7 @@ static int export_dvec_to_string(FKL_CPROC_ARGL) {
     FKL_CHECK_TYPE(vec, is_dvec_ud, exe);
     FklValueVector *v = &as_dvec(vec)->vec;
     size_t size = v->size;
-    FklVMvalue *r = fklMakeVMstr2(exe, size, NULL);
+    FklVMvalue *r = fklVmMakeStr2(exe, size, NULL);
     FklString *str = FKL_VM_STR(r);
     for (size_t i = 0; i < size; i++) {
         FKL_CHECK_TYPE(v->base[i], FKL_IS_CHR, exe);

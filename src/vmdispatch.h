@@ -31,7 +31,7 @@ void fklVMexecuteInstruction(FklVM *exe,
     case FKL_OP_PUSH_PAIR: {
         FklVMvalue *cdr = FKL_VM_POP_TOP_VALUE(exe);
         FklVMvalue *car = FKL_VM_POP_TOP_VALUE(exe);
-        FKL_VM_PUSH_VALUE(exe, fklMakeVMpair(exe, car, cdr));
+        FKL_VM_PUSH_VALUE(exe, fklVmMakePair(exe, car, cdr));
     } break;
     case FKL_OP_PUSH_0:
         FKL_VM_PUSH_VALUE(exe, FKL_MAKE_VM_FIX(0));
@@ -68,7 +68,7 @@ void fklVMexecuteInstruction(FklVM *exe,
         FklVMvalue **pcur_value = &exe->base[bp];
         FklVMvalue **const pvalue_end = &exe->base[exe->tp];
         for (; pcur_value < pvalue_end; ++pcur_value) {
-            *pcur = fklMakeVMpair1(exe, *pcur_value);
+            *pcur = fklVmMakePair1(exe, *pcur_value);
             pcur = &FKL_VM_CDR(*pcur);
         }
         *pcur = last;
@@ -166,7 +166,7 @@ void fklVMexecuteInstruction(FklVM *exe,
             FklVMvalue *obj = FKL_VM_NIL;
             FklVMvalue *volatile *pValue = &obj;
             for (uint32_t i = expect_arg_num; i < arg_num; ++i) {
-                *pValue = fklMakeVMpair1(exe, FKL_VM_GET_ARG(exe, frame, i));
+                *pValue = fklVmMakePair1(exe, FKL_VM_GET_ARG(exe, frame, i));
                 FKL_VM_GET_ARG(exe, frame, i) = NULL;
                 pValue = &FKL_VM_CDR(*pValue);
             }
@@ -517,7 +517,7 @@ void fklVMexecuteInstruction(FklVM *exe,
                 FKL_VM_PUSH_VALUE(exe,
                         fklCreateVMvalueBigIntWithOther(exe, FKL_VM_BI(a)));
             } else if (FKL_IS_F64(a)) {
-                FKL_VM_PUSH_VALUE(exe, fklMakeVMf64(exe, FKL_VM_F64(a)));
+                FKL_VM_PUSH_VALUE(exe, fklVmMakeF64(exe, FKL_VM_F64(a)));
             } else if (FKL_IS_FIX(a)) {
                 FKL_VM_PUSH_VALUE(exe, a);
             } else {
@@ -596,7 +596,7 @@ void fklVMexecuteInstruction(FklVM *exe,
                 FKL_VM_PUSH_VALUE(exe,
                         fklCreateVMvalueBigIntWithOther(exe, FKL_VM_BI(a)));
             else if (FKL_IS_F64(a))
-                FKL_VM_PUSH_VALUE(exe, fklMakeVMf64(exe, FKL_VM_F64(a)));
+                FKL_VM_PUSH_VALUE(exe, fklVmMakeF64(exe, FKL_VM_F64(a)));
             else if (FKL_IS_FIX(a))
                 FKL_VM_PUSH_VALUE(exe, a);
             else

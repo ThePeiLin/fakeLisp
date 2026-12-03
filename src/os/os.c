@@ -10,19 +10,19 @@ static int os_system(FKL_CPROC_ARGL) {
     FklVMvalue *cmd = FKL_CPROC_GET_ARG(exe, ctx, 0);
     FKL_CHECK_TYPE(cmd, FKL_IS_STR, exe);
     const FklString *cmd_str = FKL_VM_STR(cmd);
-    FKL_CPROC_RETURN(exe, ctx, fklMakeVMint(exe, system(cmd_str->str)));
+    FKL_CPROC_RETURN(exe, ctx, fklVmMakeInt(exe, system(cmd_str->str)));
     return 0;
 }
 
 static int os_time(FKL_CPROC_ARGL) {
     FKL_CPROC_CHECK_ARG_NUM(exe, argc, 0);
-    FKL_CPROC_RETURN(exe, ctx, fklMakeVMint(exe, (int64_t)time(NULL)));
+    FKL_CPROC_RETURN(exe, ctx, fklVmMakeInt(exe, (int64_t)time(NULL)));
     return 0;
 }
 
 static int os_clock(FKL_CPROC_ARGL) {
     FKL_CPROC_CHECK_ARG_NUM(exe, argc, 0);
-    FKL_CPROC_RETURN(exe, ctx, fklMakeVMint(exe, (int64_t)clock()));
+    FKL_CPROC_RETURN(exe, ctx, fklVmMakeInt(exe, (int64_t)clock()));
     return 0;
 }
 
@@ -45,7 +45,7 @@ static int os_date(FKL_CPROC_ARGL) {
                 tblock->tm_min,
                 tblock->tm_sec);
 
-        FklVMvalue *tmpVMvalue = fklMakeVMstr2(exe, buf.index, buf.buf);
+        FklVMvalue *tmpVMvalue = fklVmMakeStr2(exe, buf.index, buf.buf);
         fklUninitStrBuf(&buf);
 
         FKL_CPROC_RETURN(exe, ctx, tmpVMvalue);
@@ -66,7 +66,7 @@ static int os_date(FKL_CPROC_ARGL) {
             buf.index = n;
 
             FklVMvalue *tmpVMvalue =
-                    fklMakeVMstr2(exe, buf.index, buf.buf);
+                    fklVmMakeStr2(exe, buf.index, buf.buf);
             fklUninitStrBuf(&buf);
             FKL_CPROC_RETURN(exe, ctx, tmpVMvalue);
         } else if (fklIsVMint(arg1)) {
@@ -83,7 +83,7 @@ static int os_date(FKL_CPROC_ARGL) {
             buf.index = n;
 
             FklVMvalue *tmpVMvalue =
-                    fklMakeVMstr2(exe, buf.index, buf.buf);
+                    fklVmMakeStr2(exe, buf.index, buf.buf);
             fklUninitStrBuf(&buf);
             FKL_CPROC_RETURN(exe, ctx, tmpVMvalue);
         } else
@@ -107,7 +107,7 @@ static int os_date(FKL_CPROC_ARGL) {
             buf.index = n;
 
             FklVMvalue *tmpVMvalue =
-                    fklMakeVMstr2(exe, buf.index, buf.buf);
+                    fklVmMakeStr2(exe, buf.index, buf.buf);
             fklUninitStrBuf(&buf);
             FKL_CPROC_RETURN(exe, ctx, tmpVMvalue);
         } else
@@ -160,7 +160,7 @@ static int os_chdir(FKL_CPROC_ARGL) {
 static int os_getcwd(FKL_CPROC_ARGL) {
     FKL_CPROC_CHECK_ARG_NUM(exe, argc, 0);
     char *cwd = fklSysgetcwd();
-    FklVMvalue *s = fklMakeVMstr1(exe, cwd);
+    FklVMvalue *s = fklVmMakeStr1(exe, cwd);
     fklZfree(cwd);
     FKL_CPROC_RETURN(exe, ctx, s);
     return 0;
@@ -174,7 +174,7 @@ static int os_getenv(FKL_CPROC_ARGL) {
     const char *env_var = fklSysGetEnv(name_str->str);
     FKL_CPROC_RETURN(exe,
             ctx,
-            env_var ? fklMakeVMstr1(exe, env_var) : FKL_VM_NIL);
+            env_var ? fklVmMakeStr1(exe, env_var) : FKL_VM_NIL);
     return 0;
 }
 

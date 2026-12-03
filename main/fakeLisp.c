@@ -710,7 +710,7 @@ FKL_CHECK_OTHER_OBJ_CONTEXT_SIZE(ReplFrameCtx);
 
 static inline FklVMvalue *
 insert_local_ref(FklVM *vm, FklVMframe *f, FklVMvalue *ref, uint32_t cidx) {
-    FklVMvalue *rl = fklMakeVMpair(vm, ref, f->lrefl);
+    FklVMvalue *rl = fklVmMakePair(vm, ref, f->lrefl);
     f->lrefl = rl;
     FKL_VM_VEC(f->lref)->base[cidx] = ref;
     return ref;
@@ -1219,7 +1219,7 @@ static int eval_frame_step(void *data, FklVM *exe) {
     size_t errLine = 0;
 
     FklVMvalue *begin_s = fklVMaddSymbolCstr(exe, "begin");
-    FklVMvalue *begin_exp = fklMakeVMpair1(exe, begin_s);
+    FklVMvalue *begin_exp = fklVmMakePair1(exe, begin_s);
 
     FklVMvalue **pnext = &FKL_VM_CDR(begin_exp);
 
@@ -1244,7 +1244,7 @@ static int eval_frame_step(void *data, FklVM *exe) {
         } else if (ast) {
             eval_expression_str = eval_expression_str + c->offset;
             eval_ctx_buf_reset(c, &c->buf, info->g);
-            FklVMvalue *next_pair = fklMakeVMpair1(exe, ast);
+            FklVMvalue *next_pair = fklVmMakePair1(exe, ast);
             *pnext = next_pair;
             pnext = &FKL_VM_CDR(next_pair);
         }

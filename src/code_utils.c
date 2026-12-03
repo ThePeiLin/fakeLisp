@@ -625,7 +625,7 @@ void fklResolveRef(FklVMvalueCgEnv *env,
         if (i->v == NULL) {
             uint32_t cidx = (weak_refs->ht.count - 1) + env->refs.count;
             cidx_v = FKL_MAKE_VM_FIX(cidx);
-            FklVMvalue *ref = fklMakeVMvarRefClosed(args->vm, NULL);
+            FklVMvalue *ref = fklVmMakeVarRefClosed(args->vm, NULL);
             i->v = ref;
             uref->has_weak_ref = 1;
             fklValueTableAdd(&id_table, i->v);
@@ -1640,7 +1640,7 @@ static void *custom_action(FklProdActionArgs *c,
     FklPmatchStorage storage = { .ht = &ht };
     fklPushCgPmatchStorage(cg_ctx, &storage);
 
-    FklVMvalue *line_node = fklMakeVMintU(cg_ctx->vm, line);
+    FklVMvalue *line_node = fklVmMakeIntU(cg_ctx->vm, line);
 
     fklPutLineNumber(pctx->ln, nodes_vector, line);
     for (size_t i = 0; i < num; ++i) {
@@ -1778,7 +1778,7 @@ static void *simple_action_cons(FklProdActionArgs *c,
     if (car >= num || cdr >= num)
         return NULL;
     FklVMparseCtx *ct = ctx;
-    FklVMvalue *retval = fklMakeVMpair(ct->exe, nodes[car].ast, nodes[cdr].ast);
+    FklVMvalue *retval = fklVmMakePair(ct->exe, nodes[car].ast, nodes[cdr].ast);
     fklPutLineNumber(ct->ln, retval, line);
     return retval;
 }
@@ -1807,12 +1807,12 @@ static void *simple_action_head(FklProdActionArgs *c,
         uint64_t idx = FKL_GET_FIX(c);
 
         const FklAnalysisSymbol *s = &nodes[idx];
-        *pr = fklMakeVMpair1(ct->exe, s->ast);
+        *pr = fklVmMakePair1(ct->exe, s->ast);
         fklPutLineNumber(ct->ln, *pr, s->line);
         pr = &FKL_VM_CDR(*pr);
     }
 
-    r = fklMakeVMpair(ct->exe, head, r);
+    r = fklVmMakePair(ct->exe, head, r);
     fklPutLineNumber(ct->ln, r, line);
     return r;
 }
@@ -1852,7 +1852,7 @@ static void *simple_action_list(FklProdActionArgs *c,
         uint64_t idx = FKL_GET_FIX(c);
 
         const FklAnalysisSymbol *s = &nodes[idx];
-        *pr = fklMakeVMpair1(ct->exe, s->ast);
+        *pr = fklVmMakePair1(ct->exe, s->ast);
         fklPutLineNumber(ct->ln, *pr, s->line);
         pr = &FKL_VM_CDR(*pr);
     }
@@ -2142,7 +2142,7 @@ static inline void *simple_action_string(FklProdActionArgs *c,
         char *s = fklCastEscapeCharBuf(&cstr[start_size],
                 str->size - end_size - start_size,
                 &size);
-        FklVMvalue *retval = fklMakeVMstr2(ct->exe, size, s);
+        FklVMvalue *retval = fklVmMakeStr2(ct->exe, size, s);
         fklZfree(s);
         return retval;
     } else
@@ -2303,7 +2303,7 @@ static inline void *builtin_prod_action_pair(FklProdActionArgs *action_ctx,
     FklVMparseCtx *c = ctx;
     FklVMvalue *car = nodes[0].ast;
     FklVMvalue *cdr = nodes[2].ast;
-    FklVMvalue *pair = fklMakeVMpair(c->exe, car, cdr);
+    FklVMvalue *pair = fklVmMakePair(c->exe, car, cdr);
     fklPutLineNumber(c->ln, pair, line);
     return pair;
 }
@@ -2316,13 +2316,13 @@ static inline void *builtin_prod_action_cons(FklProdActionArgs *action_ctx,
     FklVMparseCtx *c = ctx;
     if (num == 1) {
         FklVMvalue *car = nodes[0].ast;
-        FklVMvalue *pair = fklMakeVMpair1(c->exe, car);
+        FklVMvalue *pair = fklVmMakePair1(c->exe, car);
         fklPutLineNumber(c->ln, pair, line);
         return pair;
     } else if (num == 2) {
         FklVMvalue *car = nodes[0].ast;
         FklVMvalue *cdr = nodes[1].ast;
-        FklVMvalue *pair = fklMakeVMpair(c->exe, car, cdr);
+        FklVMvalue *pair = fklVmMakePair(c->exe, car, cdr);
         fklPutLineNumber(c->ln, pair, line);
         return pair;
     } else
@@ -3639,7 +3639,7 @@ static inline FklVMvalue *make_dup_prod_rule_error(FklVM *vm,
     fklInitStrBuilderStrBuf(&builder, &buf, NULL);
     fklPrintGrammerProduction(vm, prod, &g->regexes, &builder);
 
-    FklVMvalue *str_v = fklMakeVMstr2(vm, buf.index, buf.buf);
+    FklVMvalue *str_v = fklVmMakeStr2(vm, buf.index, buf.buf);
 
     FklVMvalue *err = FKL_MAKE_VM_ERR(FKL_ERR_GRAMMER_CREATE_FAILED, //
             vm,
@@ -4970,7 +4970,7 @@ FklVMvalueCgReExport *fklCreateVMvalueCgReExport(FklVM *vm,
 FklVMvalue *fklCgAppendReExport(FklVM *vm,
         FklVMvalueCgInfo *info,
         const FklVMvalueCgReExport *re_export) {
-    FklVMvalue *new_pair = fklMakeVMpair1(vm, FKL_VM_VAL(re_export));
+    FklVMvalue *new_pair = fklVmMakePair1(vm, FKL_VM_VAL(re_export));
 
     if (info->re_exports == FKL_VM_NIL) {
         info->re_exports = new_pair;
@@ -5005,7 +5005,7 @@ static void add_compiler_macro(FklVM *vm,
 
     switch (cover) {
     case FKL_PATTERN_NOT_EQUAL:
-        pmacro->v = fklMakeVMpair(vm, FKL_VM_VAL(macro), pmacro->v);
+        pmacro->v = fklVmMakePair(vm, FKL_VM_VAL(macro), pmacro->v);
         break;
     case FKL_PATTERN_EQUAL:
         if (no_replace)
@@ -5015,7 +5015,7 @@ static void add_compiler_macro(FklVM *vm,
 
     case FKL_PATTERN_BE_COVER:
     case FKL_PATTERN_COVER:
-        *phead = fklMakeVMpair(vm, FKL_VM_VAL(macro), *phead);
+        *phead = fklVmMakePair(vm, FKL_VM_VAL(macro), *phead);
         break;
     }
 }

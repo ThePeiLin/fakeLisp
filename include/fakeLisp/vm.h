@@ -10,6 +10,7 @@
 #include "vm_dll.h"
 #include "vm_fwd.h"
 
+#include <uv.h>
 
 #include <math.h>
 #include <setjmp.h>
@@ -21,8 +22,7 @@
 #include <stdio.h>
 #include <stdnoreturn.h>
 #include <string.h>
-
-#include <uv.h>
+#include <threads.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -347,7 +347,7 @@ int fklIsClosedVMvalueVarRef(FklVMvalue *ref);
 #define FKL_VM_LIB_ERROR (3)
 
 FKL_VM_DEF_UD_STRUCT(FklVMvalueLib, {
-    uv_mutex_t lock;
+    mtx_t lock;
 
     atomic_int import_state;
 
@@ -380,7 +380,7 @@ typedef enum {
 #include "cont/queue.h"
 
 typedef struct {
-    uv_mutex_t pre_running_lock;
+    mtx_t pre_running_lock;
     FklThreadQueue pre_running_q;
     atomic_size_t running_count;
     FklThreadQueue running_q;
@@ -407,8 +407,8 @@ typedef void (*FklVMatExitMarkFunc)(void *, FklVMgc *);
 typedef struct FklVM {
     void *region;
 
-    uv_thread_t tid;
-    uv_mutex_t lock;
+    thrd_t tid;
+    mtx_t lock;
     FklVMvalue *obj_head;
     FklVMvalue *obj_tail;
 
@@ -700,11 +700,11 @@ typedef struct FklVMgc {
 
     FklVMvalue *builtinErrorTypeId[FKL_BUILTIN_ERR_NUM];
 
-    uv_mutex_t workq_lock;
+    mtx_t workq_lock;
     struct FklVMworkq {
         struct FklVMidleWork {
             struct FklVMidleWork *next;
-            uv_cond_t cond;
+            cnd_t cond;
             FklVM *vm;
             void *arg;
             void (*cb)(FklVM *, void *);
@@ -722,7 +722,7 @@ typedef struct FklVMgc {
         FklVMextraMarkArgs *int_handle_arg;
     } *int_list;
 
-    uv_mutex_t extra_mark_lock;
+    mtx_t extra_mark_lock;
 
     FklVMextraMarkHashMap extra_marks;
 
@@ -732,7 +732,7 @@ typedef struct FklVMgc {
     void (*refs_dtor)(FklBuiltinDescCtx *ctx, FklVM *, FklVMvalue **refs);
 
     FklStrBuilder err_out;
-    uv_mutex_t print_backtrace_lock;
+    mtx_t print_backtrace_lock;
 
     FklVMvalue *seek_set;
     FklVMvalue *seek_cur;
@@ -762,13 +762,13 @@ FKL_VM_DEF_UD_STRUCT(FklVMvalueError, {
 
 typedef struct FklVMchanlSend {
     struct FklVMchanlSend *next;
-    uv_cond_t cond;
+    cnd_t cond;
     struct FklVMvalue *msg;
 } FklVMchanlSend;
 
 typedef struct FklVMchanlRecv {
     struct FklVMchanlRecv *next;
-    uv_cond_t cond;
+    cnd_t cond;
     FklVM *exe;
     uint32_t slot;
 } FklVMchanlRecv;
@@ -784,7 +784,7 @@ FKL_VM_DEF_UD_STRUCT(FklVMvalueChanl, {
         struct FklVMchanlSend **tail;
     } sendq;
 
-    uv_mutex_t lock;
+    mtx_t lock;
 
     uint32_t recvx;
     uint32_t sendx;
@@ -831,7 +831,7 @@ FKL_VM_DEF_UD_STRUCT(FklVMvalueWeakHashEq, {
 });
 
 FKL_VM_DEF_UD_STRUCT(FklVMvalueObarray, {
-    uv_mutex_t lock;
+    mtx_t lock;
     FklStrValueHashMap map;
 });
 
@@ -944,12 +944,12 @@ static FKL_ALWAYS_INLINE void fklVMgcCheckPoint(FklVM *exe, int forced) {
     if (!atomic_load(&exe->notice_lock))
         return;
 
-    uv_mutex_unlock(&exe->lock);
+    FKL_CHECK_THRD(mtx_unlock(&exe->lock));
 
     while (fklVMgcStateGet(exe->gc) == FKL_GC_STW)
-        uv_sleep(0);
+        thrd_yield();
 
-    uv_mutex_lock(&exe->lock);
+    FKL_CHECK_THRD(mtx_lock(&exe->lock));
 }
 
 FKL_API void fklVMthreadStart(FklVM *, FklVMqueue *q);
@@ -1819,16 +1819,16 @@ void fklQueueWorkInIdleThread(FklVM *vm,
 
 static FKL_ALWAYS_INLINE void fklVMyield(FklVM *exe) {
     if (exe->is_single_thread || !atomic_load(&(exe)->notice_lock)) {
-        uv_sleep(0);
+        thrd_yield();
         return;
     }
 
-    uv_mutex_unlock(&exe->lock);
+    FKL_CHECK_THRD(mtx_unlock(&exe->lock));
 
     while (fklVMgcStateGet(exe->gc) == FKL_GC_STW)
-        uv_sleep(0);
+        thrd_yield();
 
-    uv_mutex_lock(&exe->lock);
+    FKL_CHECK_THRD(mtx_lock(&exe->lock));
 }
 
 FKL_API void fklUnlockThread(FklVM *);
@@ -2394,16 +2394,6 @@ FklVMvalue *fklVMpathVecToString(FklVM *vm, FklVMvalue *path_vec);
 
 FKL_API
 FklVMvalue *fklVMpathStrToVec(FklVM *vm, const char *p);
-
-#define FKL_PANIC(FMT, ...)                                                    \
-    do {                                                                       \
-        fprintf(stderr,                                                        \
-                "[%s: %d] " FMT "\n",                                          \
-                __REL_FILE__,                                                  \
-                __LINE__,                                                      \
-                ##__VA_ARGS__);                                                \
-        abort();                                                               \
-    } while (0)
 
 #ifdef __cplusplus
 }

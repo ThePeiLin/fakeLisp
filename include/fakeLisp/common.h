@@ -14,6 +14,7 @@ extern "C" {
 #include <limits.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <threads.h>
 
 #define FKL_MASK1(T, S, P) (((((T)1) << (S)) - 1) << (P))
 #define FKL_MASK0(T, S, P) (~FKL_MASK1(T, S, P))
@@ -99,6 +100,7 @@ static_assert(FKL_MASK0(uint32_t, 24, 4) == 0xF000000F, "what the fuck?");
 #define FKL_ALWAYS_INLINE inline __attribute__((always_inline))
 #define FKL_UNREACHABLE_() __builtin_unreachable()
 #define FKL_NODISCARD __attribute__((warn_unused_result))
+#define FKL_UNLIKELY(X) __builtin_expect(!!(X), 0)
 
 #elif defined(_MSC_VER)
 
@@ -118,6 +120,7 @@ typedef intptr_t ssize_t;
 #define FKL_UNREACHABLE_() __assume(0)
 #define FKL_NODISCARD _Check_return_
 #define FKL_UNUSED
+#define FKL_UNLIKELY(X) (X)
 
 #else
 
@@ -127,6 +130,7 @@ typedef intptr_t ssize_t;
 #define FKL_ALWAYS_INLINE inline
 #define FKL_NODISCARD
 #define FKL_UNUSED
+#define FKL_UNLIKELY(X) (X)
 
 #endif
 
@@ -210,7 +214,43 @@ FKL_DEPRECATED static inline int fklDeprecatedFunc(void) { return 0; }
 #define FKL_ESCAPE_CHARS "ABTNVFRS"
 #define FKL_ESCAPE_CHARS_TO "\a\b\t\n\v\f\r\x20"
 
-#define FKL_UNLIKELY(X) (X)
+static FKL_ALWAYS_INLINE const char *fklThrdRetStr(int in) {
+    switch (in) {
+    case thrd_success:
+        return "thrd_success";
+    case thrd_nomem:
+        return "thrd_nomem";
+    case thrd_timedout:
+        return "thrd_timedout";
+    case thrd_busy:
+        return "thrd_busy";
+    case thrd_error:
+        return "thrd_error";
+    default:
+        return "unknown";
+    }
+}
+
+#define FKL_PANIC(FMT, ...)                                                    \
+    do {                                                                       \
+        fprintf(stderr,                                                        \
+                "[%s: %d] " FMT "\n",                                          \
+                __REL_FILE__,                                                  \
+                __LINE__,                                                      \
+                ##__VA_ARGS__);                                                \
+        abort();                                                               \
+    } while (0)
+
+#define FKL_CHECK_THRD(expr)                                                   \
+    do {                                                                       \
+        int _thrd_ret = (expr);                                                \
+        if (FKL_UNLIKELY(_thrd_ret != thrd_success)) {                         \
+            FKL_PANIC("C11 thread call failed: %s -> %s (%d)",                 \
+                    #expr,                                                     \
+                    fklThrdRetStr(_thrd_ret),                                  \
+                    _thrd_ret);                                                \
+        }                                                                      \
+    } while (0)
 
 #ifdef __cplusplus
 }

@@ -1,3 +1,4 @@
+#include "fakeLisp/str_buf.h"
 #include <fakeLisp/base.h>
 #include <fakeLisp/bytecode.h>
 #include <fakeLisp/common.h>
@@ -10,7 +11,7 @@
 
 #include <fakeLisp/ins_helper.h>
 
-#include <uv.h>
+#include <threads.h>
 
 #include <inttypes.h>
 #include <setjmp.h>
@@ -256,7 +257,7 @@ FklVM *fklCreateVMwithByteCode(FklVMvalue *co,
     }
     exe->state = FKL_VM_READY;
     exe->dummy_ins_func = B_dummy;
-    uv_mutex_init(&exe->lock);
+    FKL_CHECK_THRD(mtx_init(&exe->lock, mtx_plain));
     return exe;
 }
 
@@ -294,7 +295,7 @@ FklVM *fklCreateVMwithByteCode2(FklVMvalue *co,
     }
     exe->state = FKL_VM_READY;
     exe->dummy_ins_func = B_dummy;
-    uv_mutex_init(&exe->lock);
+    FKL_CHECK_THRD(mtx_init(&exe->lock, mtx_plain));
     return exe;
 }
 
@@ -597,7 +598,7 @@ void fklVMsetTpAndPushValue(FklVM *exe, uint32_t rtp, FklVMvalue *retval) {
 void fklLockThread(FklVM *exe) {
     if (exe->is_single_thread)
         return;
-    uv_mutex_lock(&exe->lock);
+    FKL_CHECK_THRD(mtx_lock(&exe->lock));
 }
 
 void fklSetThreadReadyToExit(FklVM *exe) { exe->state = FKL_VM_EXIT; }
@@ -605,7 +606,7 @@ void fklSetThreadReadyToExit(FklVM *exe) { exe->state = FKL_VM_EXIT; }
 void fklUnlockThread(FklVM *exe) {
     if (exe->is_single_thread)
         return;
-    uv_mutex_unlock(&exe->lock);
+    FKL_CHECK_THRD(mtx_unlock(&exe->lock));
 }
 
 static inline void do_vm_atexit(FklVM *vm) {
@@ -995,7 +996,7 @@ done:
     return r;
 }
 
-static void vm_thread_cb(void *arg) {
+static int vm_thread_cb(void *arg) {
     FklVM *volatile exe = FKL_TYPE_CAST(FklVM *, arg);
 
     FKL_VM_LOCK_BLOCK(exe, flag) {
@@ -1028,12 +1029,14 @@ static void vm_thread_cb(void *arg) {
 
         atomic_fetch_sub(&exe->gc->q.running_count, 1);
     }
+
+    return 0;
 }
 
 void fklVMthreadStart(FklVM *exe, FklVMqueue *q) {
-    uv_mutex_lock(&q->pre_running_lock);
+    FKL_CHECK_THRD(mtx_lock(&q->pre_running_lock));
     fklThreadQueuePush2(&q->pre_running_q, exe);
-    uv_mutex_unlock(&q->pre_running_lock);
+    FKL_CHECK_THRD(mtx_unlock(&q->pre_running_lock));
 }
 
 static inline void destroy_vm_atexit(FklVM *vm) {
@@ -1070,7 +1073,7 @@ static inline void remove_exited_thread_common(FklVM *cur) {
     vm_stack_uninit(cur);
     destroy_vm_atexit(cur);
     destroy_vm_interrupt_handler(cur);
-    uv_mutex_destroy(&cur->lock);
+    mtx_destroy(&cur->lock);
 
     if (cur != cur->region) {
         fprintf(stderr,
@@ -1128,18 +1131,20 @@ static inline void lock_all_vm(FklThreadQueue *q) {
 
     for (FklThreadQueueNode *n = fklThreadQueuePopNode(q); n;
             n = fklThreadQueuePopNode(q)) {
-        if (uv_mutex_trylock(&((FklVM *)(n->data))->lock))
+        if (mtx_trylock(&((FklVM *)(n->data))->lock) == thrd_busy) {
             fklThreadQueuePushNode(q, n);
-        else
+        } else {
             fklThreadQueuePushNode(&locked_queue, n);
+        }
     }
 
     *q = locked_queue;
 }
 
 static inline void unlock_all_vm(FklThreadQueue *q) {
-    for (FklThreadQueueNode *n = q->head; n; n = n->next)
-        uv_mutex_unlock(&((FklVM *)(n->data))->lock);
+    for (FklThreadQueueNode *n = q->head; n; n = n->next) {
+        FKL_CHECK_THRD(mtx_unlock(&((FklVM *)(n->data))->lock));
+    }
 }
 
 static inline void move_all_thread_objects_to_gc(FklVMgc *gc) {
@@ -1175,21 +1180,20 @@ void fklQueueWorkInIdleThread(FklVM *vm,
         .arg = arg,
         .cb = cb,
     };
-    if (uv_cond_init(&work.cond)) {
-        FKL_UNREACHABLE();
-    }
+
+    FKL_CHECK_THRD(cnd_init(&work.cond));
 
     FKL_VM_UNLOCK_BLOCK(vm, flag) {
-        uv_mutex_lock(&gc->workq_lock);
+        FKL_CHECK_THRD(mtx_lock(&gc->workq_lock));
 
         push_idle_work(gc, &work);
 
         atomic_fetch_add(&gc->work_num, 1);
 
-        uv_cond_wait(&work.cond, &gc->workq_lock);
-        uv_mutex_unlock(&gc->workq_lock);
+        FKL_CHECK_THRD(cnd_wait(&work.cond, &gc->workq_lock));
+        FKL_CHECK_THRD(mtx_unlock(&gc->workq_lock));
     }
-    uv_cond_destroy(&work.cond);
+    cnd_destroy(&work.cond);
 }
 
 static inline struct FklVMidleWork *pop_idle_work(FklVMgc *gc) {
@@ -1239,8 +1243,8 @@ void fklVMidleLoop(FklVMgc *gc) {
                     n = fklThreadQueuePopNode(&q->running_q)) {
                 FklVM *exe = n->data;
                 if (exe->state == FKL_VM_EXIT) {
-                    uv_thread_join(&exe->tid);
-                    uv_mutex_unlock(&exe->lock);
+                    FKL_CHECK_THRD(thrd_join(exe->tid, NULL));
+                    FKL_CHECK_THRD(mtx_unlock(&exe->lock));
                     fklThreadQueueDestroyNode(n);
                 } else
                     fklThreadQueuePushNode(&other_running_q, n);
@@ -1259,20 +1263,34 @@ void fklVMidleLoop(FklVMgc *gc) {
             unlock_all_vm(&q->running_q);
             fklVMgcStateSet(gc, FKL_GC_NONE);
         }
-        uv_mutex_lock(&q->pre_running_lock);
+        FKL_CHECK_THRD(mtx_lock(&q->pre_running_lock));
         for (FklThreadQueueNode *n = fklThreadQueuePopNode(&q->pre_running_q);
                 n;
                 n = fklThreadQueuePopNode(&q->pre_running_q)) {
             FklVM *exe = n->data;
-            if (uv_thread_create(&exe->tid, vm_thread_cb, exe)) {
+            int thrd_ret = thrd_create(&exe->tid, vm_thread_cb, exe);
+
+            if (thrd_ret != thrd_success) {
                 if (exe->chan) {
                     exe->state = FKL_VM_EXIT;
-                    fklChanlSend(FKL_VM_CHANL(exe->chan),
-                            fklVmMakeError(exe,
-                                    gc->builtinErrorTypeId[FKL_ERR_THREADERROR],
-                                    fklVmMakeStr1(exe,
-                                            "Failed to create thread")),
-                            exe);
+                    const char *err_str = fklThrdRetStr(thrd_ret);
+
+                    FklVMvalue *err = NULL;
+                    {
+                        FklStrBuf buf = { 0 };
+                        fklInitStrBuf(&buf);
+                        fklStrBufPrintf(&buf,
+                                "Failed to create thread %s",
+                                err_str);
+
+                        err = fklVmMakeError(exe,
+                                gc->builtinErrorTypeId[FKL_ERR_THREADERROR],
+                                fklVmMakeStr1(exe, fklStrBufBody(&buf)));
+
+                        fklUninitStrBuf(&buf);
+                    }
+
+                    fklChanlSend(FKL_VM_CHANL(exe->chan), err, exe);
                     fklThreadQueueDestroyNode(n);
                 } else {
                     FKL_UNREACHABLE();
@@ -1282,13 +1300,13 @@ void fklVMidleLoop(FklVMgc *gc) {
                 fklThreadQueuePushNode(&q->running_q, n);
             }
         }
-        uv_mutex_unlock(&q->pre_running_lock);
+        FKL_CHECK_THRD(mtx_unlock(&q->pre_running_lock));
         if (atomic_load(&q->running_count) == 0) {
             for (FklThreadQueueNode *n = fklThreadQueuePopNode(&q->running_q);
                     n;
                     n = fklThreadQueuePopNode(&q->running_q)) {
                 FklVM *exe = n->data;
-                uv_thread_join(&exe->tid);
+                FKL_CHECK_THRD(thrd_join(exe->tid, NULL));
                 fklThreadQueueDestroyNode(n);
             }
             return;
@@ -1296,20 +1314,20 @@ void fklVMidleLoop(FklVMgc *gc) {
         if (atomic_load(&gc->work_num)) {
             switch_notice_lock_ins_for_running_threads(&q->running_q);
             lock_all_vm(&q->running_q);
-            uv_mutex_lock(&gc->workq_lock);
+            FKL_CHECK_THRD(mtx_lock(&gc->workq_lock));
 
             for (struct FklVMidleWork *w = pop_idle_work(gc); w;
                     w = pop_idle_work(gc)) {
                 atomic_fetch_sub(&gc->work_num, 1);
-                uv_cond_signal(&w->cond);
+                FKL_CHECK_THRD(cnd_signal(&w->cond));
                 w->cb(w->vm, w->arg);
             }
 
-            uv_mutex_unlock(&gc->workq_lock);
+            FKL_CHECK_THRD(mtx_unlock(&gc->workq_lock));
             switch_un_notice_lock_ins_for_running_threads(&q->running_q);
             unlock_all_vm(&q->running_q);
         }
-        uv_sleep(0);
+        thrd_yield();
     }
 }
 
@@ -1558,7 +1576,7 @@ FklVM *fklCreateVM(FklVMvalue *proc, FklVMgc *gc) {
             abort();
         }
     }
-    uv_mutex_init(&exe->lock);
+    FKL_CHECK_THRD(mtx_init(&exe->lock, mtx_plain));
     return exe;
 }
 
@@ -1576,7 +1594,7 @@ FklVM *fklCreateThreadVM(FklVMvalue *callee,
     exe->state = FKL_VM_READY;
     memcpy(exe->rand_state, prev->rand_state, sizeof(uint64_t[4]));
     exe->dummy_ins_func = prev->dummy_ins_func;
-    uv_mutex_init(&exe->lock);
+    FKL_CHECK_THRD(mtx_init(&exe->lock, mtx_plain));
 
     fklSetBp(exe);
     FklVMframe *f = fklPrepCall(exe, exe->tp, 1, &callee);

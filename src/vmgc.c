@@ -4,7 +4,7 @@
 #include <fakeLisp/zmalloc.h>
 
 #include <stdatomic.h>
-#include <uv.h>
+#include <threads.h>
 
 #include <string.h>
 
@@ -339,14 +339,14 @@ void fklVMgcSweep(FklVMgc *gc, FklVMvalue *head) {
 }
 
 static inline void init_vm_queue(FklVMqueue *q) {
-    uv_mutex_init(&q->pre_running_lock);
+    FKL_CHECK_THRD(mtx_init(&q->pre_running_lock, mtx_plain));
     fklThreadQueueInit(&q->pre_running_q);
     atomic_init(&q->running_count, 0);
     fklThreadQueueInit(&q->running_q);
 }
 
 static inline void uninit_vm_queue(FklVMqueue *q) {
-    uv_mutex_destroy(&q->pre_running_lock);
+    mtx_destroy(&q->pre_running_lock);
     fklThreadQueueUninit(&q->pre_running_q);
     fklThreadQueueUninit(&q->running_q);
 }
@@ -366,16 +366,16 @@ void fklInitVMargs(FklVMgc *gc, int argc, const char *const *argv) {
 }
 
 static inline void init_idle_work_queue(FklVMgc *gc) {
-    uv_mutex_init(&gc->workq_lock);
+    FKL_CHECK_THRD(mtx_init(&gc->workq_lock, mtx_plain));
     gc->workq.tail = &gc->workq.head;
 }
 
 static void fklInitVMgc(FklVMgc *gc, const FklBuiltinDesc *builtins) {
     memset(gc, 0, sizeof(FklVMgc));
     gc->threshold = FKL_VM_GC_THRESHOLD_SIZE;
-    uv_mutex_init(&gc->extra_mark_lock);
+    FKL_CHECK_THRD(mtx_init(&gc->extra_mark_lock, mtx_plain));
     fklVMextraMarkHashMapInit(&gc->extra_marks);
-    uv_mutex_init_recursive(&gc->print_backtrace_lock);
+    FKL_CHECK_THRD(mtx_init(&gc->print_backtrace_lock, mtx_recursive | mtx_plain));
 
     init_idle_work_queue(gc);
     init_vm_queue(&gc->q);
@@ -502,9 +502,9 @@ static inline void destroy_all_extra_mark_item(FklVMextraMarkHashMap *ht) {
 }
 
 void fklVMclearExtraMarkFunc(FklVMgc *gc) {
-    uv_mutex_lock(&gc->extra_mark_lock);
+    FKL_CHECK_THRD(mtx_lock(&gc->extra_mark_lock));
     destroy_all_extra_mark_item(&gc->extra_marks);
-    uv_mutex_unlock(&gc->extra_mark_lock);
+    FKL_CHECK_THRD(mtx_unlock(&gc->extra_mark_lock));
 }
 
 static void fklUninitVMgc(FklVMgc *gc) {
@@ -512,9 +512,9 @@ static void fklUninitVMgc(FklVMgc *gc) {
 
     gc->obarray = NULL;
     gc->keywords = NULL;
-    uv_mutex_destroy(&gc->workq_lock);
-    uv_mutex_destroy(&gc->extra_mark_lock);
-    uv_mutex_destroy(&gc->print_backtrace_lock);
+    mtx_destroy(&gc->workq_lock);
+    mtx_destroy(&gc->extra_mark_lock);
+    mtx_destroy(&gc->print_backtrace_lock);
     destroy_interrupt_handle_list(gc->int_list);
 
     fklVMextraMarkHashMapUninit(&gc->extra_marks);
@@ -552,9 +552,9 @@ void fklDestroyVMgc(FklVMgc *gc) {
     (void)r;
 }
 
-void fklVMacquireWq(FklVMgc *gc) { uv_mutex_lock(&gc->workq_lock); }
+void fklVMacquireWq(FklVMgc *gc) { FKL_CHECK_THRD(mtx_lock(&gc->workq_lock)); }
 
-void fklVMreleaseWq(FklVMgc *gc) { uv_mutex_unlock(&gc->workq_lock); }
+void fklVMreleaseWq(FklVMgc *gc) { FKL_CHECK_THRD(mtx_unlock(&gc->workq_lock)); }
 
 FklVMvalue *fklVMaddSymbol(FklVM *vm, const FklString *str) {
     return fklVMaddSymbolCharBuf(vm, str->str, str->size);
@@ -592,7 +592,7 @@ static FKL_ALWAYS_INLINE FklVMvalue *add_str_to_obarray(FklVM *vm,
         const char *buf,
         size_t len,
         ValueCreator creator) {
-    uv_mutex_lock(&obarray->lock);
+    FKL_CHECK_THRD(mtx_lock(&obarray->lock));
 
     FklVMvalue *r = NULL;
 
@@ -610,7 +610,7 @@ static FKL_ALWAYS_INLINE FklVMvalue *add_str_to_obarray(FklVM *vm,
         fklStrValueHashMapInsertNode(ht, node);
     }
 
-    uv_mutex_unlock(&obarray->lock);
+    FKL_CHECK_THRD(mtx_unlock(&obarray->lock));
 
     return r;
 }
@@ -643,7 +643,7 @@ int fklVMhasSymbol1(FklVM *vm, const char *str) {
 
 int fklVMhasSymbol2(FklVM *vm, const char *buf, size_t len) {
     FklVMgc *gc = vm->gc;
-    uv_mutex_lock(&gc->obarray->lock);
+    FKL_CHECK_THRD(mtx_lock(&gc->obarray->lock));
 
     int r = 0;
 
@@ -652,7 +652,7 @@ int fklVMhasSymbol2(FklVM *vm, const char *buf, size_t len) {
     FklStrValueHashMapNode *const *bkt = get_btk(ht, &hashv, buf, len);
     r = (*bkt) != NULL;
 
-    uv_mutex_unlock(&gc->obarray->lock);
+    FKL_CHECK_THRD(mtx_unlock(&gc->obarray->lock));
 
     return r;
 }
@@ -682,11 +682,11 @@ static inline FklVMvalue *add_symbol_value_unlock(FklStrValueHashMap *ht,
 FklVMvalue *fklVMaddSymbolValue(FklVM *vm, FklVMvalue *v) {
     FKL_ASSERT(FKL_IS_SYM(v));
     FklVMgc *gc = vm->gc;
-    uv_mutex_lock(&gc->obarray->lock);
+    FKL_CHECK_THRD(mtx_lock(&gc->obarray->lock));
 
     FklVMvalue *r = add_symbol_value_unlock(&gc->obarray->map, v);
 
-    uv_mutex_unlock(&gc->obarray->lock);
+    FKL_CHECK_THRD(mtx_unlock(&gc->obarray->lock));
 
     return r;
 }
@@ -744,7 +744,7 @@ void fklVMregisterExtraMarkFunc(FklVMgc *gc,
         FklVMextraMarkArgs *ptr,
         FklVMextraMarkFunc mark_func,
         void (*finalizer)(FklVMextraMarkArgs *)) {
-    uv_mutex_lock(&gc->extra_mark_lock);
+    FKL_CHECK_THRD(mtx_lock(&gc->extra_mark_lock));
 
     FklVMextraMarkHashMapElm *elm = NULL;
     elm = fklVMextraMarkHashMapInsert(&gc->extra_marks, &ptr, NULL);
@@ -753,11 +753,11 @@ void fklVMregisterExtraMarkFunc(FklVMgc *gc,
         elm->v.finalizer = finalizer;
     }
 
-    uv_mutex_unlock(&gc->extra_mark_lock);
+    FKL_CHECK_THRD(mtx_unlock(&gc->extra_mark_lock));
 }
 
 void fklVMunregisterExtraMarkFunc(FklVMgc *gc, FklVMextraMarkArgs *ptr) {
-    uv_mutex_lock(&gc->extra_mark_lock);
+    FKL_CHECK_THRD(mtx_lock(&gc->extra_mark_lock));
 
     FklVMextraMarkItem v = { 0 };
 
@@ -768,7 +768,7 @@ void fklVMunregisterExtraMarkFunc(FklVMgc *gc, FklVMextraMarkArgs *ptr) {
 
     fklVMextraMarkHashMapShrink(&gc->extra_marks);
 
-    uv_mutex_unlock(&gc->extra_mark_lock);
+    FKL_CHECK_THRD(mtx_unlock(&gc->extra_mark_lock));
 }
 
 FklVMvalue *fklSetVMgcPath(FklVMgc *gc, FklVMvalue *path_vec) {

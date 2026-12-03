@@ -9,8 +9,6 @@
 #include "value_table.h"
 #include "vm.h"
 
-#include <uv.h>
-
 #ifdef __cplusplus
 extern "C" {
 #endif

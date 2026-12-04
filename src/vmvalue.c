@@ -833,7 +833,7 @@ static inline FklVMvalue *chanl_pop_msg(FklVMvalueChanl *c) {
 }
 
 int fklChanlRecvOk(FklVMvalueChanl *ch, FklVMvalue **slot) {
-    FKL_CHECK_THRD(mtx_lock(&ch->lock));
+    FKL_CHECK_SYNC(fklSyncMutexLock(&ch->lock));
     FklVMchanlSend *send = chanl_pop_send(ch);
     if (send) {
         if (ch->count) {
@@ -841,21 +841,21 @@ int fklChanlRecvOk(FklVMvalueChanl *ch, FklVMvalue **slot) {
             chanl_push_msg(ch, send->msg);
         } else
             *slot = send->msg;
-        FKL_CHECK_THRD(cnd_signal(&send->cond));
-        FKL_CHECK_THRD(mtx_unlock(&ch->lock));
+        FKL_CHECK_SYNC(fklSyncCondSignal(&send->cond));
+        FKL_CHECK_SYNC(fklSyncMutexUnlock(&ch->lock));
         return 1;
     } else if (ch->count) {
         *slot = chanl_pop_msg(ch);
-        FKL_CHECK_THRD(mtx_unlock(&ch->lock));
+        FKL_CHECK_SYNC(fklSyncMutexUnlock(&ch->lock));
         return 1;
     } else {
-        FKL_CHECK_THRD(mtx_unlock(&ch->lock));
+        FKL_CHECK_SYNC(fklSyncMutexUnlock(&ch->lock));
         return 0;
     }
 }
 
 void fklChanlRecv(FklVMvalueChanl *ch, uint32_t slot, FklVM *exe) {
-    FKL_CHECK_THRD(mtx_lock(&ch->lock));
+    FKL_CHECK_SYNC(fklSyncMutexLock(&ch->lock));
     FklVMchanlSend *send = chanl_pop_send(ch);
     if (send) {
         if (ch->count) {
@@ -863,12 +863,12 @@ void fklChanlRecv(FklVMvalueChanl *ch, uint32_t slot, FklVM *exe) {
             chanl_push_msg(ch, send->msg);
         } else
             exe->base[slot] = send->msg;
-        FKL_CHECK_THRD(cnd_signal(&send->cond));
-        FKL_CHECK_THRD(mtx_unlock(&ch->lock));
+        FKL_CHECK_SYNC(fklSyncCondSignal(&send->cond));
+        FKL_CHECK_SYNC(fklSyncMutexUnlock(&ch->lock));
         return;
     } else if (ch->count) {
         exe->base[slot] = chanl_pop_msg(ch);
-        FKL_CHECK_THRD(mtx_unlock(&ch->lock));
+        FKL_CHECK_SYNC(fklSyncMutexUnlock(&ch->lock));
         return;
     } else {
         FklVMchanlRecv r = {
@@ -876,86 +876,86 @@ void fklChanlRecv(FklVMvalueChanl *ch, uint32_t slot, FklVM *exe) {
             .slot = slot,
         };
 
-        FKL_CHECK_THRD(cnd_init(&r.cond));
+        FKL_CHECK_SYNC(fklSyncCondInit(&r.cond));
 
         chanl_push_recv(ch, &r);
         FKL_VM_UNLOCK_BLOCK(exe, flag) {
-            FKL_CHECK_THRD(cnd_wait(&r.cond, &ch->lock));
-            FKL_CHECK_THRD(mtx_unlock(&ch->lock));
+            FKL_CHECK_SYNC(fklSyncCondWait(&r.cond, &ch->lock));
+            FKL_CHECK_SYNC(fklSyncMutexUnlock(&ch->lock));
         }
-        cnd_destroy(&r.cond);
+        fklSyncCondDestroy(&r.cond);
         return;
     }
 }
 
 void fklChanlSend(FklVMvalueChanl *ch, FklVMvalue *msg, FklVM *exe) {
-    FKL_CHECK_THRD(mtx_lock(&ch->lock));
+    FKL_CHECK_SYNC(fklSyncMutexLock(&ch->lock));
     FklVMchanlRecv *recv = chanl_pop_recv(ch);
     if (recv) {
         recv->exe->base[recv->slot] = msg;
-        FKL_CHECK_THRD(cnd_signal(&recv->cond));
-        FKL_CHECK_THRD(mtx_unlock(&ch->lock));
+        FKL_CHECK_SYNC(fklSyncCondSignal(&recv->cond));
+        FKL_CHECK_SYNC(fklSyncMutexUnlock(&ch->lock));
         return;
     } else if (ch->count < ch->qsize) {
         chanl_push_msg(ch, msg);
-        FKL_CHECK_THRD(mtx_unlock(&ch->lock));
+        FKL_CHECK_SYNC(fklSyncMutexUnlock(&ch->lock));
         return;
     } else {
         FklVMchanlSend s = {
             .msg = msg,
         };
 
-        FKL_CHECK_THRD(cnd_init(&s.cond));
+        FKL_CHECK_SYNC(fklSyncCondInit(&s.cond));
 
         chanl_push_send(ch, &s);
         FKL_VM_UNLOCK_BLOCK(exe, flag) {
-            FKL_CHECK_THRD(cnd_wait(&s.cond, &ch->lock));
-            FKL_CHECK_THRD(mtx_unlock(&ch->lock));
+            FKL_CHECK_SYNC(fklSyncCondWait(&s.cond, &ch->lock));
+            FKL_CHECK_SYNC(fklSyncMutexUnlock(&ch->lock));
         }
-        cnd_destroy(&s.cond);
+        fklSyncCondDestroy(&s.cond);
         return;
     }
 }
 
 uint64_t fklVMchanlRecvqLen(FklVMvalueChanl *ch) {
     uint64_t l = 0;
-    FKL_CHECK_THRD(mtx_lock(&ch->lock));
+    FKL_CHECK_SYNC(fklSyncMutexLock(&ch->lock));
     for (FklVMchanlRecv *q = ch->recvq.head; q; q = q->next)
         ++l;
-    FKL_CHECK_THRD(mtx_unlock(&ch->lock));
+    FKL_CHECK_SYNC(fklSyncMutexUnlock(&ch->lock));
     return l;
 }
 
 uint64_t fklVMchanlSendqLen(FklVMvalueChanl *ch) {
     uint64_t l = 0;
-    FKL_CHECK_THRD(mtx_lock(&ch->lock));
+    FKL_CHECK_SYNC(fklSyncMutexLock(&ch->lock));
     for (FklVMchanlSend *q = ch->sendq.head; q; q = q->next)
         ++l;
-    FKL_CHECK_THRD(mtx_unlock(&ch->lock));
+    FKL_CHECK_SYNC(fklSyncMutexUnlock(&ch->lock));
     return l;
 }
 
 uint64_t fklVMchanlMessageNum(FklVMvalueChanl *ch) {
     uint64_t r = 0;
-    FKL_CHECK_THRD(mtx_lock(&ch->lock));
+    FKL_CHECK_SYNC(fklSyncMutexLock(&ch->lock));
     r = ch->count;
-    FKL_CHECK_THRD(mtx_unlock(&ch->lock));
+    FKL_CHECK_SYNC(fklSyncMutexUnlock(&ch->lock));
     return r;
 }
 
 int fklVMchanlFull(FklVMvalueChanl *ch) {
     int r = 0;
-    FKL_CHECK_THRD(mtx_lock(&ch->lock));
+    FKL_CHECK_SYNC(fklSyncMutexLock(&ch->lock));
     r = ch->count >= ch->qsize;
-    FKL_CHECK_THRD(mtx_unlock(&ch->lock));
+    FKL_CHECK_SYNC(fklSyncMutexUnlock(&ch->lock));
     return r;
 }
 
 int fklVMchanlEmpty(FklVMvalueChanl *ch) {
     int r = 0;
-    FKL_CHECK_THRD(mtx_lock(&ch->lock));
+    FKL_CHECK_SYNC(fklSyncMutexLock(&ch->lock));
     r = ch->count == 0;
-    FKL_CHECK_THRD(mtx_unlock(&ch->lock));
+    FKL_CHECK_SYNC(fklSyncMutexUnlock(&ch->lock));
     return r;
 }
 
@@ -1539,7 +1539,7 @@ FklVMvalue *fklVmMakeChanl(FklVM *exe, uint32_t qsize) {
     FklVMvalue *r = fklVmMakeUd2(exe, &ChanlType, extra_size);
     FklVMvalueChanl *ch = FKL_VM_CHANL(r);
     ch->qsize = qsize;
-    FKL_CHECK_THRD(mtx_init(&ch->lock, mtx_plain));
+    FKL_CHECK_SYNC(fklSyncMutexInit(&ch->lock));
     init_chanl_sendq(&ch->sendq);
     init_chanl_recvq(&ch->recvq);
     return r;
@@ -2215,7 +2215,7 @@ static void _lib_userdata_atomic(const FklVMvalue *v, FklVMgc *gc) {
 static FklVMudFinalizeResult _lib_userdata_finalize(FklVMvalue *v,
         FklVMgc *gc) {
     FklVMvalueLib *t = fklVMvalueLib(v);
-    mtx_destroy(&t->lock);
+    fklSyncMutexDestroy(&t->lock);
     return FKL_VM_UD_FINALIZE_NOW;
 }
 
@@ -2243,7 +2243,7 @@ fklVmMakeLib(FklVM *exe, FklVMvalue *name, const FklVMvalueVec *names) {
     size_t extra_size = total_count * sizeof(r->values[0]);
 
     r = (FklVMvalueLib *)fklVmMakeUd2(exe, &LibType, extra_size);
-    FKL_CHECK_THRD(mtx_init(&r->lock, mtx_recursive | mtx_plain));
+    FKL_CHECK_SYNC(fklSyncMutexInitRecursive(&r->lock));
     r->name = name;
     r->count = (uint32_t)count;
 
@@ -2255,9 +2255,13 @@ fklVmMakeLib(FklVM *exe, FklVMvalue *name, const FklVMvalueVec *names) {
     return r;
 }
 
-void fklLockVMlib(FklVMvalueLib *libs) { FKL_CHECK_THRD(mtx_lock(&libs->lock)); }
+void fklLockVMlib(FklVMvalueLib *libs) {
+    FKL_CHECK_SYNC(fklSyncMutexLock(&libs->lock));
+}
 
-void fklUnlockVMlib(FklVMvalueLib *libs) { FKL_CHECK_THRD(mtx_unlock(&libs->lock)); }
+void fklUnlockVMlib(FklVMvalueLib *libs) {
+    FKL_CHECK_SYNC(fklSyncMutexUnlock(&libs->lock));
+}
 
 FKL_VM_USER_DATA_DEFAULT_PRINT(weak_hash_eq_print, "weak-hash");
 
@@ -2358,7 +2362,7 @@ static FKL_ALWAYS_INLINE FklVMvalueObarray *as_obarray(const FklVMvalue *v) {
 
 static FklVMudFinalizeResult obarray_finalize(FklVMvalue *ud, FklVMgc *gc) {
     FklVMvalueObarray *obarray = as_obarray(ud);
-    mtx_destroy(&obarray->lock);
+    fklSyncMutexDestroy(&obarray->lock);
     fklStrValueHashMapUninit(&obarray->map);
     return FKL_VM_UD_FINALIZE_NOW;
 }
@@ -2389,7 +2393,7 @@ FklVMvalueType ObarrayType = FKL_VM_TYPE_STATIC_INIT(ObarrayType,
 FklVMvalueObarray *fklVmMakeObarray(FklVM *vm) {
     FklVMvalueObarray *obarray =
             (FklVMvalueObarray *)fklVmMakeUd(vm, &ObarrayType);
-    FKL_CHECK_THRD(mtx_init(&obarray->lock, mtx_plain));
+    FKL_CHECK_SYNC(fklSyncMutexInit(&obarray->lock));
     fklStrValueHashMapInit(&obarray->map);
 
     return obarray;

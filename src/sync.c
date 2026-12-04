@@ -38,7 +38,7 @@
 #include <stddef.h>
 #include <time.h>
 
-const char *fklSyncStrError(int err) {
+const char *fklSyncStrError(FklSyncError err) {
     switch (err) {
     case FKL_SYNC_OK:
         return "success";
@@ -99,20 +99,28 @@ static int syncMakeAbsTimeUtc(uint64_t timeout_ns, struct timespec *ts) {
         return FKL_SYNC_EUNKNOWN;
 
     nsec = (uint64_t)ts->tv_nsec + timeout_ns % 1000000000ULL;
-    ts->tv_sec = (time_t)((uint64_t)ts->tv_sec
-            + timeout_ns / 1000000000ULL + nsec / 1000000000ULL);
+    ts->tv_sec = (time_t)((uint64_t)ts->tv_sec + timeout_ns / 1000000000ULL
+                          + nsec / 1000000000ULL);
     ts->tv_nsec = (long)(nsec % 1000000000ULL);
     return FKL_SYNC_OK;
 }
 
-int fklSyncMutexInit(FklSyncMutex *mutex) {
+FklSyncError fklSyncMutexInit(FklSyncMutex *mutex) {
     if (!mutex)
         return FKL_SYNC_EINVAL;
 
     return syncErrorFromThrd(mtx_init(&mutex->handle, mtx_plain));
 }
 
-int fklSyncMutexDestroy(FklSyncMutex *mutex) {
+FklSyncError fklSyncMutexInitRecursive(FklSyncMutex *mutex) {
+    if (!mutex)
+        return FKL_SYNC_EINVAL;
+
+    int r = mtx_init(&mutex->handle, mtx_plain | mtx_recursive);
+    return syncErrorFromThrd(r);
+}
+
+FklSyncError fklSyncMutexDestroy(FklSyncMutex *mutex) {
     if (!mutex)
         return FKL_SYNC_EINVAL;
 
@@ -120,35 +128,35 @@ int fklSyncMutexDestroy(FklSyncMutex *mutex) {
     return FKL_SYNC_OK;
 }
 
-int fklSyncMutexLock(FklSyncMutex *mutex) {
+FklSyncError fklSyncMutexLock(FklSyncMutex *mutex) {
     if (!mutex)
         return FKL_SYNC_EINVAL;
 
     return syncErrorFromThrd(mtx_lock(&mutex->handle));
 }
 
-int fklSyncMutexTryLock(FklSyncMutex *mutex) {
+FklSyncError fklSyncMutexTryLock(FklSyncMutex *mutex) {
     if (!mutex)
         return FKL_SYNC_EINVAL;
 
     return syncErrorFromThrd(mtx_trylock(&mutex->handle));
 }
 
-int fklSyncMutexUnlock(FklSyncMutex *mutex) {
+FklSyncError fklSyncMutexUnlock(FklSyncMutex *mutex) {
     if (!mutex)
         return FKL_SYNC_EINVAL;
 
     return syncErrorFromThrd(mtx_unlock(&mutex->handle));
 }
 
-int fklSyncCondInit(FklSyncCond *cond) {
+FklSyncError fklSyncCondInit(FklSyncCond *cond) {
     if (!cond)
         return FKL_SYNC_EINVAL;
 
     return syncErrorFromThrd(cnd_init(&cond->handle));
 }
 
-int fklSyncCondDestroy(FklSyncCond *cond) {
+FklSyncError fklSyncCondDestroy(FklSyncCond *cond) {
     if (!cond)
         return FKL_SYNC_EINVAL;
 
@@ -156,28 +164,28 @@ int fklSyncCondDestroy(FklSyncCond *cond) {
     return FKL_SYNC_OK;
 }
 
-int fklSyncCondSignal(FklSyncCond *cond) {
+FklSyncError fklSyncCondSignal(FklSyncCond *cond) {
     if (!cond)
         return FKL_SYNC_EINVAL;
 
     return syncErrorFromThrd(cnd_signal(&cond->handle));
 }
 
-int fklSyncCondBroadcast(FklSyncCond *cond) {
+FklSyncError fklSyncCondBroadcast(FklSyncCond *cond) {
     if (!cond)
         return FKL_SYNC_EINVAL;
 
     return syncErrorFromThrd(cnd_broadcast(&cond->handle));
 }
 
-int fklSyncCondWait(FklSyncCond *cond, FklSyncMutex *mutex) {
+FklSyncError fklSyncCondWait(FklSyncCond *cond, FklSyncMutex *mutex) {
     if (!cond || !mutex)
         return FKL_SYNC_EINVAL;
 
     return syncErrorFromThrd(cnd_wait(&cond->handle, &mutex->handle));
 }
 
-int fklSyncCondTimedWait(FklSyncCond *cond,
+FklSyncError fklSyncCondTimedWait(FklSyncCond *cond,
         FklSyncMutex *mutex,
         uint64_t timeout_ns) {
     int r;
@@ -190,8 +198,7 @@ int fklSyncCondTimedWait(FklSyncCond *cond,
     if (r)
         return r;
 
-    return syncErrorFromThrd(
-            cnd_timedwait(&cond->handle, &mutex->handle, &ts));
+    return syncErrorFromThrd(cnd_timedwait(&cond->handle, &mutex->handle, &ts));
 }
 
 #if defined(FKL_USING_WIN32)
@@ -206,62 +213,62 @@ static int syncMonotonicNowNs(uint64_t *out) {
     return FKL_SYNC_OK;
 }
 
-int fklSyncRwlockInit(FklSyncRwlock *rwlock) {
+FklSyncError fklSyncRwlockInit(FklSyncRwlock *rwlock) {
     if (!rwlock)
         return FKL_SYNC_EINVAL;
     InitializeSRWLock(&rwlock->lock);
     return FKL_SYNC_OK;
 }
 
-int fklSyncRwlockDestroy(FklSyncRwlock *rwlock) {
+FklSyncError fklSyncRwlockDestroy(FklSyncRwlock *rwlock) {
     if (!rwlock)
         return FKL_SYNC_EINVAL;
     return FKL_SYNC_OK;
 }
 
-int fklSyncRwlockRdLock(FklSyncRwlock *rwlock) {
+FklSyncError fklSyncRwlockRdLock(FklSyncRwlock *rwlock) {
     if (!rwlock)
         return FKL_SYNC_EINVAL;
     AcquireSRWLockShared(&rwlock->lock);
     return FKL_SYNC_OK;
 }
 
-int fklSyncRwlockTryRdLock(FklSyncRwlock *rwlock) {
+FklSyncError fklSyncRwlockTryRdLock(FklSyncRwlock *rwlock) {
     if (!rwlock)
         return FKL_SYNC_EINVAL;
     return TryAcquireSRWLockShared(&rwlock->lock) ? FKL_SYNC_OK
                                                   : FKL_SYNC_EBUSY;
 }
 
-int fklSyncRwlockRdUnlock(FklSyncRwlock *rwlock) {
+FklSyncError fklSyncRwlockRdUnlock(FklSyncRwlock *rwlock) {
     if (!rwlock)
         return FKL_SYNC_EINVAL;
     ReleaseSRWLockShared(&rwlock->lock);
     return FKL_SYNC_OK;
 }
 
-int fklSyncRwlockWrLock(FklSyncRwlock *rwlock) {
+FklSyncError fklSyncRwlockWrLock(FklSyncRwlock *rwlock) {
     if (!rwlock)
         return FKL_SYNC_EINVAL;
     AcquireSRWLockExclusive(&rwlock->lock);
     return FKL_SYNC_OK;
 }
 
-int fklSyncRwlockTryWrLock(FklSyncRwlock *rwlock) {
+FklSyncError fklSyncRwlockTryWrLock(FklSyncRwlock *rwlock) {
     if (!rwlock)
         return FKL_SYNC_EINVAL;
     return TryAcquireSRWLockExclusive(&rwlock->lock) ? FKL_SYNC_OK
                                                      : FKL_SYNC_EBUSY;
 }
 
-int fklSyncRwlockWrUnlock(FklSyncRwlock *rwlock) {
+FklSyncError fklSyncRwlockWrUnlock(FklSyncRwlock *rwlock) {
     if (!rwlock)
         return FKL_SYNC_EINVAL;
     ReleaseSRWLockExclusive(&rwlock->lock);
     return FKL_SYNC_OK;
 }
 
-int fklSyncSemInit(FklSyncSem *sem, unsigned int value) {
+FklSyncError fklSyncSemInit(FklSyncSem *sem, unsigned int value) {
     int r;
 
     if (!sem)
@@ -281,7 +288,7 @@ int fklSyncSemInit(FklSyncSem *sem, unsigned int value) {
     return FKL_SYNC_OK;
 }
 
-int fklSyncSemDestroy(FklSyncSem *sem) {
+FklSyncError fklSyncSemDestroy(FklSyncSem *sem) {
     int r;
     int r2;
 
@@ -293,7 +300,7 @@ int fklSyncSemDestroy(FklSyncSem *sem) {
     return r ? r : r2;
 }
 
-int fklSyncSemWait(FklSyncSem *sem) {
+FklSyncError fklSyncSemWait(FklSyncSem *sem) {
     int r;
 
     if (!sem)
@@ -315,7 +322,7 @@ int fklSyncSemWait(FklSyncSem *sem) {
     return fklSyncMutexUnlock(&sem->mutex);
 }
 
-int fklSyncSemTryWait(FklSyncSem *sem) {
+FklSyncError fklSyncSemTryWait(FklSyncSem *sem) {
     int r;
 
     if (!sem)
@@ -334,7 +341,7 @@ int fklSyncSemTryWait(FklSyncSem *sem) {
     return fklSyncMutexUnlock(&sem->mutex);
 }
 
-int fklSyncSemTimedWait(FklSyncSem *sem, uint64_t timeout_ns) {
+FklSyncError fklSyncSemTimedWait(FklSyncSem *sem, uint64_t timeout_ns) {
     int r;
     uint64_t start;
     uint64_t now;
@@ -383,7 +390,7 @@ int fklSyncSemTimedWait(FklSyncSem *sem, uint64_t timeout_ns) {
     }
 }
 
-int fklSyncSemPost(FklSyncSem *sem) {
+FklSyncError fklSyncSemPost(FklSyncSem *sem) {
     int r;
 
     if (!sem)
@@ -406,7 +413,7 @@ int fklSyncSemPost(FklSyncSem *sem) {
     }
 }
 
-int fklSyncBarrierInit(FklSyncBarrier *barrier, unsigned int count) {
+FklSyncError fklSyncBarrierInit(FklSyncBarrier *barrier, unsigned int count) {
     int r;
 
     if (!barrier || count == 0)
@@ -428,7 +435,7 @@ int fklSyncBarrierInit(FklSyncBarrier *barrier, unsigned int count) {
     return FKL_SYNC_OK;
 }
 
-int fklSyncBarrierDestroy(FklSyncBarrier *barrier) {
+FklSyncError fklSyncBarrierDestroy(FklSyncBarrier *barrier) {
     int r;
     int r2;
 
@@ -440,7 +447,7 @@ int fklSyncBarrierDestroy(FklSyncBarrier *barrier) {
     return r ? r : r2;
 }
 
-int fklSyncBarrierWait(FklSyncBarrier *barrier) {
+FklSyncError fklSyncBarrierWait(FklSyncBarrier *barrier) {
     int r;
     unsigned int generation;
 
@@ -549,7 +556,7 @@ static int syncMonotonicNowNs(uint64_t *out) {
 #endif
 }
 
-int fklSyncRwlockInit(FklSyncRwlock *rwlock) {
+FklSyncError fklSyncRwlockInit(FklSyncRwlock *rwlock) {
     int r;
 
     if (!rwlock)
@@ -559,7 +566,7 @@ int fklSyncRwlockInit(FklSyncRwlock *rwlock) {
     return syncErrorFromErrno(r);
 }
 
-int fklSyncRwlockDestroy(FklSyncRwlock *rwlock) {
+FklSyncError fklSyncRwlockDestroy(FklSyncRwlock *rwlock) {
     int r;
 
     if (!rwlock)
@@ -569,7 +576,7 @@ int fklSyncRwlockDestroy(FklSyncRwlock *rwlock) {
     return syncErrorFromErrno(r);
 }
 
-int fklSyncRwlockRdLock(FklSyncRwlock *rwlock) {
+FklSyncError fklSyncRwlockRdLock(FklSyncRwlock *rwlock) {
     int r;
 
     if (!rwlock)
@@ -579,7 +586,7 @@ int fklSyncRwlockRdLock(FklSyncRwlock *rwlock) {
     return syncErrorFromErrno(r);
 }
 
-int fklSyncRwlockTryRdLock(FklSyncRwlock *rwlock) {
+FklSyncError fklSyncRwlockTryRdLock(FklSyncRwlock *rwlock) {
     int r;
 
     if (!rwlock)
@@ -593,7 +600,7 @@ int fklSyncRwlockTryRdLock(FklSyncRwlock *rwlock) {
     return syncErrorFromErrno(r);
 }
 
-int fklSyncRwlockRdUnlock(FklSyncRwlock *rwlock) {
+FklSyncError fklSyncRwlockRdUnlock(FklSyncRwlock *rwlock) {
     int r;
 
     if (!rwlock)
@@ -603,7 +610,7 @@ int fklSyncRwlockRdUnlock(FklSyncRwlock *rwlock) {
     return syncErrorFromErrno(r);
 }
 
-int fklSyncRwlockWrLock(FklSyncRwlock *rwlock) {
+FklSyncError fklSyncRwlockWrLock(FklSyncRwlock *rwlock) {
     int r;
 
     if (!rwlock)
@@ -613,7 +620,7 @@ int fklSyncRwlockWrLock(FklSyncRwlock *rwlock) {
     return syncErrorFromErrno(r);
 }
 
-int fklSyncRwlockTryWrLock(FklSyncRwlock *rwlock) {
+FklSyncError fklSyncRwlockTryWrLock(FklSyncRwlock *rwlock) {
     int r;
 
     if (!rwlock)
@@ -627,7 +634,7 @@ int fklSyncRwlockTryWrLock(FklSyncRwlock *rwlock) {
     return syncErrorFromErrno(r);
 }
 
-int fklSyncRwlockWrUnlock(FklSyncRwlock *rwlock) {
+FklSyncError fklSyncRwlockWrUnlock(FklSyncRwlock *rwlock) {
     int r;
 
     if (!rwlock)
@@ -637,7 +644,7 @@ int fklSyncRwlockWrUnlock(FklSyncRwlock *rwlock) {
     return syncErrorFromErrno(r);
 }
 
-int fklSyncSemInit(FklSyncSem *sem, unsigned int value) {
+FklSyncError fklSyncSemInit(FklSyncSem *sem, unsigned int value) {
     int r;
 
     if (!sem)
@@ -657,7 +664,7 @@ int fklSyncSemInit(FklSyncSem *sem, unsigned int value) {
     return FKL_SYNC_OK;
 }
 
-int fklSyncSemDestroy(FklSyncSem *sem) {
+FklSyncError fklSyncSemDestroy(FklSyncSem *sem) {
     int r;
     int r2;
 
@@ -669,7 +676,7 @@ int fklSyncSemDestroy(FklSyncSem *sem) {
     return r ? r : r2;
 }
 
-int fklSyncSemWait(FklSyncSem *sem) {
+FklSyncError fklSyncSemWait(FklSyncSem *sem) {
     int r;
 
     if (!sem)
@@ -691,7 +698,7 @@ int fklSyncSemWait(FklSyncSem *sem) {
     return fklSyncMutexUnlock(&sem->mutex);
 }
 
-int fklSyncSemTryWait(FklSyncSem *sem) {
+FklSyncError fklSyncSemTryWait(FklSyncSem *sem) {
     int r;
 
     if (!sem)
@@ -710,7 +717,7 @@ int fklSyncSemTryWait(FklSyncSem *sem) {
     return fklSyncMutexUnlock(&sem->mutex);
 }
 
-int fklSyncSemTimedWait(FklSyncSem *sem, uint64_t timeout_ns) {
+FklSyncError fklSyncSemTimedWait(FklSyncSem *sem, uint64_t timeout_ns) {
     int r;
     uint64_t start;
     uint64_t now;
@@ -759,7 +766,7 @@ int fklSyncSemTimedWait(FklSyncSem *sem, uint64_t timeout_ns) {
     }
 }
 
-int fklSyncSemPost(FklSyncSem *sem) {
+FklSyncError fklSyncSemPost(FklSyncSem *sem) {
     int r;
 
     if (!sem)
@@ -782,7 +789,7 @@ int fklSyncSemPost(FklSyncSem *sem) {
     }
 }
 
-int fklSyncBarrierInit(FklSyncBarrier *barrier, unsigned int count) {
+FklSyncError fklSyncBarrierInit(FklSyncBarrier *barrier, unsigned int count) {
     int r;
 
     if (!barrier || count == 0)
@@ -804,7 +811,7 @@ int fklSyncBarrierInit(FklSyncBarrier *barrier, unsigned int count) {
     return FKL_SYNC_OK;
 }
 
-int fklSyncBarrierDestroy(FklSyncBarrier *barrier) {
+FklSyncError fklSyncBarrierDestroy(FklSyncBarrier *barrier) {
     int r;
     int r2;
 
@@ -816,7 +823,7 @@ int fklSyncBarrierDestroy(FklSyncBarrier *barrier) {
     return r ? r : r2;
 }
 
-int fklSyncBarrierWait(FklSyncBarrier *barrier) {
+FklSyncError fklSyncBarrierWait(FklSyncBarrier *barrier) {
     int r;
     unsigned int generation;
 
@@ -855,7 +862,7 @@ int fklSyncBarrierWait(FklSyncBarrier *barrier) {
 
 #endif /* FKL_USING_WIN32 */
 
-int fklSyncSleepMs(uint64_t ms) {
+FklSyncError fklSyncSleepMs(uint64_t ms) {
     struct timespec req;
     struct timespec remaining;
 
@@ -877,30 +884,29 @@ int fklSyncSleepMs(uint64_t ms) {
     return FKL_SYNC_OK;
 }
 
-int fklSyncSleep(uint64_t ms) { return fklSyncSleepMs(ms); }
+FklSyncError fklSyncSleep(uint64_t ms) { return fklSyncSleepMs(ms); }
 
-int fklSyncYield(void) {
+FklSyncError fklSyncYield(void) {
     thrd_yield();
     return FKL_SYNC_OK;
 }
 
-int fklSyncThreadCreate(FklSyncThread *thread,
-        FklSyncThreadFunc func,
-        void *arg) {
+FklSyncError
+fklSyncThreadCreate(FklSyncThread *thread, FklSyncThreadFunc func, void *arg) {
     if (!thread || !func)
         return FKL_SYNC_EINVAL;
 
     return syncErrorFromThrd(thrd_create(&thread->handle, func, arg));
 }
 
-int fklSyncThreadJoin(FklSyncThread *thread, int *result) {
+FklSyncError fklSyncThreadJoin(FklSyncThread *thread, int *result) {
     if (!thread)
         return FKL_SYNC_EINVAL;
 
     return syncErrorFromThrd(thrd_join(thread->handle, result));
 }
 
-int fklSyncThreadDetach(FklSyncThread *thread) {
+FklSyncError fklSyncThreadDetach(FklSyncThread *thread) {
     if (!thread)
         return FKL_SYNC_EINVAL;
 

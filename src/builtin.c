@@ -3127,7 +3127,7 @@ static int builtin_chanl_msg_to_list(FKL_CPROC_ARGL) {
     FklVMvalue **cur = &r;
     if (fklIsVMvalueChanl(obj)) {
         FklVMvalueChanl *ch = FKL_VM_CHANL(obj);
-        FKL_CHECK_THRD(mtx_lock(&ch->lock));
+        FKL_CHECK_SYNC(fklSyncMutexLock(&ch->lock));
         if (ch->recvx < ch->sendx) {
 
             FklVMvalue **const end = &ch->buf[ch->sendx];
@@ -3150,7 +3150,7 @@ static int builtin_chanl_msg_to_list(FKL_CPROC_ARGL) {
                 cur = &FKL_VM_CDR(*cur);
             }
         }
-        FKL_CHECK_THRD(mtx_unlock(&ch->lock));
+        FKL_CHECK_SYNC(fklSyncMutexUnlock(&ch->lock));
     } else
         FKL_RAISE_BUILTIN_ERROR(FKL_ERR_INCORRECT_TYPE_VALUE, exe);
     FKL_CPROC_RETURN(exe, ctx, r);

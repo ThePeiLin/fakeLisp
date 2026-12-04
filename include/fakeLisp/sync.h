@@ -60,7 +60,6 @@
 #include <windows.h>
 #else
 #include <pthread.h>
-#include <time.h>
 #endif
 
 #ifdef __cplusplus
@@ -108,7 +107,7 @@ typedef struct FklSyncRwlock {
     SRWLOCK lock;
 } FklSyncRwlock;
 
-#define FKL_SYNC_RWLOCK_INITIALIZER {SRWLOCK_INIT}
+#define FKL_SYNC_RWLOCK_INITIALIZER { SRWLOCK_INIT }
 
 #else /* POSIX */
 
@@ -116,7 +115,7 @@ typedef struct FklSyncRwlock {
     pthread_rwlock_t handle;
 } FklSyncRwlock;
 
-#define FKL_SYNC_RWLOCK_INITIALIZER {PTHREAD_RWLOCK_INITIALIZER}
+#define FKL_SYNC_RWLOCK_INITIALIZER { PTHREAD_RWLOCK_INITIALIZER }
 
 #endif
 
@@ -140,20 +139,20 @@ typedef struct FklSyncBarrier {
  */
 
 /* Return a human readable description of an FklSyncError value. */
-FKL_API const char *fklSyncStrError(int err);
+FKL_API const char *fklSyncStrError(FklSyncError err);
 
 /* ------------------------------------------------------------------------- */
 /* Sleep                                                                     */
 /* ------------------------------------------------------------------------- */
 
 /* Suspend the calling thread for at least ms milliseconds. */
-FKL_API int fklSyncSleepMs(uint64_t ms);
+FKL_API FklSyncError fklSyncSleepMs(uint64_t ms);
 
 /* Alias for fklSyncSleepMs; the argument is expressed in milliseconds. */
-FKL_API int fklSyncSleep(uint64_t ms);
+FKL_API FklSyncError fklSyncSleep(uint64_t ms);
 
 /* Yield the rest of the calling thread's time slice. */
-FKL_API int fklSyncYield(void);
+FKL_API FklSyncError fklSyncYield(void);
 
 /* ------------------------------------------------------------------------- */
 /* Thread                                                                    */
@@ -165,43 +164,44 @@ typedef struct FklSyncThread {
     thrd_t handle;
 } FklSyncThread;
 
-FKL_API int fklSyncThreadCreate(FklSyncThread *thread,
+FKL_API FklSyncError fklSyncThreadCreate(FklSyncThread *thread,
         FklSyncThreadFunc func,
         void *arg);
-FKL_API int fklSyncThreadJoin(FklSyncThread *thread, int *result);
-FKL_API int fklSyncThreadDetach(FklSyncThread *thread);
+FKL_API FklSyncError fklSyncThreadJoin(FklSyncThread *thread, int *result);
+FKL_API FklSyncError fklSyncThreadDetach(FklSyncThread *thread);
 
 /* ------------------------------------------------------------------------- */
 /* Mutex                                                                     */
 /* ------------------------------------------------------------------------- */
 
-FKL_API int fklSyncMutexInit(FklSyncMutex *mutex);
-FKL_API int fklSyncMutexDestroy(FklSyncMutex *mutex);
-FKL_API int fklSyncMutexLock(FklSyncMutex *mutex);
-FKL_API int fklSyncMutexTryLock(FklSyncMutex *mutex);
-FKL_API int fklSyncMutexUnlock(FklSyncMutex *mutex);
+FKL_API FklSyncError fklSyncMutexInit(FklSyncMutex *mutex);
+FKL_API FklSyncError fklSyncMutexInitRecursive(FklSyncMutex *mutex);
+FKL_API FklSyncError fklSyncMutexDestroy(FklSyncMutex *mutex);
+FKL_API FklSyncError fklSyncMutexLock(FklSyncMutex *mutex);
+FKL_API FklSyncError fklSyncMutexTryLock(FklSyncMutex *mutex);
+FKL_API FklSyncError fklSyncMutexUnlock(FklSyncMutex *mutex);
 
 /* ------------------------------------------------------------------------- */
 /* Condition variable                                                        */
 /* ------------------------------------------------------------------------- */
 
-FKL_API int fklSyncCondInit(FklSyncCond *cond);
-FKL_API int fklSyncCondDestroy(FklSyncCond *cond);
-FKL_API int fklSyncCondSignal(FklSyncCond *cond);
-FKL_API int fklSyncCondBroadcast(FklSyncCond *cond);
+FKL_API FklSyncError fklSyncCondInit(FklSyncCond *cond);
+FKL_API FklSyncError fklSyncCondDestroy(FklSyncCond *cond);
+FKL_API FklSyncError fklSyncCondSignal(FklSyncCond *cond);
+FKL_API FklSyncError fklSyncCondBroadcast(FklSyncCond *cond);
 
 /*
  * Wait on a condition variable.  The mutex must be locked by the caller and
  * is atomically unlocked while waiting and relocked before these functions
  * return.
  */
-FKL_API int fklSyncCondWait(FklSyncCond *cond, FklSyncMutex *mutex);
+FKL_API FklSyncError fklSyncCondWait(FklSyncCond *cond, FklSyncMutex *mutex);
 
 /*
  * Wait for at most timeout_ns nanoseconds (relative timeout).  Returns
  * FKL_SYNC_ETIMEDOUT when the timeout expires.
  */
-FKL_API int fklSyncCondTimedWait(FklSyncCond *cond,
+FKL_API FklSyncError fklSyncCondTimedWait(FklSyncCond *cond,
         FklSyncMutex *mutex,
         uint64_t timeout_ns);
 
@@ -209,56 +209,55 @@ FKL_API int fklSyncCondTimedWait(FklSyncCond *cond,
 /* Read/write lock                                                           */
 /* ------------------------------------------------------------------------- */
 
-FKL_API int fklSyncRwlockInit(FklSyncRwlock *rwlock);
-FKL_API int fklSyncRwlockDestroy(FklSyncRwlock *rwlock);
-FKL_API int fklSyncRwlockRdLock(FklSyncRwlock *rwlock);
-FKL_API int fklSyncRwlockTryRdLock(FklSyncRwlock *rwlock);
-FKL_API int fklSyncRwlockRdUnlock(FklSyncRwlock *rwlock);
-FKL_API int fklSyncRwlockWrLock(FklSyncRwlock *rwlock);
-FKL_API int fklSyncRwlockTryWrLock(FklSyncRwlock *rwlock);
-FKL_API int fklSyncRwlockWrUnlock(FklSyncRwlock *rwlock);
+FKL_API FklSyncError fklSyncRwlockInit(FklSyncRwlock *rwlock);
+FKL_API FklSyncError fklSyncRwlockDestroy(FklSyncRwlock *rwlock);
+FKL_API FklSyncError fklSyncRwlockRdLock(FklSyncRwlock *rwlock);
+FKL_API FklSyncError fklSyncRwlockTryRdLock(FklSyncRwlock *rwlock);
+FKL_API FklSyncError fklSyncRwlockRdUnlock(FklSyncRwlock *rwlock);
+FKL_API FklSyncError fklSyncRwlockWrLock(FklSyncRwlock *rwlock);
+FKL_API FklSyncError fklSyncRwlockTryWrLock(FklSyncRwlock *rwlock);
+FKL_API FklSyncError fklSyncRwlockWrUnlock(FklSyncRwlock *rwlock);
 
 /* ------------------------------------------------------------------------- */
 /* Semaphore                                                                 */
 /* ------------------------------------------------------------------------- */
 
-FKL_API int fklSyncSemInit(FklSyncSem *sem, unsigned int value);
-FKL_API int fklSyncSemDestroy(FklSyncSem *sem);
-FKL_API int fklSyncSemWait(FklSyncSem *sem);
+FKL_API FklSyncError fklSyncSemInit(FklSyncSem *sem, unsigned int value);
+FKL_API FklSyncError fklSyncSemDestroy(FklSyncSem *sem);
+FKL_API FklSyncError fklSyncSemWait(FklSyncSem *sem);
 
 /* Returns FKL_SYNC_EAGAIN if the semaphore could not be acquired. */
-FKL_API int fklSyncSemTryWait(FklSyncSem *sem);
+FKL_API FklSyncError fklSyncSemTryWait(FklSyncSem *sem);
 
 /* Returns FKL_SYNC_ETIMEDOUT when the timeout expires. */
-FKL_API int fklSyncSemTimedWait(FklSyncSem *sem, uint64_t timeout_ns);
-FKL_API int fklSyncSemPost(FklSyncSem *sem);
+FKL_API FklSyncError fklSyncSemTimedWait(FklSyncSem *sem, uint64_t timeout_ns);
+FKL_API FklSyncError fklSyncSemPost(FklSyncSem *sem);
 
 /* ------------------------------------------------------------------------- */
 /* Barrier                                                                   */
 /* ------------------------------------------------------------------------- */
 
-FKL_API int fklSyncBarrierInit(FklSyncBarrier *barrier, unsigned int count);
-FKL_API int fklSyncBarrierDestroy(FklSyncBarrier *barrier);
+FKL_API FklSyncError fklSyncBarrierInit(FklSyncBarrier *barrier,
+        unsigned int count);
+FKL_API FklSyncError fklSyncBarrierDestroy(FklSyncBarrier *barrier);
 
 /*
  * Wait at a barrier.  Exactly one thread receives 1 (the last thread to
  * arrive), all other threads receive 0, and a negative FklSyncError value
  * indicates failure.
  */
-FKL_API int fklSyncBarrierWait(FklSyncBarrier *barrier);
+FKL_API FklSyncError fklSyncBarrierWait(FklSyncBarrier *barrier);
 
-/*
- * Lower-case spellings compatible with the libuv style names.  They are
- * aliases so that existing call sites can be migrated with minimal churn.
- */
-#define fklSyncMutexTrylock fklSyncMutexTryLock
-#define fklSyncCondTimedwait fklSyncCondTimedWait
-#define fklSyncRwlockTryrdlock fklSyncRwlockTryRdLock
-#define fklSyncRwlockRdunlock fklSyncRwlockRdUnlock
-#define fklSyncRwlockTrywrlock fklSyncRwlockTryWrLock
-#define fklSyncRwlockWrunlock fklSyncRwlockWrUnlock
-#define fklSyncSemTrywait fklSyncSemTryWait
-#define fklSyncSemTimedwait fklSyncSemTimedWait
+#define FKL_CHECK_SYNC(expr)                                                   \
+    do {                                                                       \
+        int _sync_ret = (expr);                                                \
+        if (FKL_UNLIKELY(_sync_ret != FKL_SYNC_OK)) {                          \
+            FKL_PANIC("C11 thread call failed: %s -> %s (%d)",                 \
+                    #expr,                                                     \
+                    fklSyncStrError(_sync_ret),                                \
+                    _sync_ret);                                                \
+        }                                                                      \
+    } while (0)
 
 #ifdef __cplusplus
 }

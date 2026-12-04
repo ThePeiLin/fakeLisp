@@ -7,6 +7,7 @@
 #include "grammer.h"
 #include "parser.h"
 #include "symbol.h"
+#include "sync.h"
 #include "vm_dll.h"
 #include "vm_fwd.h"
 
@@ -345,7 +346,7 @@ int fklIsClosedVMvalueVarRef(FklVMvalue *ref);
 #define FKL_VM_LIB_ERROR (3)
 
 FKL_VM_DEF_UD_STRUCT(FklVMvalueLib, {
-    mtx_t lock;
+    FklSyncMutex lock;
 
     atomic_int import_state;
 
@@ -378,7 +379,7 @@ typedef enum {
 #include "cont/queue.h"
 
 typedef struct {
-    mtx_t pre_running_lock;
+    FklSyncMutex pre_running_lock;
     FklThreadQueue pre_running_q;
     atomic_size_t running_count;
     FklThreadQueue running_q;
@@ -405,8 +406,8 @@ typedef void (*FklVMatExitMarkFunc)(void *, FklVMgc *);
 typedef struct FklVM {
     void *region;
 
-    thrd_t tid;
-    mtx_t lock;
+    FklSyncThread tid;
+    FklSyncMutex lock;
     FklVMvalue *obj_head;
     FklVMvalue *obj_tail;
 
@@ -698,11 +699,11 @@ typedef struct FklVMgc {
 
     FklVMvalue *builtinErrorTypeId[FKL_BUILTIN_ERR_NUM];
 
-    mtx_t workq_lock;
+    FklSyncMutex workq_lock;
     struct FklVMworkq {
         struct FklVMidleWork {
             struct FklVMidleWork *next;
-            cnd_t cond;
+            FklSyncCond cond;
             FklVM *vm;
             void *arg;
             void (*cb)(FklVM *, void *);
@@ -720,7 +721,7 @@ typedef struct FklVMgc {
         FklVMextraMarkArgs *int_handle_arg;
     } *int_list;
 
-    mtx_t extra_mark_lock;
+    FklSyncMutex extra_mark_lock;
 
     FklVMextraMarkHashMap extra_marks;
 
@@ -730,7 +731,7 @@ typedef struct FklVMgc {
     void (*refs_dtor)(FklBuiltinDescCtx *ctx, FklVM *, FklVMvalue **refs);
 
     FklStrBuilder err_out;
-    mtx_t print_backtrace_lock;
+    FklSyncMutex print_backtrace_lock;
 
     FklVMvalue *seek_set;
     FklVMvalue *seek_cur;
@@ -760,13 +761,13 @@ FKL_VM_DEF_UD_STRUCT(FklVMvalueError, {
 
 typedef struct FklVMchanlSend {
     struct FklVMchanlSend *next;
-    cnd_t cond;
+    FklSyncCond cond;
     struct FklVMvalue *msg;
 } FklVMchanlSend;
 
 typedef struct FklVMchanlRecv {
     struct FklVMchanlRecv *next;
-    cnd_t cond;
+    FklSyncCond cond;
     FklVM *exe;
     uint32_t slot;
 } FklVMchanlRecv;
@@ -782,7 +783,7 @@ FKL_VM_DEF_UD_STRUCT(FklVMvalueChanl, {
         struct FklVMchanlSend **tail;
     } sendq;
 
-    mtx_t lock;
+    FklSyncMutex lock;
 
     uint32_t recvx;
     uint32_t sendx;
@@ -829,7 +830,7 @@ FKL_VM_DEF_UD_STRUCT(FklVMvalueWeakHashEq, {
 });
 
 FKL_VM_DEF_UD_STRUCT(FklVMvalueObarray, {
-    mtx_t lock;
+    FklSyncMutex lock;
     FklStrValueHashMap map;
 });
 
@@ -942,12 +943,12 @@ static FKL_ALWAYS_INLINE void fklVMgcCheckPoint(FklVM *exe, int forced) {
     if (!atomic_load(&exe->notice_lock))
         return;
 
-    FKL_CHECK_THRD(mtx_unlock(&exe->lock));
+    FKL_CHECK_SYNC(fklSyncMutexUnlock(&exe->lock));
 
     while (fklVMgcStateGet(exe->gc) == FKL_GC_STW)
-        thrd_yield();
+        fklSyncYield();
 
-    FKL_CHECK_THRD(mtx_lock(&exe->lock));
+    FKL_CHECK_SYNC(fklSyncMutexLock(&exe->lock));
 }
 
 FKL_API void fklVMthreadStart(FklVM *, FklVMqueue *q);
@@ -1829,12 +1830,12 @@ static FKL_ALWAYS_INLINE void fklVMyield(FklVM *exe) {
         return;
     }
 
-    FKL_CHECK_THRD(mtx_unlock(&exe->lock));
+    FKL_CHECK_SYNC(fklSyncMutexUnlock(&exe->lock));
 
     while (fklVMgcStateGet(exe->gc) == FKL_GC_STW)
         thrd_yield();
 
-    FKL_CHECK_THRD(mtx_lock(&exe->lock));
+    FKL_CHECK_SYNC(fklSyncMutexLock(&exe->lock));
 }
 
 FKL_API void fklUnlockThread(FklVM *);

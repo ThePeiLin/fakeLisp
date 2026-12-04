@@ -14,7 +14,6 @@ extern "C" {
 #include <limits.h>
 #include <stdint.h>
 #include <stdio.h>
-#include <threads.h>
 
 #define FKL_MASK1(T, S, P) (((((T)1) << (S)) - 1) << (P))
 #define FKL_MASK0(T, S, P) (~FKL_MASK1(T, S, P))
@@ -214,42 +213,10 @@ FKL_DEPRECATED static inline int fklDeprecatedFunc(void) { return 0; }
 #define FKL_ESCAPE_CHARS "ABTNVFRS"
 #define FKL_ESCAPE_CHARS_TO "\a\b\t\n\v\f\r\x20"
 
-static FKL_ALWAYS_INLINE const char *fklThrdRetStr(int in) {
-    switch (in) {
-    case thrd_success:
-        return "thrd_success";
-    case thrd_nomem:
-        return "thrd_nomem";
-    case thrd_timedout:
-        return "thrd_timedout";
-    case thrd_busy:
-        return "thrd_busy";
-    case thrd_error:
-        return "thrd_error";
-    default:
-        return "unknown";
-    }
-}
-
-#define FKL_PANIC(FMT, ...)                                                    \
-    do {                                                                       \
-        fprintf(stderr,                                                        \
-                "[%s: %d] " FMT "\n",                                          \
-                __REL_FILE__,                                                  \
-                __LINE__,                                                      \
-                ##__VA_ARGS__);                                                \
-        abort();                                                               \
-    } while (0)
-
-#define FKL_CHECK_THRD(expr)                                                   \
-    do {                                                                       \
-        int _thrd_ret = (expr);                                                \
-        if (FKL_UNLIKELY(_thrd_ret != thrd_success)) {                         \
-            FKL_PANIC("C11 thread call failed: %s -> %s (%d)",                 \
-                    #expr,                                                     \
-                    fklThrdRetStr(_thrd_ret),                                  \
-                    _thrd_ret);                                                \
-        }                                                                      \
+#define FKL_PANIC(FMT, ...)                                                           \
+    do {                                                                              \
+        fprintf(stderr, "[%s: %d] " FMT "\n", __REL_FILE__, __LINE__, ##__VA_ARGS__); \
+        abort();                                                                      \
     } while (0)
 
 #ifdef __cplusplus

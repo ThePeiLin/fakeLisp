@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#if defined(_WIN32) || defined(_WIN64)
+#if defined(FKL_USING_WIN32)
 
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -54,7 +54,7 @@ static void dll_set_error(const char *msg) {
 
 /* ---- 句柄结构 ---- */
 struct FklDll {
-#if defined(_WIN32) || defined(_WIN64)
+#if defined(FKL_USING_WIN32)
     HMODULE handle;
 #else
     void *handle;
@@ -78,7 +78,7 @@ FKL_API FKL_NODISCARD FklDllHandle fklDllLoad(const char *rp) {
         return NULL;
     }
 
-#if defined(_WIN32) || defined(_WIN64)
+#if defined(FKL_USING_WIN32)
     /* 接口约定 rp 为 UTF-8，内部转宽字符走 LoadLibraryW */
     int wlen = MultiByteToWideChar(CP_UTF8, 0, rp, -1, NULL, 0);
     if (wlen <= 0) {
@@ -121,7 +121,7 @@ FKL_API FKL_NODISCARD FklDllHandle fklDllLoad(const char *rp) {
 FKL_API void fklDllClose(FklDllHandle dll) {
     if (!dll)
         return;
-#if defined(_WIN32) || defined(_WIN64)
+#if defined(FKL_USING_WIN32)
     if (dll->handle)
         FreeLibrary(dll->handle);
 #else
@@ -145,7 +145,7 @@ FKL_API FKL_NODISCARD void *fklDllSym(FklDllHandle handle, const char *name) {
     }
     dll_clear_error();
 
-#if defined(_WIN32) || defined(_WIN64)
+#if defined(FKL_USING_WIN32)
     /* FARPROC 是函数指针，转 void* 用 union，避免 cast-function-type 与标准 C
      * 的转换 UB */
     union {

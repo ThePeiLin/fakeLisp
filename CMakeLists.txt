@@ -328,7 +328,7 @@ function(add_fkl_native_module name)
     cmake_parse_arguments(MOD "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN})
     message(STATUS "module name: ${name}")
     list(APPEND CMAKE_MESSAGE_INDENT "	")
-    cmake_print_variables(MOD_OUTPUT_DIR)
+    cmake_language(PRINT_VARIABLES NAMED MOD_OUTPUT_DIR)
     message(STATUS "sources:")
     list(APPEND CMAKE_MESSAGE_INDENT "	")
     foreach(src ${MOD_SRC})
@@ -605,15 +605,16 @@ endif()
 
 message(STATUS "options")
 list(APPEND CMAKE_MESSAGE_INDENT "	")
-cmake_print_variables(GPROF)
-cmake_print_variables(ASAN)
-cmake_print_variables(TSAN)
-cmake_print_variables(FANALYZER)
-cmake_print_variables(FKL_BUILD_FUV)
-cmake_print_variables(CMAKE_BUILD_TYPE)
-cmake_print_variables(CMAKE_C_COMPILER)
-cmake_print_variables(CMAKE_CXX_COMPILER)
-cmake_print_variables(GENERATED_HEADER_DIR)
+cmake_language(PRINT_VARIABLES NAMED
+    GPROF
+    ASAN
+    TSAN
+    FANALYZER
+    FKL_BUILD_FUV
+    CMAKE_BUILD_TYPE
+    CMAKE_C_COMPILER
+    CMAKE_CXX_COMPILER
+    GENERATED_HEADER_DIR)
 list(POP_BACK CMAKE_MESSAGE_INDENT)
 message("")
 

@@ -12,8 +12,8 @@ PRs welcome.
 - functions can be arguements and be returned from functions.
 - tail call optimization
 - lightweight, able to imbed to other project
-- multi-thread, implement the multi-thread interface with `libuv`
-- built-in module `fuv` which is the language binding of `libuv`, allow user to implement asynchronous io with `libuv`
+- multi-thread, implemented with the native synchronization primitives of the platform
+- optional module `fuv` which is the language binding of `libuv`, allow user to implement asynchronous io with a system-installed `libuv`
 - almost no automatic type conversion, except some mathematical functions
 - has a debugger, the module `bdb` provide some basic debugging interface and the package `fdb` is the debugger itself.
 - macro, symbol macro, compiler macro and reader macro
@@ -27,7 +27,8 @@ To let the compiling of the project more easy, source files of dependences are c
 
 Dependences that be contained into the repository:  
 - [argtable3](https://github.com/argtable/argtable3.git), for command-line options parsing
-- [libuv](https://github.com/libuv/libuv.git), provide asynchronous io, multi-thread and some system calls
+
+The optional `fuv` module is disabled by default and uses the [libuv](https://github.com/libuv/libuv.git) installed on the system. Enable it with `-DFKL_BUILD_FUV=ON` after installing the libuv development package.
 
 ### Linux
 

@@ -12,8 +12,8 @@ fakeLisp是一个用c语言编写的轻量的LISP解释器。
 - 函数可以作为参数传入函数也可以作为返回值返回
 - 尾递归优化
 - 轻量，可以嵌入其他的项目中
-- 多线程，使用`libuv`实现了多线程接口
-- 内置`libuv`的绑定模块`fuv`，允许用户通过`libuv`实现异步io
+- 多线程，使用平台原生的同步原语实现
+- 可选的`libuv`绑定模块`fuv`，允许用户通过系统安装的`libuv`实现异步io
 - 无自动类型转换，除了算术函数外基本没有自动类型转换
 - 自带调试器，模块`bdb`提供基本调试接口，包`fdb`则是调试器本身
 - 宏，支持3种宏，分别为简单的符号替换宏、基于模板匹配的编译器宏和基于LALR分析法的读取器宏
@@ -27,7 +27,8 @@ fakeLisp是一个用c语言编写的轻量的LISP解释器。
 
 被内置在仓库的依赖：  
 - [argtable3](https://github.com/argtable/argtable3.git)，提供命令行参数解析
-- [libuv](https://github.com/libuv/libuv.git)，提供异步io，多线程以及一些系统调用
+
+可选的`fuv`模块默认不编译，它使用用户系统上安装的[libuv](https://github.com/libuv/libuv.git)。安装好libuv的开发包后，通过`-DFKL_BUILD_FUV=ON`启用。
 
 ### Linux
 

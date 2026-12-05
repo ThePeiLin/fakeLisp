@@ -44,7 +44,6 @@
     sync
     cir-ref
     remq
-    fuv
     lisp-by-lisp
     dvec-and-append
     sort

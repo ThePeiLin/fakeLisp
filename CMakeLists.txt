@@ -16,6 +16,7 @@ option(GPROF "enable gprof" OFF)
 option(ASAN "enable asan" OFF)
 option(TSAN "enable tsan" OFF)
 option(FANALYZER "enable fanalyzer" OFF)
+option(FKL_BUILD_FUV "build the optional fuv libuv binding" OFF)
 
 if(GPROF)
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -pg")
@@ -61,23 +62,9 @@ endif()
 include_directories("${PROJECT_SOURCE_DIR}/3rd/argtable3")
 add_subdirectory("${PROJECT_SOURCE_DIR}/3rd/argtable3")
 
-#libuv
-set(LIBUV_BUILD_SHARED OFF)
-set(FKL_LIBUV uv_a)
-
-include_directories("${PROJECT_SOURCE_DIR}/3rd/libuv/include")
-add_subdirectory("${PROJECT_SOURCE_DIR}/3rd/libuv")
-set_target_properties(${FKL_LIBUV} PROPERTIES POSITION_INDEPENDENT_CODE ON)
-target_compile_definitions(${FKL_LIBUV} PUBLIC BUILDING_UV_SHARED=1)
-
 set(GENERATED_HEADER_DIR "${PROJECT_BINARY_DIR}/generated-header")
 include(CMakePrintHelpers)
 include_directories("${PROJECT_SOURCE_DIR}/include")
-
-if(MSVC)
-    # MSVC: /W0 表示关闭所有警告，/wdXXXX 可屏蔽特定警告
-    target_compile_options(${FKL_LIBUV} PRIVATE /W0)
-endif()
 
 set(LIB_PATH "${PROJECT_BINARY_DIR}/lib/")
 #copy lib/*.fkl
@@ -146,7 +133,6 @@ add_library(grammer_lib
     ${LIBFKL_SOURCE})
 add_dependencies(grammer_lib lisp.g)
 target_compile_definitions(grammer_lib PRIVATE DEFINE_PUSH_STATE0)
-target_link_libraries(grammer_lib $<LINK_LIBRARY:WHOLE_ARCHIVE,uv_a>)
 target_define_relative_file(grammer_lib)
 
 add_executable(test-lexer "main/tests/lexer.c")
@@ -275,18 +261,6 @@ add_dependencies(test-parser-grammer lisp.g)
 target_link_libraries(test-parser-grammer grammer_lib ${LINK_TARGET})
 target_define_relative_file(test-parser-grammer)
 
-add_executable(test-dns "main/tests/dns.c")
-add_executable(test-fs-event "main/tests/fs_event.c")
-target_define_relative_file(test-fs-event)
-
-if(MSVC)
-    target_link_libraries(test-dns $<LINK_LIBRARY:WHOLE_ARCHIVE,${FKL_LIBUV}>)
-    target_link_libraries(test-fs-event $<LINK_LIBRARY:WHOLE_ARCHIVE,${FKL_LIBUV}>)
-else()
-    target_link_libraries(test-dns ${FKL_LIBUV} ${LINK_TARGET})
-    target_link_libraries(test-fs-event ${FKL_LIBUV} ${LINK_TARGET})
-endif()
-
 #generated-header
 include_directories(${GENERATED_HEADER_DIR})
 
@@ -327,7 +301,6 @@ add_dependencies(${LIBFKL_TARGET_NAME} lisp.g)
 target_compile_definitions(${LIBFKL_TARGET_NAME}
     INTERFACE
     FKL_USING_DLL=1
-    USING_UV_SHARED=1
     PRIVATE
     FKL_BUILDING_DLL=1)
 target_define_relative_file(${LIBFKL_TARGET_NAME})
@@ -417,28 +390,6 @@ add_fkl_native_module(bdb
     SRC ${BDB_SOURCE}
     OUTPUT_DIR ${LIB_PATH})
 
-# fuv-header
-set(FUV_HEADER fuv-header)
-set(FUV_MACRO_HEADER "${GENERATED_HEADER_DIR}/fuv-macros.h")
-file(GLOB FUV_HEADER_SOURCE
-    "main/fuv-header.c")
-
-add_executable(${FUV_HEADER} ${FUV_HEADER_SOURCE})
-target_link_libraries(${FUV_HEADER} argtable3 grammer_lib ${LINK_TARGET})
-
-add_custom_command(OUTPUT ${FUV_MACRO_HEADER}
-    COMMAND $<TARGET_FILE:${FUV_HEADER}>
-    "-o" ${FUV_MACRO_HEADER}
-    DEPENDS ${FUV_HEADER} ${GENERATED_HEADER_DIR}
-    VERBATIM)
-
-#fuv.so
-file(GLOB FUV_SOURCE "src/fuv/*.c")
-add_fkl_native_module(fuv
-    SRC ${FUV_SOURCE} ${FUV_MACRO_HEADER}
-    LIB $<$<BOOL:${MSVC}>:ws2_32>
-    OUTPUT_DIR ${LIB_PATH})
-
 #buf.so
 add_fkl_native_module(buf
     SRC "src/buf/buf.c"
@@ -473,7 +424,6 @@ if(FANALYZER)
     target_compile_options(sync PRIVATE ${FANALYZER_OPTIONS})
     target_compile_options(fs PRIVATE ${FANALYZER_OPTIONS})
     target_compile_options(bdb PRIVATE ${FANALYZER_OPTIONS})
-    target_compile_options(fuv PRIVATE ${FANALYZER_OPTIONS})
     target_compile_options(buf PRIVATE ${FANALYZER_OPTIONS})
     target_compile_options(dvec PRIVATE ${FANALYZER_OPTIONS})
     target_compile_options(bvec PRIVATE ${FANALYZER_OPTIONS})
@@ -482,11 +432,11 @@ endif()
 #linking
 target_link_libraries(${LIBFKL_STATIC_TARGET_NAME}
     PUBLIC ${VMPARSE}
-    PRIVATE ${LINK_TARGET} $<LINK_LIBRARY:WHOLE_ARCHIVE,${FKL_LIBUV}>)
+    PRIVATE ${LINK_TARGET})
 
 target_link_libraries(${LIBFKL_TARGET_NAME}
     PUBLIC ${VMPARSE}
-    PRIVATE ${LINK_TARGET} $<LINK_LIBRARY:WHOLE_ARCHIVE,${FKL_LIBUV}>)
+    PRIVATE ${LINK_TARGET})
 
 target_link_libraries(${INTERPRETER_TARGET_NAME} ${LIBFKL_TARGET_NAME} argtable3 ${LINK_TARGET})
 target_link_libraries(${COMPILER_TARGET_NAME} ${LIBFKL_TARGET_NAME} argtable3 ${LINK_TARGET})
@@ -649,12 +599,17 @@ set_tests_properties(test-pre-compile-run PROPERTIES
     ENVIRONMENT "FKL_PATH=${LIB_PATH}"
     DEPENDS test-pre-compile-run-compile)
 
+if(FKL_BUILD_FUV)
+    add_subdirectory("${PROJECT_SOURCE_DIR}/fuv")
+endif()
+
 message(STATUS "options")
 list(APPEND CMAKE_MESSAGE_INDENT "	")
 cmake_print_variables(GPROF)
 cmake_print_variables(ASAN)
 cmake_print_variables(TSAN)
 cmake_print_variables(FANALYZER)
+cmake_print_variables(FKL_BUILD_FUV)
 cmake_print_variables(CMAKE_BUILD_TYPE)
 cmake_print_variables(CMAKE_C_COMPILER)
 cmake_print_variables(CMAKE_CXX_COMPILER)

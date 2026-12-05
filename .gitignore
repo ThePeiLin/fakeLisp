@@ -9,36 +9,43 @@
 !README_ZH.md
 !lisp.g
 
+!/include
 !/include/
 !/include/*
 !/include/**/
 !/include/**/*
 
+!/tests
 !/tests/
 !/tests/*
 !/tests/**/
 !/tests/**/*
 
+!/lib
 !/lib/
 !/lib/*
 !/lib/**/
 !/lib/**/*
 
+!/src
 !/src/
 !/src/*
 !/src/**/
 !/src/**/*
 
+!/main
 !/main/
 !/main/*
 !/main/**/
 !/main/**/*
 
+!/3rd
 !/3rd/
 !/3rd/*
 !/3rd/**/
 !/3rd/**/*
 
+!/fuv
 !/fuv/
 !/fuv/*
 !/fuv/**/

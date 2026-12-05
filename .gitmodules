@@ -1,0 +1,3 @@
+[submodule "fuv"]
+	path = fuv
+	url = ../fuv.git

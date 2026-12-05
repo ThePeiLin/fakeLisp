@@ -1,0 +1,263 @@
+(import sync)
+(import queue)
+
+(define (make-concurrent-queue,elems)
+  (cons (make-mutex)
+        (apply make-queue elems)))
+
+(define (concurrent-enqueue! q e)
+  (define mutex (car q))
+  (mutex-lock mutex)
+  (enqueue! (cdr q) e)
+  (mutex-unlock mutex))
+
+(define (concurrent-queue->list q)
+  (define mutex (car q))
+  (mutex-lock mutex)
+  (define r (queue->list (cdr q)))
+  (mutex-unlock mutex)
+  r)
+
+(defmacro MAX 40)
+
+(define (thread-func q max)
+  (do [(n 10 (1+ n))]
+    [(>= n max)]
+    (concurrent-enqueue! q n)))
+
+(define thread-chanls ())
+
+(define con-queue (make-concurrent-queue))
+
+(do [(n 0 (1+ n))]
+  [(>= n MAX)]
+  (setq thread-chanls
+    (cons (go thread-func con-queue MAX)
+          thread-chanls)))
+
+(foreach recv thread-chanls)
+
+(let [(c 0)]
+  (foreach (lambda (n)
+             (print n " ")
+             (setq c (1+ c))
+             (if (= (% c MAX) 0)
+               (newline)))
+           (concurrent-queue->list con-queue)))
+
+(define (my-chanl-mutex ch)
+  (vector-ref ch 1))
+
+(define (my-chanl-max ch)
+  (vector-ref ch 2))
+
+(define (inc-my-chanl-msg-num ch)
+  (vector-set! ch 3 (1+ (vector-ref ch 3))))
+
+(define (dec-my-chanl-msg-num ch)
+  (vector-set! ch 3 (-1+ (vector-ref ch 3))))
+
+(define (my-chanl-msg-num ch)
+  (vector-ref ch 3))
+
+(define (my-chanl-not-full? ch)
+  (< (my-chanl-msg-num ch)
+     (my-chanl-max ch)))
+
+(define (my-chanl-not-empty? ch)
+  (> (my-chanl-msg-num ch) 0))
+
+(define (my-chanl-pop-msg ch)
+  (define r (dequeue! (vector-ref ch 4)))
+  (if r (dec-my-chanl-msg-num ch))
+  r)
+
+(define (my-chanl-push-msg ch msg)
+  (inc-my-chanl-msg-num ch)
+  (enqueue! (vector-ref ch 4) msg))
+
+(define (pop-my-recv ch)
+  (dequeue! (vector-ref ch 5)))
+
+(define (pop-my-send ch)
+  (dequeue! (vector-ref ch 6)))
+
+(define (make-my-chanl max)
+  `#(my-chanl
+      ;; mutex
+      ~(make-mutex)
+      ;; max-msg-num
+      ~max
+      ;; msg-num
+      0
+      ;; msg-queue
+      ~(make-queue)
+      ;; recv-queue
+      ~(make-queue)
+      ;; send-queue
+      ~(make-queue)))
+
+(define (push-my-recv ch cnd)
+  (enqueue! (vector-ref ch 5)`#(~cnd ())))
+
+(define (push-my-send ch msg cnd)
+  (enqueue! (vector-ref ch 6) `#(~cnd ~msg)))
+
+(define (my-recv-set-msg r msg)
+  (vector-set! r 1 msg))
+
+(define (my-recv-signal r)
+  (cond-signal (vector-ref r 0)))
+
+(define (my-send-signal s)
+  (cond-signal (vector-ref s 0)))
+
+(define (my-send-msg s)
+  (vector-ref s 1))
+
+(define (my-chanl-send ch msg)
+  (define mutex (my-chanl-mutex ch))
+  (mutex-lock mutex)
+  (define re (pop-my-recv ch))
+  (cond
+    [re
+      (define re (unbox re))
+      (my-recv-set-msg re msg)
+      (my-recv-signal re)
+      (mutex-unlock mutex)]
+    [(my-chanl-not-full? ch)
+      (my-chanl-push-msg ch msg)
+      (mutex-unlock mutex)]
+    [:else
+      (define cnd (make-cond))
+      (push-my-send ch msg cnd)
+      (cond-wait cnd mutex)
+      (mutex-unlock mutex)]))
+
+(define (my-chanl-recv ch)
+  (define mutex (my-chanl-mutex ch))
+  (mutex-lock mutex)
+  (define sd (pop-my-send ch))
+  (cond
+    [sd
+      (define sd (unbox sd))
+      (define r nil)
+      (cond
+        [(my-chanl-not-empty? ch)
+          (setq r (unbox (my-chanl-pop-msg ch)))
+          (my-chanl-push-msg ch (my-send-msg sd))]
+        [:else
+          (setq r (my-send-msg sd))])
+      (my-send-signal sd)
+      (mutex-unlock mutex)
+      r]
+    [(my-chanl-not-empty? ch)
+      (define r (unbox (my-chanl-pop-msg ch)))
+      (mutex-unlock mutex)
+      r]
+    [:else
+      (define cnd (make-cond))
+      (define re (push-my-recv ch cnd))
+      (cond-wait cnd mutex)
+      (mutex-unlock mutex)
+      (vector-ref re 1)]))
+
+(define max 100)
+(define buf (make-my-chanl max))
+
+(newline)
+
+(define (producer no.)
+  (princ (format "producer no.%d start!\n" no.) )
+  (do [(c 0 (1+ c))]
+    [(>= c max)]
+    (princ (format "producer no.%d: %d\n" no. c) )
+    (my-chanl-send buf c))
+  (princ (format "producer no.%d exit\n" no.)))
+
+(define (consumer no.)
+  (princ (format "consumer no.%d start!\n" no.))
+  (do [(c 0 (1+ c))]
+    [(>= c max)]
+    (princ (format "consumer no.%d: %d\n" no. (my-chanl-recv buf))))
+  (princ (format "consumer no.%d exit\n" no.)))
+
+(define chanls '())
+
+(do [(c 0 (1+ c))]
+  [(>= c max)]
+  (setq chanls
+    (cons (go producer c)
+          chanls))
+  (setq chanls (cons (go consumer c) chanls)))
+
+(foreach recv chanls)
+
+(define rwlock (make-rwlock))
+
+(define count 0)
+
+(define (print-count no. max)
+  (do [(n 0 (1+ n))]
+    [(>= n max)]
+    (rwlock-rdlock rwlock)
+    (princ (format "count: %d in thread no.%d\n"
+                   count
+                   no.))
+    (rwlock-rdunlock rwlock))
+  (princ (format "print-count thread no.%d exit\n" no.)))
+
+(define (inc-count no. max)
+  (do [(n 0 (1+ n))]
+    [(>= n max)]
+    (rwlock-wrlock rwlock)
+    (define before count)
+    (setq count (1+ count))
+    (princ (format "inc count from %d to %d in thread no.%d\n"
+                   before
+                   count
+                   no.))
+    (rwlock-wrunlock rwlock))
+  (princ (format "inc-count thread no.%d exit\n" no.)))
+
+(define chanls '())
+
+(do [(c 0 (1+ c))]
+  [(>= c max)]
+  (setq chanls (cons (go print-count c max) chanls))
+  (setq chanls (cons (go inc-count c max) chanls)))
+
+(foreach recv chanls)
+
+(println "the count is " count)
+(newline)
+
+(define sem (make-sem 10))
+
+(define count 0)
+
+(define barrier (make-barrier max))
+
+(define (wait-sem-func no.)
+  (barrier-wait barrier)
+  (unless (sem-trywait sem)
+    (rwlock-wrlock rwlock)
+    (define before count)
+    (setq count (1+ count))
+    (princ (format "inc count from %d to %d in thread no.%d\n"
+                   before
+                   count
+                   no.))
+    (rwlock-wrunlock rwlock)))
+
+(define chanls '())
+
+(do [(c 0 (1+ c))]
+  [(>= c max)]
+  (setq chanls (cons (go wait-sem-func c) chanls)))
+
+(foreach recv chanls)
+
+(println "the count is " count)
+
+(newline)

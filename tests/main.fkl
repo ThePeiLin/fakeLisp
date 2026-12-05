@@ -42,6 +42,7 @@
     os
     fs
     sync
+    mt
     cir-ref
     remq
     lisp-by-lisp
@@ -50,6 +51,21 @@
     buf
     inline-test
     macro-context))
+
+(define (merge-test-results a b)
+  (cons (list->vector
+          (append (vector->list (car a))
+                  (vector->list (car b))))
+        (+ (cdr a) (cdr b))))
+
+;; fuv is an optional subproject.  Its tests are copied into
+;; tests/fuv by its CMakeLists.txt only when the module is built.
+(cfg (import fuv)
+  (setq msg-pair
+    (merge-test-results msg-pair
+      (make-test-from (length (car msg-pair)) fuv)))
+  1
+  (println "fuv module is not built; skipping fuv tests"))
 
 (newline)
 

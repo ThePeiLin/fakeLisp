@@ -457,8 +457,8 @@ static void init_constant_once_cb(void) {
 FKL_DLL_EXPORT int _fklImportInit(FKL_IMPORT_DLL_INIT_FUNC_ARGS) {
     FKL_ASSERT(count == EXPORT_NUM);
 
-    static once_flag flag = ONCE_FLAG_INIT;
-    call_once(&flag, init_constant_once_cb);
+    static FklSyncOnce flag = FKL_SYNC_ONCE_INITIALIZER;
+    fklSyncCallOnce(&flag, init_constant_once_cb);
 
     size_t i = 0;
     for (; i < EXPORT_NUM; i++) {

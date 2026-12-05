@@ -1,6 +1,5 @@
+#include <fakeLisp/sync.h>
 #include <fakeLisp/vmem.h>
-
-#include <threads.h>
 
 #define DEFAULT_PAGE_SIZE (4096)
 
@@ -271,7 +270,7 @@ error:
 #endif
 
 size_t fklVmemPageSize(void) {
-    static once_flag flag = ONCE_FLAG_INIT;
-    call_once(&flag, get_page_size_cb);
+    static FklSyncOnce flag = FKL_SYNC_ONCE_INITIALIZER;
+    fklSyncCallOnce(&flag, get_page_size_cb);
     return g_page_size;
 }

@@ -67,6 +67,10 @@ static int syncErrorFromThrd(int r) {
     }
 }
 
+void fklSyncCallOnce(FklSyncOnce *once, FklSyncOnceCb cb) {
+    call_once(&once->flags, cb);
+}
+
 static int syncMakeAbsTimeUtc(uint64_t timeout_ns, struct timespec *ts) {
     uint64_t nsec;
 

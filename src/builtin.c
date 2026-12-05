@@ -5223,8 +5223,8 @@ static void init_builtin_refs_once_cb(void) {
 }
 
 static inline FklVMvalue **init_builtin_refs(void) {
-    static once_flag init_builtin_refs_once = ONCE_FLAG_INIT;
-    call_once(&init_builtin_refs_once, init_builtin_refs_once_cb);
+    static FklSyncOnce init_builtin_refs_once = FKL_SYNC_ONCE_INITIALIZER;
+    fklSyncCallOnce(&init_builtin_refs_once, init_builtin_refs_once_cb);
     return builtin_refs;
 }
 

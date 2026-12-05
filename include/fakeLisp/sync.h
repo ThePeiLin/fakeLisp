@@ -19,6 +19,10 @@
  * synchronization library for C: it either lacks a barrier or lacks sleep.
  */
 
+#if !defined(_DEFAULT_SOURCE)
+#define _DEFAULT_SOURCE
+#endif
+
 /*
  * pthread_rwlock_t is part of POSIX.1-2001, but some C libraries hide it
  * when the compiler is invoked in strict ISO C mode.  Define the feature
@@ -99,6 +103,12 @@ typedef enum FklSyncError {
     FKL_SYNC_NOTSUP = FKL_SYNC_ENOSYS,
 } FklSyncError;
 
+typedef struct FklSyncOnce {
+    once_flag flags;
+} FklSyncOnce;
+
+#define FKL_SYNC_ONCE_INITIALIZER { ONCE_FLAG_INIT }
+
 typedef struct FklSyncMutex {
     mtx_t handle;
 } FklSyncMutex;
@@ -175,6 +185,13 @@ FKL_API FklSyncError fklSyncThreadCreate(FklSyncThread *thread,
         void *arg);
 FKL_API FklSyncError fklSyncThreadJoin(FklSyncThread *thread, int *result);
 FKL_API FklSyncError fklSyncThreadDetach(FklSyncThread *thread);
+
+/* ------------------------------------------------------------------------- */
+/* Once                                                                      */
+/* ------------------------------------------------------------------------- */
+
+typedef void (*FklSyncOnceCb)(void);
+FKL_API void fklSyncCallOnce(FklSyncOnce *once, FklSyncOnceCb cb);
 
 /* ------------------------------------------------------------------------- */
 /* Mutex                                                                     */

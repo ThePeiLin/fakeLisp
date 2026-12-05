@@ -66,24 +66,30 @@
 extern "C" {
 #endif
 
-typedef enum FklSyncError {
-    FKL_SYNC_OK = 0,
+// clang-format off
+#define FKL_SYNC_ERROR_MAP(X)                                                    \
+    X(SYNC_OK,        "success",                          SYNC_OK        = 0    )\
+    X(SYNC_EPERM,     "operation not permitted",          SYNC_EPERM     = -1   )\
+    X(SYNC_ENOENT,    "no such entity",                   SYNC_ENOENT    = -2   )\
+    X(SYNC_EINTR,     "interrupted system call",          SYNC_EINTR     = -4   )\
+    X(SYNC_EIO,       "input/output error",               SYNC_EIO       = -5   )\
+    X(SYNC_EBADF,     "bad file descriptor",              SYNC_EBADF     = -9   )\
+    X(SYNC_EAGAIN,    "resource temporarily unavailable", SYNC_EAGAIN    = -11  )\
+    X(SYNC_ENOMEM,    "out of memory",                    SYNC_ENOMEM    = -12  )\
+    X(SYNC_EBUSY,     "resource busy",                    SYNC_EBUSY     = -16  )\
+    X(SYNC_EEXIST,    "resource already exists",          SYNC_EEXIST    = -17  )\
+    X(SYNC_EINVAL,    "invalid argument",                 SYNC_EINVAL    = -22  )\
+    X(SYNC_EDEADLK,   "resource deadlock avoided",        SYNC_EDEADLK   = -35  )\
+    X(SYNC_ENOSYS,    "function not implemented",         SYNC_ENOSYS    = -38  )\
+    X(SYNC_EOVERFLOW, "value too large",                  SYNC_EOVERFLOW = -75  )\
+    X(SYNC_ETIMEDOUT, "operation timed out",              SYNC_ETIMEDOUT = -110 )\
+    X(SYNC_EUNKNOWN,  "unknown synchronization error",    SYNC_EUNKNOWN  = -4095)
+// clang-format on
 
-    FKL_SYNC_EPERM = -1,
-    FKL_SYNC_ENOENT = -2,
-    FKL_SYNC_EINTR = -4,
-    FKL_SYNC_EIO = -5,
-    FKL_SYNC_EBADF = -9,
-    FKL_SYNC_EAGAIN = -11,
-    FKL_SYNC_ENOMEM = -12,
-    FKL_SYNC_EBUSY = -16,
-    FKL_SYNC_EEXIST = -17,
-    FKL_SYNC_EINVAL = -22,
-    FKL_SYNC_EDEADLK = -35,
-    FKL_SYNC_ENOSYS = -38,
-    FKL_SYNC_EOVERFLOW = -75,
-    FKL_SYNC_ETIMEDOUT = -110,
-    FKL_SYNC_EUNKNOWN = -4095,
+typedef enum FklSyncError {
+#define X(A, B, C) FKL_##C,
+    FKL_SYNC_ERROR_MAP(X)
+#undef X
 
     /* Descriptive aliases. */
     FKL_SYNC_TIMEDOUT = FKL_SYNC_ETIMEDOUT,

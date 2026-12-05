@@ -1,263 +1,310 @@
 (import sync)
-(import queue)
+(import (only utils/m assert))
 
-(define (make-concurrent-queue,elems)
-  (cons (make-mutex)
-        (apply make-queue elems)))
+;; ---------------------------------------------------------------------------
+;; helpers
+;; ---------------------------------------------------------------------------
 
-(define (concurrent-enqueue! q e)
-  (define mutex (car q))
-  (mutex-lock mutex)
-  (enqueue! (cdr q) e)
-  (mutex-unlock mutex))
+(define (spawn-workers n f)
+  (do [(i 0 (1+ i))
+       (chans '() (cons (go f) chans))]
+      [(>= i n) chans]))
 
-(define (concurrent-queue->list q)
-  (define mutex (car q))
-  (mutex-lock mutex)
-  (define r (queue->list (cdr q)))
-  (mutex-unlock mutex)
-  r)
+;; A worker sends its result as a box.  A worker that raises sends the error
+;; value itself.  Always inspect the result so a failed thread cannot be
+;; silently ignored.
+(define (join-all chans)
+  (map (lambda (ch)
+         (define r (recv ch))
+         (assert (not (error? r))
+                 (format "worker failed: %S: %s"
+                         (error-type r)
+                         (error-msg r)))
+         (unbox r))
+       chans))
 
-(defmacro MAX 40)
+;; ---------------------------------------------------------------------------
+;; creation and predicates
+;; ---------------------------------------------------------------------------
 
-(define (thread-func q max)
-  (do [(n 10 (1+ n))]
-    [(>= n max)]
-    (concurrent-enqueue! q n)))
+(define test-mutex (make-mutex))
+(define test-rwlock (make-rwlock))
+(define test-cond (make-cond))
+(define test-sem (make-sem 1))
+(define test-barrier (make-barrier 2))
 
-(define thread-chanls ())
+(assert (mutex? test-mutex))
+(assert (rwlock? test-rwlock))
+(assert (cond? test-cond))
+(assert (sem? test-sem))
+(assert (barrier? test-barrier))
 
-(define con-queue (make-concurrent-queue))
+(assert (not (mutex? test-rwlock)))
+(assert (not (rwlock? test-cond)))
+(assert (not (cond? test-sem)))
+(assert (not (sem? test-barrier)))
+(assert (not (barrier? test-mutex)))
 
-(do [(n 0 (1+ n))]
-  [(>= n MAX)]
-  (setq thread-chanls
-    (cons (go thread-func con-queue MAX)
-          thread-chanls)))
+;; ---------------------------------------------------------------------------
+;; mutex: mutual exclusion, lock/unlock and trylock
+;; ---------------------------------------------------------------------------
 
-(foreach recv thread-chanls)
+(define mutex-counter 0)
+(define mutex-iterations 500)
+(define mutex-workers 8)
 
-(let [(c 0)]
-  (foreach (lambda (n)
-             (print n " ")
-             (setq c (1+ c))
-             (if (= (% c MAX) 0)
-               (newline)))
-           (concurrent-queue->list con-queue)))
+(define (mutex-worker)
+  (do [(i 0 (1+ i))]
+      [(>= i mutex-iterations)]
+      (mutex-lock test-mutex)
+      (setq mutex-counter (1+ mutex-counter))
+      (mutex-unlock test-mutex)))
 
-(define (my-chanl-mutex ch)
-  (vector-ref ch 1))
+(join-all (spawn-workers mutex-workers mutex-worker))
+(assert (= mutex-counter (* mutex-workers mutex-iterations)))
 
-(define (my-chanl-max ch)
-  (vector-ref ch 2))
+(mutex-lock test-mutex)
+(assert (eq (mutex-trylock test-mutex) 'SYNC_EBUSY))
+(mutex-unlock test-mutex)
 
-(define (inc-my-chanl-msg-num ch)
-  (vector-set! ch 3 (1+ (vector-ref ch 3))))
+;; trylock returns nil on success (and keeps the mutex locked).
+(assert (not (mutex-trylock test-mutex)))
+(mutex-unlock test-mutex)
 
-(define (dec-my-chanl-msg-num ch)
-  (vector-set! ch 3 (-1+ (vector-ref ch 3))))
+;; ---------------------------------------------------------------------------
+;; rwlock: readers may run together, writers keep the state consistent
+;; ---------------------------------------------------------------------------
 
-(define (my-chanl-msg-num ch)
-  (vector-ref ch 3))
+(define rw-left 0)
+(define rw-right 1000)
+(define rw-total 1000)
+(define rw-iterations 200)
+(define rw-writers 4)
+(define rw-readers 4)
 
-(define (my-chanl-not-full? ch)
-  (< (my-chanl-msg-num ch)
-     (my-chanl-max ch)))
+(define (rw-writer)
+  (do [(i 0 (1+ i))]
+      [(>= i rw-iterations)]
+      (rwlock-wrlock test-rwlock)
+      (setq rw-left (1+ rw-left))
+      (setq rw-right (-1+ rw-right))
+      (rwlock-wrunlock test-rwlock)))
 
-(define (my-chanl-not-empty? ch)
-  (> (my-chanl-msg-num ch) 0))
+(define (rw-reader)
+  (define ok 't)
+  (do [(i 0 (1+ i))]
+      [(>= i rw-iterations)]
+      (rwlock-rdlock test-rwlock)
+      (unless (= (+ rw-left rw-right) rw-total)
+        (setq ok nil))
+      (rwlock-rdunlock test-rwlock))
+  ok)
 
-(define (my-chanl-pop-msg ch)
-  (define r (dequeue! (vector-ref ch 4)))
-  (if r (dec-my-chanl-msg-num ch))
-  r)
+(define rw-writer-chans (spawn-workers rw-writers rw-writer))
+(define rw-reader-results (join-all (spawn-workers rw-readers rw-reader)))
+(join-all rw-writer-chans)
 
-(define (my-chanl-push-msg ch msg)
-  (inc-my-chanl-msg-num ch)
-  (enqueue! (vector-ref ch 4) msg))
+(foreach (lambda (ok)
+           (assert ok "reader observed an inconsistent left/right split"))
+         rw-reader-results)
 
-(define (pop-my-recv ch)
-  (dequeue! (vector-ref ch 5)))
+(assert (= rw-left (* rw-writers rw-iterations)))
+(assert (= (+ rw-left rw-right) rw-total))
 
-(define (pop-my-send ch)
-  (dequeue! (vector-ref ch 6)))
+;; trylock returns nil on success (and keeps the lock).
+(assert (not (rwlock-tryrdlock test-rwlock)))
+(rwlock-rdunlock test-rwlock)
+(assert (not (rwlock-trywrlock test-rwlock)))
+(rwlock-wrunlock test-rwlock)
 
-(define (make-my-chanl max)
-  `#(my-chanl
-      ;; mutex
-      ~(make-mutex)
-      ;; max-msg-num
-      ~max
-      ;; msg-num
-      0
-      ;; msg-queue
-      ~(make-queue)
-      ;; recv-queue
-      ~(make-queue)
-      ;; send-queue
-      ~(make-queue)))
+;; ---------------------------------------------------------------------------
+;; condition variable: wait/signal/broadcast and timed wait
+;; ---------------------------------------------------------------------------
 
-(define (push-my-recv ch cnd)
-  (enqueue! (vector-ref ch 5)`#(~cnd ())))
+(define cond-mutex (make-mutex))
+(define cond-var (make-cond))
+(define cond-ready 0)
+(define cond-go 0)
+(define cond-finished 0)
+(define cond-workers 4)
 
-(define (push-my-send ch msg cnd)
-  (enqueue! (vector-ref ch 6) `#(~cnd ~msg)))
+(define (cond-worker)
+  (mutex-lock cond-mutex)
+  (setq cond-ready (1+ cond-ready))
+  (cond-broadcast cond-var)
+  (do [] [(= cond-go 1)]
+      (cond-wait cond-var cond-mutex))
+  (setq cond-finished (1+ cond-finished))
+  (mutex-unlock cond-mutex)
+  'cond-worker-done)
 
-(define (my-recv-set-msg r msg)
-  (vector-set! r 1 msg))
+(define cond-chans (spawn-workers cond-workers cond-worker))
 
-(define (my-recv-signal r)
-  (cond-signal (vector-ref r 0)))
+(mutex-lock cond-mutex)
+(do [] [(>= cond-ready cond-workers)]
+    (cond-wait cond-var cond-mutex))
+(setq cond-go 1)
+(cond-broadcast cond-var)
+(mutex-unlock cond-mutex)
 
-(define (my-send-signal s)
-  (cond-signal (vector-ref s 0)))
+(join-all cond-chans)
+(assert (= cond-finished cond-workers))
 
-(define (my-send-msg s)
-  (vector-ref s 1))
+;; A single waiter woken up with cond-signal.
+(define signal-mutex (make-mutex))
+(define signal-cond (make-cond))
+(define signal-ready 0)
+(define signal-go 0)
 
-(define (my-chanl-send ch msg)
-  (define mutex (my-chanl-mutex ch))
-  (mutex-lock mutex)
-  (define re (pop-my-recv ch))
-  (cond
-    [re
-      (define re (unbox re))
-      (my-recv-set-msg re msg)
-      (my-recv-signal re)
-      (mutex-unlock mutex)]
-    [(my-chanl-not-full? ch)
-      (my-chanl-push-msg ch msg)
-      (mutex-unlock mutex)]
-    [:else
-      (define cnd (make-cond))
-      (push-my-send ch msg cnd)
-      (cond-wait cnd mutex)
-      (mutex-unlock mutex)]))
+(define (signal-worker)
+  (mutex-lock signal-mutex)
+  (setq signal-ready 1)
+  (cond-signal signal-cond)
+  (do [] [(= signal-go 1)]
+      (cond-wait signal-cond signal-mutex))
+  (mutex-unlock signal-mutex)
+  'signal-worker-done)
 
-(define (my-chanl-recv ch)
-  (define mutex (my-chanl-mutex ch))
-  (mutex-lock mutex)
-  (define sd (pop-my-send ch))
-  (cond
-    [sd
-      (define sd (unbox sd))
-      (define r nil)
-      (cond
-        [(my-chanl-not-empty? ch)
-          (setq r (unbox (my-chanl-pop-msg ch)))
-          (my-chanl-push-msg ch (my-send-msg sd))]
-        [:else
-          (setq r (my-send-msg sd))])
-      (my-send-signal sd)
-      (mutex-unlock mutex)
-      r]
-    [(my-chanl-not-empty? ch)
-      (define r (unbox (my-chanl-pop-msg ch)))
-      (mutex-unlock mutex)
-      r]
-    [:else
-      (define cnd (make-cond))
-      (define re (push-my-recv ch cnd))
-      (cond-wait cnd mutex)
-      (mutex-unlock mutex)
-      (vector-ref re 1)]))
+(define signal-chan (go signal-worker))
 
-(define max 100)
-(define buf (make-my-chanl max))
+(mutex-lock signal-mutex)
+(do [] [(= signal-ready 1)]
+    (cond-wait signal-cond signal-mutex))
+(setq signal-go 1)
+(cond-signal signal-cond)
+(mutex-unlock signal-mutex)
 
-(newline)
+(assert (eq (car (join-all (list signal-chan))) 'signal-worker-done))
 
-(define (producer no.)
-  (princ (format "producer no.%d start!\n" no.) )
-  (do [(c 0 (1+ c))]
-    [(>= c max)]
-    (princ (format "producer no.%d: %d\n" no. c) )
-    (my-chanl-send buf c))
-  (princ (format "producer no.%d exit\n" no.)))
+;; A timed wait that is signalled in time returns nil.  The handshake keeps
+;; the signal from being lost if the worker runs before the main thread.
+(define timed-mutex (make-mutex))
+(define timed-cond (make-cond))
+(define timed-ready 0)
+(define timed-go 0)
+(define timed-finished 0)
 
-(define (consumer no.)
-  (princ (format "consumer no.%d start!\n" no.))
-  (do [(c 0 (1+ c))]
-    [(>= c max)]
-    (princ (format "consumer no.%d: %d\n" no. (my-chanl-recv buf))))
-  (princ (format "consumer no.%d exit\n" no.)))
+(define (timed-signal-worker)
+  (mutex-lock timed-mutex)
+  (setq timed-ready 1)
+  (cond-signal timed-cond)
+  (do [] [(= timed-go 1)]
+      (cond-wait timed-cond timed-mutex))
+  (setq timed-finished 1)
+  (cond-signal timed-cond)
+  (mutex-unlock timed-mutex)
+  'timed-signal-done)
 
-(define chanls '())
+(define timed-chan (go timed-signal-worker))
 
-(do [(c 0 (1+ c))]
-  [(>= c max)]
-  (setq chanls
-    (cons (go producer c)
-          chanls))
-  (setq chanls (cons (go consumer c) chanls)))
+(mutex-lock timed-mutex)
+(do [] [(= timed-ready 1)]
+    (cond-wait timed-cond timed-mutex))
+(setq timed-go 1)
+(cond-signal timed-cond)
 
-(foreach recv chanls)
+;; The worker cannot run until the mutex is released by cond-wait below.
+(assert (not (cond-wait timed-cond timed-mutex 1000000000)))
+(assert (= timed-finished 1))
+(mutex-unlock timed-mutex)
+(assert (eq (car (join-all (list timed-chan))) 'timed-signal-done))
 
-(define rwlock (make-rwlock))
+;; A timed wait that expires raises SYNC_ETIMEDOUT and keeps the mutex locked.
+(define timeout-err
+  (begin
+    (mutex-lock timed-mutex)
+    (define err (pcall cond-wait timed-cond timed-mutex 1000000))
+    (mutex-unlock timed-mutex)
+    err))
 
-(define count 0)
+(assert (error? timeout-err))
+(assert (eq (error-type timeout-err) 'SYNC_ETIMEDOUT))
+(assert (equal (error-msg timeout-err) "operation timed out"))
 
-(define (print-count no. max)
-  (do [(n 0 (1+ n))]
-    [(>= n max)]
-    (rwlock-rdlock rwlock)
-    (princ (format "count: %d in thread no.%d\n"
-                   count
-                   no.))
-    (rwlock-rdunlock rwlock))
-  (princ (format "print-count thread no.%d exit\n" no.)))
+;; ---------------------------------------------------------------------------
+;; semaphore: counting, non-blocking trywait and blocking wait
+;; ---------------------------------------------------------------------------
 
-(define (inc-count no. max)
-  (do [(n 0 (1+ n))]
-    [(>= n max)]
-    (rwlock-wrlock rwlock)
-    (define before count)
-    (setq count (1+ count))
-    (princ (format "inc count from %d to %d in thread no.%d\n"
-                   before
-                   count
-                   no.))
-    (rwlock-wrunlock rwlock))
-  (princ (format "inc-count thread no.%d exit\n" no.)))
+(define sem (make-sem 2))
+(assert (not (sem-trywait sem)))
+(assert (not (sem-trywait sem)))
+(assert (eq (sem-trywait sem) 'SYNC_EAGAIN))
 
-(define chanls '())
+(sem-post sem)
+(assert (not (sem-trywait sem)))
 
-(do [(c 0 (1+ c))]
-  [(>= c max)]
-  (setq chanls (cons (go print-count c max) chanls))
-  (setq chanls (cons (go inc-count c max) chanls)))
+(define sem-gate (make-sem 0))
+(define sem-workers 8)
 
-(foreach recv chanls)
+(define (sem-worker)
+  (sem-wait sem-gate)
+  'sem-worker-done)
 
-(println "the count is " count)
-(newline)
+(define sem-chans (spawn-workers sem-workers sem-worker))
+(do [(i 0 (1+ i))]
+    [(>= i sem-workers)]
+    (sem-post sem-gate))
+(define sem-results (join-all sem-chans))
+(assert (= (length sem-results) sem-workers))
+(foreach (lambda (r)
+           (assert (eq r 'sem-worker-done)))
+         sem-results)
 
-(define sem (make-sem 10))
+;; ---------------------------------------------------------------------------
+;; barrier: every generation releases the right number of threads
+;; ---------------------------------------------------------------------------
 
-(define count 0)
+(define barrier-rounds 3)
+(define barrier-workers 4)
+(define barrier-phase1 0)
+(define barrier-phase2 0)
+(define barrier-mutex (make-mutex))
+(define barrier (make-barrier barrier-workers))
 
-(define barrier (make-barrier max))
+(define (barrier-worker)
+  (do [(round 0 (1+ round))]
+      [(>= round barrier-rounds)]
+      (mutex-lock barrier-mutex)
+      (setq barrier-phase1 (1+ barrier-phase1))
+      (mutex-unlock barrier-mutex)
+      (barrier-wait barrier)
+      (mutex-lock barrier-mutex)
+      (setq barrier-phase2 (1+ barrier-phase2))
+      (mutex-unlock barrier-mutex))
+  'barrier-worker-done)
 
-(define (wait-sem-func no.)
-  (barrier-wait barrier)
-  (unless (sem-trywait sem)
-    (rwlock-wrlock rwlock)
-    (define before count)
-    (setq count (1+ count))
-    (princ (format "inc count from %d to %d in thread no.%d\n"
-                   before
-                   count
-                   no.))
-    (rwlock-wrunlock rwlock)))
+(join-all (spawn-workers barrier-workers barrier-worker))
 
-(define chanls '())
+(assert (= barrier-phase1 (* barrier-workers barrier-rounds)))
+(assert (= barrier-phase2 (* barrier-workers barrier-rounds)))
 
-(do [(c 0 (1+ c))]
-  [(>= c max)]
-  (setq chanls (cons (go wait-sem-func c) chanls)))
+;; The last thread to arrive (which fklSyncBarrierWait reports as 1) must not
+;; be treated as an error.
+(define barrier2 (make-barrier 2))
+(define barrier2-chan (go (lambda () (barrier-wait barrier2) 'barrier2-done)))
+(assert (eq (barrier-wait barrier2) barrier2))
+(assert (eq (car (join-all (list barrier2-chan))) 'barrier2-done))
 
-(foreach recv chanls)
+;; ---------------------------------------------------------------------------
+;; error reporting
+;; ---------------------------------------------------------------------------
 
-(println "the count is " count)
+(define invalid-barrier-err (pcall make-barrier 0))
+(assert (error? invalid-barrier-err))
+(assert (eq (error-type invalid-barrier-err) 'SYNC_EINVAL))
+(assert (equal (error-msg invalid-barrier-err) "invalid argument"))
 
-(newline)
+(define overflow-sem-err (pcall make-sem 4294967296))
+(assert (error? overflow-sem-err))
+(assert (eq (error-type overflow-sem-err) 'SYNC_EOVERFLOW))
+(assert (equal (error-msg overflow-sem-err) "value too large"))
+
+(define overflow-barrier-err (pcall make-barrier 4294967296))
+(assert (error? overflow-barrier-err))
+(assert (eq (error-type overflow-barrier-err) 'SYNC_EOVERFLOW))
+(assert (equal (error-msg overflow-barrier-err) "value too large"))
+
+(assert (error? (pcall mutex-lock 1)))
+(assert (error? (pcall sem-wait 1)))
+
+(println "sync test passed")

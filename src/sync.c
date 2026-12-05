@@ -40,37 +40,12 @@
 
 const char *fklSyncStrError(FklSyncError err) {
     switch (err) {
-    case FKL_SYNC_OK:
-        return "success";
-    case FKL_SYNC_EPERM:
-        return "operation not permitted";
-    case FKL_SYNC_ENOENT:
-        return "no such entity";
-    case FKL_SYNC_EINTR:
-        return "interrupted system call";
-    case FKL_SYNC_EIO:
-        return "input/output error";
-    case FKL_SYNC_EBADF:
-        return "bad file descriptor";
-    case FKL_SYNC_EAGAIN:
-        return "resource temporarily unavailable";
-    case FKL_SYNC_ENOMEM:
-        return "out of memory";
-    case FKL_SYNC_EBUSY:
-        return "resource busy";
-    case FKL_SYNC_EEXIST:
-        return "resource already exists";
-    case FKL_SYNC_EINVAL:
-        return "invalid argument";
-    case FKL_SYNC_EDEADLK:
-        return "resource deadlock avoided";
-    case FKL_SYNC_ENOSYS:
-        return "function not implemented";
-    case FKL_SYNC_EOVERFLOW:
-        return "value too large";
-    case FKL_SYNC_ETIMEDOUT:
-        return "operation timed out";
-    case FKL_SYNC_EUNKNOWN:
+#define X(A, B, C)                                                             \
+    case FKL_##A:                                                              \
+        return B;                                                              \
+        break;
+        FKL_SYNC_ERROR_MAP(X)
+#undef X
     default:
         return "unknown synchronization error";
     }

@@ -600,7 +600,7 @@ set_tests_properties(test-pre-compile-run PROPERTIES
     DEPENDS test-pre-compile-run-compile)
 
 if(FKL_BUILD_FUV)
-    add_subdirectory("${PROJECT_SOURCE_DIR}/fuv")
+    add_subdirectory("${PROJECT_SOURCE_DIR}/src/optional/fuv")
 endif()
 
 message(STATUS "options")
